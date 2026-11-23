@@ -10,11 +10,12 @@
 
 ## Подключение
 
-Для HTML в корне урока `lessons/itstep-pb-lesson-01-02/` локальное подключение:
+Для HTML в корне сабмодуля `main` по пути
+`lessons/itstep-pb-lesson-01-02/main/` локальное подключение:
 
 ```html
-<script src="../../itstep-pb-assets/runtime/lesson-v1.js"></script>
-<link rel="stylesheet" href="../../itstep-pb-assets/runtime/lesson-v1.css">
+<script src="../../../itstep-pb-assets/runtime/lesson-v1.js"></script>
+<link rel="stylesheet" href="../../../itstep-pb-assets/runtime/lesson-v1.css">
 ```
 
 Разместите эти элементы в `head`: скрипт перед стилями, без `async`, `defer`
