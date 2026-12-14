@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Цикл for в Python · Коралл</title>
+  <script>
+    const page = document.documentElement;
+    const themeKey = "pb-coral-theme";
+    let theme = new URLSearchParams(location.search).get("theme");
+    if (!["light", "dark"].includes(theme)) {
+      try { theme = localStorage.getItem(themeKey) } catch {}
+    }
+    page.dataset.theme = ["light", "dark"].includes(theme) ? theme :
+      (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  </script>
+  <link rel="stylesheet" href="coral.css">
+  <script src="coral.js" defer></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M4 16V5q0-2 2-2h10"/></symbol>
+  </svg>
+  <a href="#lesson" class="skip">Перейти к материалу</a>
+  <header class="top">
+    <button id="menu" class="tool" type="button" aria-controls="sidebar" aria-expanded="true" aria-label="Скрыть содержание">
+      <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h18"/></svg>
+    </button>
+    <h1>Цикл for в Python</h1>
+    <button id="theme" class="tool" type="button" aria-label="Сменить тему">
+      <svg class="icon moon" aria-hidden="true" viewBox="0 0 24 24"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10Z"/></svg>
+      <svg class="icon sun" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 1v2M12 21v2M1 12h2M21 12h2M4 4l1.5 1.5M18.5 18.5 20 20M4 20l1.5-1.5M18.5 5.5 20 4"/></svg>
+    </button>
+    <div id="reading" aria-hidden="true"></div>
+  </header>
+  <div id="shade" hidden></div>
+  <aside id="sidebar" aria-label="Содержание материала">
+    <h2>Содержание</h2>
+    <nav aria-label="Разделы материала"></nav>
+    <footer>
+      <a href="../index.html"><svg class="icon back" aria-hidden="true"><use href="#arrow"/></svg>Все прототипы</a>
+      <div><strong>Zeyafix</strong> © 2026</div>
+    </footer>
+  </aside>
+  <main id="lesson" tabindex="-1">
+    <section id="letters" aria-labelledby="letters-title">
+      <h2 id="letters-title" tabindex="-1"><span>01</span>Письма по очереди</h2>
+      <p>На почте три письма. Для каждого нужно напечатать город назначения. Вместо трёх команд <code>print()</code> запишем одну и поручим циклу <code>for</code> повторить её для каждого города.</p>
+      <figure>
+        <div class="frame corners">
+          <svg class="post" viewBox="0 0 760 246" role="img" aria-label="По ленте движутся три конверта. По порядку на них написано Баку, Тбилиси и Ереван.">
+            <defs>
+              <pattern id="airmail" width="28" height="10" patternUnits="userSpaceOnUse" patternTransform="skewX(-32)">
+                <path fill="#e86b59" d="M0 0h8v10H0Z"/>
+                <path fill="#345480" d="M14 0h8v10h-8Z"/>
+              </pattern>
+              <g id="envelope">
+                <rect x="4" y="5" width="172" height="102" rx="5" fill="#193452" opacity=".18"/>
+                <rect width="172" height="102" rx="5" fill="currentColor" stroke="#193452" stroke-width="2.5"/>
+                <path d="M5 4h162v5H5ZM5 93h162v5H5Z" fill="url(#airmail)"/>
+                <path d="M16 23h47m-47 8h31" stroke="#193452" stroke-linecap="round" stroke-width="2.5" opacity=".6"/>
+                <path d="M14 80h98" stroke="#193452" stroke-width="1.5" opacity=".6"/>
+                <rect x="125" y="15" width="32" height="35" fill="#fffefa" stroke="#193452" stroke-dasharray="2 2"/>
+                <circle cx="141" cy="32" r="11" fill="#e87663"/>
+                <path d="M130 40l8-10 6 7 4-4 5 7Z" fill="#223955"/>
+                <g transform="rotate(-15 120 39)" stroke="#193452" opacity=".55" fill="none" stroke-width="1.5">
+                  <circle cx="119" cy="38" r="15"/><circle cx="119" cy="38" r="12"/>
+                  <path d="M86 33q7-3 14 0t14 0m-28 5q7-3 14 0t14 0m-28 5q7-3 14 0t14 0"/>
+                </g>
+              </g>
+              <pattern id="rollers" width="36" height="32" patternUnits="userSpaceOnUse" x="2" y="184">
+                <circle cx="18" cy="16" r="9" fill="#b6c6d9" stroke="#162c49" stroke-width="2"/>
+                <circle cx="18" cy="16" r="3" fill="#243c5d"/>
+              </pattern>
+            </defs>
+            <g stroke="currentColor" fill="none" stroke-linecap="round" stroke-width="2.5">
+              <path d="M55 57C182-18 258 83 332 44c43-23-9-43-12-16s97 28 133 12c59-26 106-22 165-4" stroke-dasharray="4 9" opacity=".6"/>
+              <g transform="translate(616 26) rotate(-12)" stroke="#193452" stroke-linejoin="round">
+                <path d="M0 6 83 0 24 42 23 23Z" fill="#fff8ef"/>
+                <path d="M23 23 83 0 40 26 25 41Z" fill="#e86b59"/>
+                <path d="M83 0 50 47 34 27Z" fill="#ff9d83"/>
+              </g>
+              <path d="M33 116h28m-45 14h40m-21 14h23m640-28h26m-20 14h40m-45 14h24" opacity=".5"/>
+            </g>
+            <g fill="#17304e" font-family="Segoe UI, Arial, sans-serif" font-weight="700" font-size="23">
+              <g transform="translate(76 79) rotate(-3 86 50)"><use href="#envelope" color="#ffb39d"/><text x="14" y="72">Баку</text></g>
+              <g transform="translate(294 79) rotate(2 86 50)"><use href="#envelope" color="#fffaf1"/><text x="14" y="72">Тбилиси</text></g>
+              <g transform="translate(512 79) rotate(-2 86 50)"><use href="#envelope" color="#9ecbea"/><text x="14" y="72">Ереван</text></g>
+            </g>
+            <rect x="35" y="189" width="690" height="32" rx="16" fill="#17304e" opacity=".18"/>
+            <rect x="36" y="184" width="688" height="32" rx="16" fill="#385679" stroke="#193452" stroke-width="2.5"/>
+            <rect x="36" y="184" width="688" height="32" rx="16" fill="url(#rollers)"/>
+          </svg>
+        </div>
+        <figcaption>Каждый конверт на ленте — один элемент списка.</figcaption>
+      </figure>
+      <button type="button" class="primary" id="explain" aria-expanded="false" aria-controls="detail">
+        Как это работает?<svg class="icon down" aria-hidden="true"><use href="#arrow"/></svg>
+      </button>
+      <div id="detail" class="flow" hidden>
+        <div class="note definition corners">
+          <h3><span>Определение</span></h3>
+          <p><strong>Итерация</strong> — один проход цикла. За одну итерацию программа берёт очередной город и печатает его название.</p>
+        </div>
+        <div class="sample">
+          <button type="button" class="copy" aria-label="Копировать код" title="Копировать код"><svg class="icon" aria-hidden="true"><use href="#copy"/></svg></button>
+          <pre tabindex="0"><code>cities = [<i>"Баку"</i>, <i>"Тбилиси"</i>, <i>"Ереван"</i>]
+<b>for</b> city <b>in</b> cities:
+    <em>print</em>(city)</code></pre>
+          <div class="output">
+            <strong>Терминал</strong>
+            <pre>Баку
+Тбилиси
+Ереван</pre>
+          </div>
+        </div>
+        <ol>
+          <li>Python берёт первое значение из списка <code>cities</code>.</li>
+          <li>Записывает его в переменную <code>city</code>.</li>
+          <li>Выполняет команду с отступом и переходит к следующему значению.</li>
+        </ol>
+      </div>
+    </section>
+    <section id="body" aria-labelledby="body-title" hidden>
+      <h2 id="body-title" tabindex="-1"><span>02</span>Тело цикла</h2>
+      <p>Команды, которые нужно повторять, образуют тело цикла. Python узнаёт их по отступу. Сравним расположение двух команд.</p>
+      <div class="note wrong corners">
+        <h3><span>Неверно</span></h3>
+        <p>Без отступа вторая команда выполнится только один раз, после цикла.</p>
+        <div class="sample">
+          <button type="button" class="copy" aria-label="Копировать код" title="Копировать код"><svg class="icon" aria-hidden="true"><use href="#copy"/></svg></button>
+          <pre tabindex="0"><code><b>for</b> city <b>in</b> cities:
+    <em>print</em>(city)
+<em>print</em>(<i>"Письмо отправлено"</i>)</code></pre>
+        </div>
+      </div>
+      <div class="note right corners">
+        <h3><span>Верно</span></h3>
+        <p>При одинаковом отступе обе команды выполняются для каждого письма.</p>
+        <div class="sample">
+          <button type="button" class="copy" aria-label="Копировать код" title="Копировать код"><svg class="icon" aria-hidden="true"><use href="#copy"/></svg></button>
+          <pre tabindex="0"><code><b>for</b> city <b>in</b> cities:
+    <em>print</em>(city)
+    <em>print</em>(<i>"Письмо отправлено"</i>)</code></pre>
+        </div>
+      </div>
+      <form id="choices" class="note question corners" autocomplete="off">
+        <h3><span>Вопрос</span></h3>
+        <fieldset>
+          <legend>Какие утверждения верны для второго примера с тремя городами?</legend>
+          <p>Выберите все подходящие варианты.</p>
+          <label><input type="checkbox" value="1"><span>Переменная <code>city</code> сначала получает значение <code>"Баку"</code>.</span></label>
+          <label><input type="checkbox" value="2"><span>Цикл проходит список с конца.</span></label>
+          <label><input type="checkbox" value="3"><span>Обе команды <code>print()</code> входят в тело цикла.</span></label>
+          <label><input type="checkbox" value="4"><span>После <code>in</code> записан один город.</span></label>
+          <label><input type="checkbox" value="5"><span>Отступы можно убрать у обеих команд.</span></label>
+          <label><input type="checkbox" value="6"><span>Сообщение об отправке появится три раза.</span></label>
+          <label><input type="checkbox" value="7"><span>Список <code>cities</code> станет пустым после цикла.</span></label>
+        </fieldset>
+        <button type="submit" class="primary">Ответить</button>
+        <p role="status"></p>
+      </form>
+    </section>
+    <section id="count" aria-labelledby="count-title" hidden>
+      <h2 id="count-title" tabindex="-1"><span>03</span>Число итераций</h2>
+      <p>Проследим, что происходит с переменной <code>city</code> в начале каждого прохода.</p>
+      <table>
+        <thead><tr><th>Итерация</th><th>Значение <code>city</code></th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>Баку</td></tr>
+          <tr><td>2</td><td>Тбилиси</td></tr>
+          <tr><td>3</td><td>Ереван</td></tr>
+        </tbody>
+      </table>
+      <div class="note important corners">
+        <h3><span>Важно</span></h3>
+        <p>Два письма могут идти в один город. Цикл обработает каждое письмо, даже если названия городов совпадут.</p>
+      </div>
+      <form class="note question corners" id="number" autocomplete="off">
+        <h3><span>Вопрос</span></h3>
+        <label for="answer">Сколько раз выполнится тело этого цикла?</label>
+        <div class="sample">
+          <button type="button" class="copy" aria-label="Копировать код" title="Копировать код"><svg class="icon" aria-hidden="true"><use href="#copy"/></svg></button>
+          <pre tabindex="0"><code><b>for</b> city <b>in</b> [<i>"Баку"</i>, <i>"Баку"</i>, <i>"Ереван"</i>]:
+    <em>print</em>(city)</code></pre>
+        </div>
+        <div class="answer-row">
+          <input id="answer" type="text" inputmode="numeric" placeholder="Введите число" aria-describedby="feedback">
+          <button type="submit" class="primary">Ответить</button>
+        </div>
+        <p role="status" id="feedback"></p>
+      </form>
+    </section>
+    <section id="steps" aria-labelledby="steps-title" hidden>
+      <h2 id="steps-title" tabindex="-1"><span>04</span>Цикл по шагам</h2>
+      <p>Вернёмся к первому списку. Нажимайте «Следующий» и следите за тем, как меняются значение переменной и вывод программы.</p>
+      <div class="trace">
+        <div class="cities">
+          <span>Баку</span><span>Тбилиси</span><span>Ереван</span>
+        </div>
+        <div class="step" aria-live="polite" aria-atomic="true">
+          <strong id="position"></strong>
+          <p id="action"></p>
+        </div>
+        <div class="sample">
+          <pre><code><b>for</b> city <b>in</b> cities:
+    <em>print</em>(city)</code></pre>
+          <div class="output">
+            <strong>Терминал</strong>
+            <pre id="log"></pre>
+          </div>
+        </div>
+        <div class="controls">
+          <button type="button" id="prev" disabled><svg class="icon back" aria-hidden="true"><use href="#arrow"/></svg>Предыдущий</button>
+          <button type="button" class="primary" id="next">Следующий<svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button>
+        </div>
+      </div>
+      <div id="finish" class="flow" hidden>
+        <div class="note hint corners">
+          <h3><span>Подсказка</span></h3>
+          <p>Чтобы проверить себя, замените список городов на <code>[]</code> и запустите пример. У пустого списка нет первого элемента, поэтому тело цикла ни разу не выполнится.</p>
+        </div>
+        <div>
+          <h3>Что запомнить</h3>
+          <ul>
+            <li><code>for</code> перебирает элементы списка по порядку.</li>
+            <li>На каждой итерации переменная получает очередное значение.</li>
+            <li>Отступ показывает, какие команды входят в тело цикла.</li>
+          </ul>
+        </div>
+        <a class="to-start" href="#letters">К началу урока</a>
+      </div>
+    </section>
+  </main>
+  <div id="announcer" class="sr" role="status"></div>
+</body>
+</html>

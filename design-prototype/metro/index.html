@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Цикл for в Python · Метро</title>
+  <script>
+    const root = document.documentElement;
+    const themeKey = "metro-theme";
+    let theme = new URLSearchParams(location.search).get("theme");
+    if (!["dark", "light"].includes(theme)) {
+      try { theme = localStorage.getItem(themeKey); } catch {}
+    }
+    root.dataset.theme = ["dark", "light"].includes(theme) ? theme : matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    history.scrollRestoration = "manual";
+  </script>
+  <link rel="stylesheet" href="metro.css">
+  <script defer src="metro.js"></script>
+</head>
+<body>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="menu" viewBox="0 0 24 24"><path d="M2 5h20M2 12h20M2 19h20"/></symbol>
+    <symbol id="moon" viewBox="0 0 24 24"><path d="M21 13a9 9 0 1 1-10-10 8 8 0 0 0 10 10Z"/></symbol>
+    <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M4 20l1.5-1.5m13-13L20 4"/></symbol>
+    <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v1"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m5 12 5 5 10-11"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h18m-8-8 8 8-8 8"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16H3V3h13v1"/></symbol>
+    <symbol id="train" viewBox="0 0 32 32">
+      <rect x="5" y="2" width="22" height="24" rx="6" fill="currentColor"/>
+      <path d="M10 25 6 30m16-5 4 5M9 28h14" stroke="currentColor" stroke-width="2.3" fill="none"/>
+      <g fill="var(--signal)">
+        <rect x="8" y="8" width="16" height="9" rx="2"/><rect x="12" y="4.5" width="8" height="1.5" rx=".75"/>
+        <circle cx="10" cy="21" r="1.8"/><circle cx="22" cy="21" r="1.8"/>
+      </g>
+    </symbol>
+    <symbol id="map" viewBox="0 0 820 310">
+      <defs>
+        <pattern id="streets" width="119" height="84" patternTransform="rotate(-28)" patternUnits="userSpaceOnUse">
+          <path fill="var(--block)" d="M4 4h63v42H4zm71 0h40v42H75zM4 54h38v26H4zm46 0h65v26H50z"/>
+        </pattern>
+        <g id="tree" stroke="var(--map-ink)" stroke-linejoin="round" stroke-width="2.4">
+          <path fill="#6ccc8d" d="M0-42 16-12H8l10 13h-36l10-13h-8Z"/>
+          <path d="M0 0v10"/>
+        </g>
+        <g id="arrowhead" fill="none" stroke="#fff" stroke-width="3.5" stroke-linejoin="round">
+          <path d="m-4-6 6 6-6 6"/>
+        </g>
+      </defs>
+      <path fill="var(--ground)" d="M0 0h820v310H0z"/>
+      <path fill="url(#streets)" d="M0 0h820v310H0z"/>
+      <path fill="var(--park)" d="M-15 131 214 10l41 78-95 94-175 91ZM334 309l169-90 42 91z"/>
+      <path fill="none" stroke="var(--ground)" stroke-width="16" d="M-5 266 275 118Q300 103 325 103H820M172 0l155 310"/>
+      <path fill="var(--river)" d="M461-2h94c23 68 33 127 97 167 54 34 119 17 168 12v136H580c-6-46 22-70-18-112-75-81-42-138-101-203Z"/>
+      <g stroke="var(--ripples)" fill="none" stroke-width="3" stroke-linecap="round">
+        <path d="M498 25h23m-12 9h15m13 66h16m-4 9h15m44 103h14m-6 9h15m120 11h45m-22 10h30m-167 33h17m-9 11h20"/>
+      </g>
+      <g stroke-linejoin="round" fill="none">
+        <path stroke="var(--map-rail)" stroke-width="36" d="M502 143H659"/>
+        <path stroke="var(--ground)" stroke-width="29" d="M502 143H659"/>
+        <path stroke="var(--cross1)" stroke-width="12" d="M-9 59h62q17 0 29 12l59 59q12 12 12 30v153"/>
+        <path stroke="var(--cross2)" stroke-width="12" d="M288-10v33q0 17 12 29l79 79q12 12 12 29v32q0 17 12 29l92 92"/>
+        <path stroke="var(--cross3)" stroke-width="12" d="M833 32h-24q-18 0-31 13l-72 72q-13 13-13 31v15q0 17 12 29l118 118"/>
+        <path stroke="var(--ground)" stroke-width="25" d="M153 190h95q17 0 29-12l23-23q12-12 29-12h364"/>
+        <path id="track" stroke="var(--line)" stroke-width="17" d="M153 190h95q17 0 29-12l23-23q12-12 29-12h364"/>
+      </g>
+      <use href="#arrowhead" x="229" y="190"/><use href="#arrowhead" x="340" y="143"/>
+      <use href="#arrowhead" x="520" y="143"/><use href="#arrowhead" x="618" y="143"/>
+      <g fill="var(--ground)" stroke="var(--map-ink)" stroke-width="4">
+        <circle cx="153" cy="190" r="15"/><circle cx="391" cy="143" r="15"/><circle cx="693" cy="143" r="15"/>
+      </g>
+      <g fill="var(--line)">
+        <circle cx="153" cy="190" r="7"/><circle cx="391" cy="143" r="7"/><circle cx="693" cy="143" r="7"/>
+      </g>
+      <g fill="var(--map-ink)" class="names">
+        <text x="181" y="154">Парк</text><text x="415" y="194">Музей</text><text x="659" y="109" text-anchor="end">Порт</text>
+      </g>
+      <use href="#tree" x="66" y="171"/><use href="#tree" x="91" y="182"/><use href="#tree" x="111" y="165"/>
+      <g transform="translate(403 48)" stroke="var(--map-ink)" stroke-width="2.5" stroke-linejoin="round" fill="var(--ground)">
+        <path d="M0 20h62v38H0z"/>
+        <path d="M-8 21 31-1l39 22z" fill="#ffca43"/>
+        <path d="M-4 22h70v6H-4zM-4 53h70v6H-4zM-9 59h80v5H-9z"/>
+        <path d="M3 28h7v25H3zm16 0h7v25h-7zm17 0h7v25h-7zm16 0h7v25h-7z" fill="#97b5ed"/>
+        <circle cx="31" cy="12" r="3" fill="var(--ground)"/>
+      </g>
+      <g transform="translate(659 219)" stroke="var(--map-ink)" stroke-linejoin="round" stroke-width="2.5">
+        <path d="M-28 9V-7h17v-13h17v13h15V9Z" fill="var(--ground)"/>
+        <path d="M-40 6h54l21-8h11L29 21h-53Z" fill="#ffcc35"/>
+        <path d="M-19-2v4m8-4v4m8-4v4m8-4v4m8-4v4m-55 26q8 6 16 0 8 6 16 0 8 6 16 0 8 6 16 0" fill="none"/>
+      </g>
+      <g font-size="20" font-weight="bold" text-anchor="middle" fill="white">
+        <circle cx="153" cy="272" r="18" fill="var(--cross1)"/><text x="153" y="279">2</text>
+        <circle cx="288" cy="24" r="18" fill="var(--cross2)"/><text x="288" y="31">3</text>
+        <circle cx="783" cy="270" r="18" fill="var(--cross3)"/><text x="783" y="277">4</text>
+        <rect x="183" y="214" width="34" height="34" rx="5" fill="var(--line)"/><text x="200" y="238">1</text>
+      </g>
+    </symbol>
+  </svg>
+  <a class="skip" href="#lesson">Перейти к материалу</a>
+  <header>
+    <button id="toggle" class="icon" aria-label="Скрыть содержание" aria-controls="sidebar"><svg aria-hidden="true"><use href="#menu"/></svg></button>
+    <span class="sign"><svg aria-hidden="true"><use href="#train"/></svg></span>
+    <h1>Цикл for в Python</h1>
+    <span id="counter" aria-live="polite">Пройдено 0 из 4</span>
+    <button id="theme" class="icon" aria-label="Сменить тему"><svg aria-hidden="true"><use href="#moon"/></svg></button>
+    <div id="progress"></div>
+  </header>
+  <div id="shade"></div>
+  <aside id="sidebar" aria-label="Содержание материала">
+    <h2>Содержание</h2>
+    <nav aria-label="Разделы урока"></nav>
+    <footer>
+      <a href="../index.html"><svg class="reverse" aria-hidden="true"><use href="#arrow"/></svg>Все прототипы</a>
+      <span><b>Zeyafix</b> © 2026</span>
+    </footer>
+  </aside>
+  <main id="lesson" tabindex="-1">
+    <section id="list">
+      <h2>Список станций</h2>
+      <p>Поезд идёт по синей линии от Парка до Порта. Как вывести на табло названия всех трёх станций по порядку, если написать <code>print()</code> только один раз?</p>
+      <figure>
+        <div class="frame">
+          <svg viewBox="0 0 820 310" role="img" aria-label="Синяя линия соединяет три станции слева направо. Парк, Музей и Порт."><use href="#map"/></svg>
+        </div>
+        <figcaption>Рис. 1. На синей линии три станции с пересадками на другие линии.</figcaption>
+      </figure>
+      <p>Запишем маршрут в виде списка <code>["Парк", "Музей", "Порт"]</code>. Цикл <code>for</code> пройдёт по нему от первой станции до последней.</p>
+      <button id="start" class="primary" aria-controls="explanation">Как это работает?<svg aria-hidden="true"><use href="#arrow"/></svg></button>
+      <div id="explanation" hidden tabindex="-1">
+        <aside class="note definition">
+          <h3>Определение</h3>
+          <p><strong>Цикл</strong> повторяет одни и те же команды. В цикле <code>for</code> переменная по очереди получает каждый элемент списка. Одно повторение называют <strong>итерацией</strong>.</p>
+        </aside>
+        <div class="program" data-view="code">
+          <pre><code>route = [<i>"Парк"</i>, <i>"Музей"</i>, <i>"Порт"</i>]
+
+<b>for</b> stop <b>in</b> route:
+    <em>print</em>(stop)</code></pre>
+          <div class="terminal"><span>Терминал</span><pre>Парк
+Музей
+Порт</pre></div>
+        </div>
+        <p>Сначала <code>stop</code> получает строку <code>"Парк"</code>. Команда <code>print(stop)</code> выводит её на экран. Затем Python берёт следующую станцию и повторяет команду.</p>
+      </div>
+    </section>
+    <section id="order" hidden>
+      <h2>Порядок обхода</h2>
+      <p>На пересадке можно свернуть на другую линию. У цикла выбор проще. Он берёт значения ровно в том порядке, в каком они записаны в <code>route</code>.</p>
+      <table data-view="table">
+        <thead><tr><th>Итерация</th><th>Значение <code>stop</code></th><th>Вывод</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td><code>"Парк"</code></td><td>Парк</td></tr>
+          <tr><td>2</td><td><code>"Музей"</code></td><td>Музей</td></tr>
+          <tr><td>3</td><td><code>"Порт"</code></td><td>Порт</td></tr>
+        </tbody>
+      </table>
+      <aside class="note tip">
+        <h3>Подсказка</h3>
+        <p>Прочитайте <code>for stop in route</code> как «для каждой станции в маршруте». Имена <code>stop</code> и <code>route</code> выбрал программист.</p>
+      </aside>
+      <form id="choices" class="note question" data-view="quiz">
+        <h3>Вопрос</h3>
+        <fieldset>
+          <legend>Какие строки выведет команда <code>print(stop)</code> за три итерации?</legend>
+          <p>Выберите все подходящие варианты.</p>
+          <div class="answers">
+            <label><input type="checkbox" value="Парк"><code>Парк</code></label>
+            <label><input type="checkbox" value="stop"><code>stop</code></label>
+            <label><input type="checkbox" value="1"><code>1</code></label>
+            <label><input type="checkbox" value="Порт"><code>Порт</code></label>
+            <label><input type="checkbox" value="Музей"><code>Музей</code></label>
+            <label><input type="checkbox" value="route"><code>route</code></label>
+            <label><input type="checkbox" value="3"><code>3</code></label>
+          </div>
+        </fieldset>
+        <button class="primary" disabled>Ответить</button>
+        <p role="status"></p>
+      </form>
+    </section>
+    <section id="body" hidden>
+      <h2>Тело цикла</h2>
+      <p>Команды, которые повторяются, образуют <strong>тело цикла</strong>. Python узнаёт их по отступу. Добавим в программу объявление о прибытии.</p>
+      <div class="program">
+        <pre><code>route = [<i>"Парк"</i>, <i>"Музей"</i>, <i>"Порт"</i>]
+
+<b>for</b> stop <b>in</b> route:
+    <em>print</em>(<i>"Станция:"</i>, stop)
+<em>print</em>(<i>"Конечная!"</i>)</code></pre>
+        <div class="terminal"><span>Терминал</span><pre>Станция: Парк
+Станция: Музей
+Станция: Порт
+Конечная!</pre></div>
+      </div>
+      <aside class="note warning">
+        <h3>Важно</h3>
+        <ul><li>В конце строки с <code>for</code> поставьте двоеточие.</li><li>Внутри цикла принято делать отступ в четыре пробела.</li></ul>
+      </aside>
+      <p>Сообщение «Конечная!» должно прозвучать только в конце пути. Сравните положение последней строки.</p>
+      <div class="compare">
+        <aside class="note right">
+          <h3>Верно</h3>
+          <pre><code><b>for</b> stop <b>in</b> route:
+    <em>print</em>(stop)
+<em>print</em>(<i>"Конечная!"</i>)</code></pre>
+          <p>После всего маршрута.</p>
+        </aside>
+        <aside class="note wrong">
+          <h3>Неверно</h3>
+          <pre><code><b>for</b> stop <b>in</b> route:
+    <em>print</em>(stop)
+    <em>print</em>(<i>"Конечная!"</i>)</code></pre>
+          <p>На каждой станции.</p>
+        </aside>
+      </div>
+      <form id="count" class="note question">
+        <h3>Вопрос</h3>
+        <label for="number">Сколько раз программа из блока «Неверно» напечатает «Конечная!» на нашем маршруте?</label>
+        <div class="row">
+          <input id="number" type="text" inputmode="numeric" autocomplete="off" placeholder="Число" aria-describedby="feedback">
+          <button class="primary">Ответить</button>
+        </div>
+        <p role="status" id="feedback"></p>
+      </form>
+    </section>
+    <section id="simulation" hidden>
+      <h2>Цикл по шагам</h2>
+      <p>Нажимайте «Следующий», чтобы выполнить по одной итерации. Следите за поездом и за тем, что добавляется в терминал.</p>
+      <div data-view="loop">
+        <figure>
+          <div class="frame">
+            <svg viewBox="0 0 820 310" aria-hidden="true">
+              <use href="#map"/>
+              <g id="car" visibility="hidden">
+                <circle r="31" stroke="var(--navy)" stroke-width="4" fill="var(--signal)"/>
+                <use href="#train" x="-20" y="-20" width="40" height="40" color="var(--navy)"/>
+              </g>
+            </svg>
+          </div>
+          <figcaption id="step" aria-live="polite"></figcaption>
+        </figure>
+        <div class="program trace">
+          <pre><code><b>for</b> stop <b>in</b> route:
+    <em>print</em>(stop)</code></pre>
+          <div class="terminal"><span>Терминал</span><pre id="output"></pre></div>
+        </div>
+        <div class="controls">
+          <button class="primary secondary" id="prev" disabled><svg class="reverse" aria-hidden="true"><use href="#arrow"/></svg>Предыдущий</button>
+          <button class="primary" id="next">Следующий<svg aria-hidden="true"><use href="#arrow"/></svg></button>
+        </div>
+      </div>
+      <div id="end" class="note right" hidden>
+        <h3>Маршрут пройден</h3>
+        <p>Все три станции появились в терминале. Теперь вы можете прочитать цикл <code>for</code> по шагам.</p>
+        <ol>
+          <li>Взять очередной элемент списка.</li>
+          <li>Присвоить его переменной и выполнить тело цикла.</li>
+          <li>Повторять, пока в списке есть следующий элемент.</li>
+        </ol>
+      </div>
+    </section>
+  </main>
+  <div id="toast" role="status"></div>
+</body>
+</html>

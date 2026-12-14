@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Отладчик — Цикл for в Python</title>
+  <script>
+    history.scrollRestoration = 'manual';
+    if (new URLSearchParams(location.search).get('theme') === 'light') document.documentElement.dataset.theme = 'light';
+  </script>
+  <link rel="stylesheet" href="debug.css">
+  <script defer src="debug.js"></script>
+</head>
+<body>
+  <a class="skip" href="#lesson">К материалу</a>
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 32 32" aria-hidden="true" class="logo">
+        <path fill="currentColor" d="M2 4h14l6 6H8v12h6l-4 6H2z"/>
+        <path fill="currentColor" d="M15 13h15v15H15l4-6h5v-3h-9z"/>
+      </svg>
+      Отладчик
+      <button id="toggle" aria-controls="sidebar" data-icon="panel" aria-label="Скрыть содержание"></button>
+    </div>
+    <button id="search" aria-label="Поиск по уроку Ctrl K" aria-keyshortcuts="Control+k Meta+k" aria-haspopup="dialog"><i data-icon="search"></i><span>Поиск по уроку</span> <kbd>Ctrl K</kbd></button>
+    <div class="tools">
+      <button id="font" aria-label="Аа — размер текста" aria-haspopup="dialog">Аа</button>
+      <button id="theme" aria-label="Включить светлую тему"></button>
+      <button id="focus" data-icon="expand" aria-label="На весь экран"></button>
+    </div>
+    <div id="reading"></div>
+  </header>
+  <div class="shade" hidden></div>
+  <aside id="sidebar" aria-label="Содержание материала">
+    <h2><i data-icon="book"></i>Содержание</h2>
+    <nav aria-label="Разделы урока"></nav>
+    <div class="side-bottom">
+      <div class="progress">Контрольные точки <output id="count">0 / 4</output></div>
+      <div class="segments" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <button id="hotkeys" aria-haspopup="dialog"><i data-icon="keyboard"></i>Горячие клавиши</button>
+      <a href="../index.html#lesson=debug"><i data-icon="back"></i>К галерее</a>
+    </div>
+  </aside>
+  <main id="lesson" tabindex="-1">
+    <section id="list" data-title="Перебор списка" tabindex="-1">
+      <div class="path"><i data-icon="folder"></i>Python<i data-icon="right"></i>Циклы<i data-icon="right"></i><span>Перебор списка</span></div>
+      <h1>Цикл for в Python</h1>
+      <p class="lead">Как вывести названия трёх цветов, написав <code>print</code> всего один раз?</p>
+      <figure id="preview" class="machine" aria-label="Перебор цветов" tabindex="0">
+        <div class="bar">
+          <h2 class="bar-title"><i data-icon="bug"></i>Просмотр цикла</h2>
+          <div class="controls">
+            <button id="restart" data-icon="restart" aria-label="К первому цвету"></button>
+            <button id="play" data-icon="play" aria-label="Запустить перебор"></button>
+            <button id="step" data-icon="step" aria-label="Перейти к следующему цвету"></button>
+          </div>
+          <span id="counter"></span>
+        </div>
+        <div class="bench">
+          <div id="board" class="board" role="group" aria-label="Выберите цвет"></div>
+          <div class="watch">
+            <h3><i data-icon="eye"></i>Переменные</h3>
+            <div class="tree-head"><i data-icon="down"></i>colors <span>list[3]</span></div>
+            <div id="items"></div>
+            <div class="variable" aria-live="polite">color <span>=</span> <strong id="current"></strong></div>
+          </div>
+        </div>
+      </figure>
+      <aside class="note">
+        <h3><i data-icon="book"></i>Определение</h3>
+        <p>Цикл <code>for</code> берёт элементы списка по очереди. Для каждого элемента Python выполняет один и тот же блок команд — <b>тело цикла</b>.</p>
+      </aside>
+      <button class="primary" data-action="start" aria-controls="details">Как это работает?<i data-icon="downArrow"></i></button>
+      <div id="details" hidden tabindex="-1">
+        <div data-shot="code">
+          <h2>Одна команда для трёх цветов</h2>
+          <p>Список хранится в <code>colors</code>. На каждом шаге переменная <code>color</code> получает очередное название, а <code>print(color)</code> выводит его на отдельной строке.</p>
+          <div class="machine editor" id="editor">
+            <div class="bar">
+              <i data-icon="code" role="img" aria-label="Код Python"></i>
+              <button id="edit" data-icon="edit" aria-label="Изменить список" aria-haspopup="dialog"></button>
+              <button id="undo" data-icon="restart" aria-label="Вернуть исходный список" disabled></button>
+              <button id="download" data-icon="download" aria-label="Скачать colors.py"></button>
+              <button data-copy="source" data-icon="copy" aria-label="Скопировать код"></button>
+            </div>
+            <pre tabindex="0" aria-label="Код Python"><code id="source"></code></pre>
+            <div class="bar">
+              <i data-icon="terminal" role="img" aria-label="Консоль"></i>
+              <button data-copy="result" data-icon="copy" aria-label="Скопировать вывод"></button>
+            </div>
+            <pre id="result" class="terminal" tabindex="0" aria-live="polite" aria-label="Вывод программы"></pre>
+          </div>
+          <p class="muted">Нажмите на карандаш и добавьте цвет. Сравните число элементов с числом строк в консоли.</p>
+        </div>
+        <div data-shot="table">
+          <h2>Как читать запись цикла</h2>
+          <div class="scroll" role="region" tabindex="0" aria-label="Разбор цикла">
+            <table>
+              <thead><tr><th>Фрагмент</th><th>Что он означает</th></tr></thead>
+              <tbody>
+                <tr><td><code>for</code></td><td>Начать перебор</td></tr>
+                <tr><td><code>color</code></td><td>Имя переменной для текущего элемента</td></tr>
+                <tr><td><code>in colors</code></td><td>Брать элементы из списка <code>colors</code></td></tr>
+                <tr><td><code>:</code></td><td>Дальше идёт тело цикла</td></tr>
+                <tr><td><code>print(color)</code></td><td>Вывести текущее значение</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <aside class="note important">
+          <h3><i data-icon="alert"></i>Важно</h3>
+          <p>Отступ показывает, какие команды входят в тело цикла. Обычно для одного уровня используют четыре пробела.</p>
+        </aside>
+        <div class="pair">
+          <aside class="note good">
+            <h3><i data-icon="check"></i>Верно</h3>
+            <pre tabindex="0"><code>for color in colors:
+    print(color)</code></pre>
+            <p>У команды есть отступ.</p>
+          </aside>
+          <aside class="note bad">
+            <h3><i data-icon="cross"></i>Неверно</h3>
+            <pre tabindex="0"><code>for color in colors:
+print(color)</code></pre>
+            <p>Без отступа Python выдаст ошибку.</p>
+          </aside>
+        </div>
+        <form id="quiz" data-shot="quiz" class="note question" autocomplete="off">
+          <h3><i data-icon="question"></i>Вопрос</h3>
+          <fieldset>
+            <legend>Какие строки появятся в консоли?</legend>
+            <pre tabindex="0"><code id="questionCode"></code></pre>
+            <p class="muted">Отметьте все подходящие варианты.</p>
+            <div id="options"></div>
+          </fieldset>
+          <button class="primary" data-action="choice" disabled>Ответить</button>
+          <p id="analysis" role="status"></p>
+        </form>
+      </div>
+    </section>
+    <section hidden id="iterations" data-title="Число повторов" tabindex="-1">
+      <h2>Число повторов</h2>
+      <p>Один проход по телу цикла называют <b>итерацией</b>. Проследите, что происходит с первым элементом списка.</p>
+      <ol>
+        <li>Python берёт строку <code>"red"</code> из списка <code>colors</code>.</li>
+        <li>Переменная <code>color</code> получает эту строку.</li>
+        <li>Команда <code>print(color)</code> выводит <code>red</code>. Первая итерация закончена.</li>
+      </ol>
+      <aside class="note hint">
+        <h3><i data-icon="bulb"></i>Подсказка</h3>
+        <p>Посчитайте элементы списка. Даже если два цвета совпадают, цикл обработает каждый отдельно.</p>
+      </aside>
+      <form id="number" class="note question" autocomplete="off" novalidate>
+        <h3><i data-icon="question"></i>Вопрос</h3>
+        <label for="answer">Сколько раз выполнится <code>print(color)</code> в этом цикле?</label>
+        <pre tabindex="0"><code id="numberCode"></code></pre>
+        <div class="inline">
+          <input id="answer" type="number" inputmode="numeric" placeholder="Число" aria-describedby="feedback" required>
+          <button class="primary" data-action="answer">Ответить</button>
+        </div>
+        <p id="feedback" role="status"></p>
+      </form>
+    </section>
+    <section hidden id="trace" data-title="Цикл по шагам" tabindex="-1">
+      <div data-shot="loop">
+        <h2>Цикл по шагам</h2>
+        <p>Нажимайте «Следующий», чтобы выполнить одну итерацию. Сверяйте значение <code>color</code> с последней строкой в консоли.</p>
+        <div class="machine" id="debugger">
+          <div class="bar">
+            <span class="bar-title"><i data-icon="bug"></i>Отладка</span>
+            <span id="traceCount"></span>
+            <button id="rewind" data-icon="restart" aria-label="В начало отладки"></button>
+          </div>
+          <div class="trace-board board" id="traceBoard" aria-hidden="true"></div>
+          <div class="split">
+            <div>
+              <div class="bar">
+                <i data-icon="code" role="img" aria-label="Код Python"></i>
+                <button data-copy="traceCode" data-icon="copy" aria-label="Скопировать код"></button>
+              </div>
+              <pre tabindex="0" aria-label="Код Python"><code id="traceCode"></code></pre>
+            </div>
+            <div>
+              <div class="bar">
+                <i data-icon="terminal" role="img" aria-label="Консоль"></i>
+                <button data-copy="out" data-icon="copy" aria-label="Скопировать вывод" disabled></button>
+              </div>
+              <pre id="out" class="terminal" tabindex="0" aria-label="Вывод"></pre>
+            </div>
+          </div>
+          <p id="state" role="status"></p>
+          <div class="actions">
+            <button class="secondary" data-action="prev" disabled><i data-icon="left"></i>Предыдущий</button>
+            <button class="primary" data-action="next">Следующий<i data-icon="right"></i></button>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section hidden id="summary" data-title="Итог" tabindex="-1">
+      <h2>Итог</h2>
+      <ul>
+        <li>Цикл <code>for</code> обошёл список в исходном порядке.</li>
+        <li>Переменная <code>color</code> по очереди получила <code>"red"</code>, <code>"green"</code> и <code>"blue"</code>.</li>
+        <li>Команда с отступом выполнилась три раза. Для пустого списка она бы не выполнилась ни разу.</li>
+      </ul>
+      <button id="again" class="secondary"><i data-icon="edit"></i>Поэкспериментировать со списком</button>
+    </section>
+  </main>
+  <dialog aria-labelledby="dialogTitle">
+    <div class="modal-head"><h2 id="dialogTitle"></h2><button id="close" data-icon="cross" aria-label="Закрыть"></button></div>
+    <div id="find">
+      <input type="search" id="query" placeholder="Слово или фрагмент кода" aria-label="Найти в открытых разделах">
+      <p class="muted">Поиск в открытых разделах</p>
+      <div id="hits"></div>
+    </div>
+    <div id="size" class="inline">
+      <button class="secondary" id="smaller" aria-label="Уменьшить текст">−</button>
+      <button class="secondary" id="resetSize" aria-label="Исходный размер">100%</button>
+      <button class="secondary" id="larger" aria-label="Увеличить текст">+</button>
+    </div>
+    <dl id="keys">
+      <dt>Поиск по уроку</dt><dd>Ctrl K</dd>
+      <dt>Запуск и пауза в области просмотра цикла</dt><dd>Пробел</dd>
+      <dt>Выбор цвета в области просмотра</dt><dd>← →</dd>
+      <dt>Шаг в отладчике</dt><dd>F10</dd>
+      <dt>Шаг назад</dt><dd>Shift F10</dd>
+      <dt>Закрыть окно или панель</dt><dd>Esc</dd>
+    </dl>
+    <form id="editList" autocomplete="off">
+      <label for="values">Напишите названия через запятую. Чтобы проверить пустой список, удалите все названия.</label>
+      <input id="values" type="text" maxlength="120" placeholder="red, green, blue" aria-describedby="rule">
+      <p id="rule" class="muted">До 10 цветов. Пустые названия пропускаются.</p>
+      <button class="primary"><i data-icon="play"></i>Выполнить цикл</button>
+    </form>
+  </dialog>
+  <div id="toast" role="status"></div>
+  <div class="sr" role="status" id="announce"></div>
+</body>
+</html>

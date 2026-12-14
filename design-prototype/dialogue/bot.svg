@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 310" stroke="#19162d" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <pattern id="dots" width="9" height="9" patternUnits="userSpaceOnUse">
+      <circle cx="2.5" cy="2.5" r="1.6" fill="#e76c33" stroke="none"/>
+      <circle cx="7" cy="7" r="1.6" fill="#e76c33" stroke="none"/>
+    </pattern>
+    <path id="spark" d="M0-27Q0-3 19 0 0 3 0 27-2 3-19 0-2-3 0-27z" fill="#fffefa" stroke-width="3.3"/>
+  </defs>
+  <path fill="#ffda57" stroke="none" d="M0 0h440v310H0z"/>
+  <path fill="#fff0a3" stroke="none" d="M440 24 141 198 409 0h-62L141 198 282 0H178L141 198 114 0H0v80l141 118L0 130v54l141 14L0 212v57l141-71L0 310h51l90-112-36 112h64l-28-112 119 112h128L141 198l299 62v-52l-299-10 299-46V95l-299 103z"/>
+  <path fill="url(#dots)" stroke="none" opacity=".6" d="M0 54 208 310H0zm440-54H292l148 251z"/>
+  <use href="#spark" transform="translate(369 48)"/>
+  <use href="#spark" transform="translate(403 84) scale(.6)"/>
+  <use href="#spark" transform="translate(45 223) scale(.8)"/>
+  <!-- Корпус -->
+  <path stroke-width="48" d="M121 256q22 49 93 38"/>
+  <path stroke="#7671c7" stroke-width="39" d="M121 256q22 49 93 38"/>
+  <path d="M152 267q-12 4-16 34m32-26q-11 8-12 33m28-31q-9 11-7 34" stroke-width="4"/>
+  <path fill="#ff714b" d="M185 325q-3-58 43-77l93 1q26-1 46 28l22 58z"/>
+  <path fill="#c13648" d="M337 310q-3-68 52-41l28 47z"/>
+  <path fill="#77ddec" d="M345 323q3-48 35-52 28 0 40 45"/>
+  <path fill="#3e77bf" d="M225 260l7-37h87l5 43q-37 24-99-6z"/>
+  <path d="M236 261q24 11 64 4" stroke-width="3"/>
+  <path fill="#fffdf4" d="m213 281 74 5-3 40h-74z"/>
+  <path d="m214 283 34 27 36-22" stroke-width="3.5"/>
+  <circle cx="313" cy="298" r="7" fill="#ffdc44"/>
+  <!-- Антенна, уши и экран -->
+  <g transform="rotate(6 282 171)">
+    <path d="m280 100 23-60" stroke-width="7"/>
+    <circle cx="306" cy="33" r="16" fill="#ff6258"/>
+    <circle cx="301" cy="28" r="5" fill="#fffdf5" stroke="none"/>
+    <path d="m280 24-10-8m23-10-3-5m41 33 11 3" stroke-width="4"/>
+    <rect x="143" y="147" width="52" height="68" rx="19" fill="#e35b44"/>
+    <rect x="164" y="94" width="219" height="154" rx="55" fill="#83e5fa"/>
+    <path fill="#449bdf" stroke="none" d="M203 243q144 9 154-57l-2-72q29 5 24 75 1 56-57 56H203z"/>
+    <path d="M184 121q9-15 34-16h91m17 1h7" stroke="#edffff" stroke-width="7"/>
+    <rect x="177" y="119" width="157" height="108" rx="42" fill="#19162d"/>
+    <path d="M190 147q12-28 55-21l-53 58q-9-10-2-37m12 40 55-61h13l-64 69z" fill="#363250" stroke="none"/>
+    <path d="M202 169q11-32 25-3m39-1q10-29 25 0" stroke-width="9" stroke="#85fff1"/>
+    <path d="M224 184h45q-2 25-23 25t-22-25" fill="#84fff2" stroke="none"/>
+    <path d="M197 184h11m77-1h12" stroke="#ff7c75" stroke-width="6"/>
+    <rect x="354" y="140" width="47" height="73" rx="22" fill="#ff6d4f"/>
+    <rect x="365" y="140" width="38" height="73" rx="19" fill="#ff855e"/>
+    <path d="M378 154q11-6 14 4" stroke="#fff4bd" stroke-width="4"/>
+    <path d="M379 171v19m10-19v19" stroke-width="3.5"/>
+    <circle cx="353" cy="223" r="3.5" fill="#19162d" stroke="none"/>
+    <circle cx="345" cy="231" r="3.5" fill="#19162d" stroke="none"/>
+  </g>
+  <!-- Рука -->
+  <g transform="rotate(-12 104 206)">
+    <path fill="#80e6fa" d="M83 244q-17-14-17-32l-2-63q1-19 14-19 11 0 12 18l3 36q43-11 53 25l-19 35z"/>
+    <path d="M70 167h20" stroke-width="3.5"/>
+    <path fill="#79e5f8" d="M100 237q-5-14 5-21-19-14-5-23l32-2q22 18-4 47z"/>
+    <path fill="#80e6fa" d="M115 184q1-16 14-12 13 1 12 25 0 18-12 16t-14-29z"/>
+    <path fill="#80e6fa" d="M92 182q0-20 13-18 12 0 12 29 1 20-11 18-15 0-14-29z"/>
+    <path d="M78 203q8-19 27-18h13q10 0 8 11-1 10-22 10 10 7 8 20" fill="#80e6fa"/>
+    <path fill="#469edf" d="M73 238h64v17H73z"/>
+  </g>
+  <path d="m70 146-21-11m19 24H40m103 0 13-13" stroke-width="5"/>
+</svg>

@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 310" fill="none" stroke="#19162d" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <pattern id="dots" width="9" height="9" patternUnits="userSpaceOnUse">
+      <circle cx="2.5" cy="2.5" r="1.6" fill="#4c38bb" stroke="none"/>
+      <circle cx="7" cy="7" r="1.6" fill="#4c38bb" stroke="none"/>
+    </pattern>
+    <g id="letter" fill="currentColor" stroke-width="3.5">
+      <rect width="98" height="66" rx="3"/>
+      <path d="M3 63 45 27q5-4 10 0l40 36" stroke-width="2.5"/>
+      <path d="m2 3 43 33q4 3 9 0L96 3"/>
+      <circle fill="#f9645b" cx="49" cy="36" r="8" stroke-width="2.5"/>
+    </g>
+  </defs>
+  <path fill="#baa8ff" stroke="none" d="M0 0h440v310H0z"/>
+  <path stroke="none" fill="url(#dots)" opacity=".63" d="M0 0h138L0 200zm440 45L112 310h328z"/>
+  <path stroke="none" fill="#ded3ff" d="m0 195 103 24L0 213zm440-70-108 72 108-53zm0 156-132-17 132 33zM0 279l84-20-84 39z"/>
+  <!-- Почтовая форма и ремень -->
+  <path fill="#4964ee" d="M24 330q-8-61 76-91l82-8q30 8 65 25l45-14 16 69z"/>
+  <path fill="#2430a4" d="m101 244 88-12 54 23-4 9-31-7 19 23-27 11 10 25-70-6z"/>
+  <path fill="#fffff9" d="m102 247 80 5 9 59h-15z"/>
+  <path fill="#4964ee" d="m99 238 75 74-68-20 14-10-32-4zM188 251l3 57 18-30-13-3 9-18z"/>
+  <path fill="#ff725e" d="m53 261 27-15 51 81-35 4z"/>
+  <path d="m69 263 33 53" stroke="#19162d" stroke-dasharray="4 5" stroke-width="2.5"/>
+  <!-- Мордочка -->
+  <g transform="rotate(-7 139 172)">
+    <path fill="#ffad3c" d="M41 155Q16 88 37 54q28 4 72 55l82 1 36-30q10 6 4 62l11 33 12 1-11 16 11 5q-22 59-100 62-80 6-128-46l13-3-21-17 13-4-13-7z"/>
+    <path fill="#ff716d" d="M49 139Q32 90 42 71q25 15 51 49M223 105l-19 18 18 7z" stroke-width="3"/>
+    <path fill="#ff8b22" stroke="none" d="M36 181q22-41 70-46l112-20 11 24q-117-10-193 42"/>
+    <path fill="#fff6d8" stroke="none" d="M69 239c28-4 28-39 71-38 17 0 26-12 44-7s32 21 54 17q-16 35-80 45-48 5-89-17"/>
+    <path fill="#19162d" d="m37 151 31 3-24 11zm-8 40 31-11-12 18z"/>
+    <g fill="#fffef5" stroke-width="3.5">
+      <ellipse cx="130" cy="173" rx="29" ry="34"/>
+      <ellipse cx="200" cy="169" rx="23" ry="32"/>
+    </g>
+    <g fill="#19162d" stroke="none">
+      <ellipse cx="144" cy="174" rx="11.5" ry="20"/>
+      <ellipse cx="210" cy="170" rx="10" ry="19"/>
+      <path d="M98 142q4-14 30-14l2 6q-18 1-32 8M193 124q21-3 25 10l-26-4z"/>
+      <path d="M160 191q12-7 23-2 4 5-10 14-15-6-13-12z"/>
+    </g>
+    <g fill="white" stroke="none">
+      <circle cx="148" cy="166" r="4.5"/><circle cx="213" cy="163" r="4"/>
+    </g>
+    <path d="M173 201v8m-19-1q9 10 19 1 10 6 17-3" stroke-width="3.4"/>
+    <path d="M165 213q4 27 19 16l2-18q-7 2-13-2z" fill="#19162d" stroke-width="2"/>
+    <path fill="#ff726c" stroke="none" d="M172 223q7-5 11-1-3 14-11 1"/>
+    <path d="m80 185-5 8m13-8-4 9m13-7-3 7m133-10-2 7m8-5-1 5" stroke="#f05547" stroke-width="3"/>
+    <path d="M71 205 6 191m65 25L8 223m68 2-39 17m184-41 52-14m-53 22 40 6" stroke-width="3.3"/>
+    <!-- Фуражка -->
+    <path fill="#4964ed" d="M72 127Q64 95 49 91 67 58 116 59q57-1 92 35l-7 20z"/>
+    <path fill="#24208e" d="M81 105q48-28 120-15l5 25q-61-22-131 16z" stroke-width="3"/>
+    <path fill="#19162d" d="M77 130q78-50 170-16-27 19-69 13-38-4-62 1z"/>
+    <path d="M73 78q20-14 52-12" stroke="#a4baff" stroke-width="5"/>
+    <g transform="translate(132 79) rotate(2)">
+      <rect width="35" height="24" rx="3" fill="#ffdf65" stroke-width="3"/>
+      <path d="m2 3 16 12L33 3" stroke-width="2.5"/>
+    </g>
+  </g>
+  <!-- Три конверта и лапа -->
+  <use href="#letter" transform="translate(250 167) rotate(-28)" color="#e7f1ff"/>
+  <use href="#letter" transform="translate(279 154) rotate(-1)" color="#fed96e"/>
+  <use href="#letter" transform="translate(305 158) rotate(24)" color="#fffdf3"/>
+  <path fill="#ffad3c" d="M297 301q-31-14-23-41l28-43q8-9 16-3t-2 21q34-11 38 12 2 20-32 44z"/>
+  <path d="M316 235q-19 7-1 21-3 12 13 12-1 9 8 9m-21-21 17-11m-4 23 13-11" stroke-width="3.5"/>
+  <path fill="#4964ee" d="M241 302q8-34 26-53 35 4 53 46l-18 27H185"/>
+  <path fill="#fffdf3" d="M260 254q28 5 50 52l-11 9q-17-41-47-50z"/>
+  <path d="m395 165 26-14m-19 27 24-2m-32 73 21 19" stroke-width="5"/>
+  <path d="M21 46q-6-23 12-27 22-4 23 15 1 15-18 20l4 12" transform="rotate(-21 30 44)" stroke-width="8"/>
+  <circle cx="54" cy="70" r="5" stroke="none" fill="#19162d"/>
+</svg>

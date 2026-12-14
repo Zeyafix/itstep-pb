@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Цикл for в Python — Орбита</title>
+  <script>
+    const root = document.documentElement;
+    const choice = new URLSearchParams(location.search).get('theme');
+    let saved;
+    try { saved = localStorage.getItem('orbit-theme') } catch {}
+    root.dataset.theme = [choice, saved].find(value => ['dark','light'].includes(value))
+      || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+    history.scrollRestoration = 'manual';
+  </script>
+  <link rel="stylesheet" href="orbit.css">
+  <script defer src="orbit.js"></script>
+</head>
+<body>
+  <svg class="symbols" aria-hidden="true">
+    <symbol id="saturn" viewBox="0 0 32 32">
+      <g transform="rotate(-32 16 16)"><circle cx="16" cy="16" r="10"/><path d="M6 13C-15 20 47 20 26 13"/><circle cx="30" cy="10" r="1" fill="currentColor"/></g>
+    </symbol>
+    <symbol id="moon" viewBox="0 0 24 24"><path d="M21 14A9 9 0 0 1 10 3a9.2 9.2 0 1 0 11 11Z"/></symbol>
+    <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1m0-14-1 1M6 18l-1 1"/></symbol>
+    <symbol id="panel" viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="16" rx="3"/><path d="M15 4v16"/></symbol>
+    <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 4v3"/></symbol>
+    <symbol id="done" viewBox="0 0 24 24"><path d="m5 12 5 5L20 6"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M12 4v16m-6-6 6 6 6-6"/></symbol>
+    <symbol id="book" viewBox="0 0 24 24"><path d="M12 6C9 4 5 4 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M4 16Q3 16 3 14V6q0-3 3-3h9q1 0 1 1"/></symbol>
+    <symbol id="terminal" viewBox="0 0 24 24"><path d="m4 5 6 6-6 6m9 1h7"/></symbol>
+    <symbol id="spark" viewBox="0 0 24 24"><path d="M10 4q1 8 8 9-7 1-8 9-1-8-8-9 7-1 8-9ZM19 2v6m-3-3h6"/></symbol>
+  </svg>
+  <a class="skip" href="#lesson">Перейти к материалу</a>
+  <header>
+    <svg class="logo" aria-hidden="true"><use href="#saturn"/></svg>
+    <h1>Цикл for в Python</h1>
+    <button class="icon" id="theme" aria-label="Сменить тему" title="Сменить тему"><svg aria-hidden="true"><use href="#moon"/></svg></button>
+    <button class="icon" id="menu" aria-controls="contents" aria-label="Содержание"><svg aria-hidden="true"><use href="#panel"/></svg></button>
+    <div class="progress"></div>
+  </header>
+  <div class="veil" hidden></div>
+  <aside id="contents" aria-label="Содержание материала">
+    <div class="nav-title">Содержание</div>
+    <nav aria-label="Разделы материала"></nav>
+    <div class="status" role="status">
+      <div class="meter"><span></span></div>
+      <span id="count"></span>
+    </div>
+    <footer>
+      <a href="../index.html"><svg class="back" aria-hidden="true"><use href="#arrow"/></svg>Все прототипы</a>
+      <span><strong>Zeyafix</strong> © 2026</span>
+    </footer>
+  </aside>
+  <main id="lesson" tabindex="-1">
+    <section id="planets" tabindex="-1">
+      <h2>Перебор планет</h2>
+      <figure>
+        <div class="scene">
+          <img src="planets.svg" alt="Слева направо видны Венера, Сатурн с кольцами и Нептун" width="1200" height="380">
+          <span>Венера</span><span>Сатурн</span><span>Нептун</span>
+        </div>
+        <figcaption>Рис. 1. Три элемента списка <code>planets</code> в порядке обхода.</figcaption>
+      </figure>
+      <p class="lead">Как вывести названия трёх планет по очереди, если написать <code>print()</code> всего один раз?</p>
+      <aside class="note definition">
+        <h3><svg aria-hidden="true"><use href="#book"/></svg>Определение</h3>
+        <p>Цикл <code>for</code> по очереди берёт элементы из списка и для каждого выполняет один и тот же блок кода.</p>
+      </aside>
+      <button class="action" id="start">Как это работает?<svg aria-hidden="true"><use href="#arrow"/></svg></button>
+    </section>
+    <section id="syntax" tabindex="-1" hidden>
+      <h2>Устройство цикла</h2>
+      <div class="reference">
+      <p>Сохраним названия в списке <code>planets</code>. На каждом шаге переменная <code>planet</code> получает очередное название, а <code>print(planet)</code> выводит его на экран.</p>
+      <div class="editor" data-view="code">
+        <button class="icon" id="copy-code" aria-label="Скопировать код" title="Скопировать код"><svg aria-hidden="true"><use href="#copy"/></svg></button>
+        <pre><code>planets = [<i>"Венера"</i>, <i>"Сатурн"</i>, <i>"Нептун"</i>]
+
+<b>for</b> planet <b>in</b> planets:
+    <em>print</em>(planet)</code></pre>
+        <div class="output"><strong><svg aria-hidden="true"><use href="#terminal"/></svg>Терминал</strong><pre>Венера
+Сатурн
+Нептун</pre></div>
+      </div>
+      <aside class="note important">
+        <h3><span>!</span>Важно</h3>
+        <p>В конце строки <code>for</code> поставьте двоеточие. Команды внутри цикла пишите с отступом. Обычно для этого используют четыре пробела.</p>
+      </aside>
+      </div>
+      <div class="pair">
+        <aside class="note yes">
+          <h3><svg aria-hidden="true"><use href="#done"/></svg>Верно</h3>
+          <pre>for planet in planets:
+    print(planet)</pre>
+        </aside>
+        <aside class="note no">
+          <h3><span>×</span>Неверно</h3>
+          <pre>for planet in planets:
+print(planet)</pre>
+        </aside>
+      </div>
+      <form class="note question" id="quiz" data-view="quiz">
+        <h3><span>?</span>Вопрос</h3>
+        <fieldset>
+          <legend>Какие утверждения верны для нашего примера?</legend>
+          <p>Отметьте все подходящие варианты.</p>
+          <label><input type="checkbox" value="first">Первой появится Венера.</label>
+          <label><input type="checkbox" value="reverse">Цикл идёт с конца списка.</label>
+          <label><input type="checkbox" value="middle">На втором шаге planet содержит «Сатурн».</label>
+          <label><input type="checkbox" value="one">На экране будет одна строка.</label>
+          <label><input type="checkbox" value="many">Для каждой планеты нужен свой вызов print в коде.</label>
+          <label><input type="checkbox" value="last">Последним появится Нептун.</label>
+          <label><input type="checkbox" value="erase">Цикл удалит элементы из списка.</label>
+        </fieldset>
+        <button class="action" type="submit">Ответить</button>
+        <p class="feedback" role="status"></p>
+      </form>
+    </section>
+    <section id="rounds" tabindex="-1" hidden>
+      <h2>Число повторений</h2>
+      <p>Одно выполнение тела цикла называют <strong>итерацией</strong>. Проследим, как меняется значение <code>planet</code> от одной итерации к другой.</p>
+      <table data-view="table">
+        <thead><tr><th>Итерация</th><th><code>planet</code></th><th>Вывод</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>"Венера"</td><td>Венера</td></tr>
+          <tr><td>2</td><td>"Сатурн"</td><td>Сатурн</td></tr>
+          <tr><td>3</td><td>"Нептун"</td><td>Нептун</td></tr>
+        </tbody>
+      </table>
+      <aside class="note tip">
+        <h3><svg aria-hidden="true"><use href="#spark"/></svg>Подсказка</h3>
+        <ul><li>Каждому элементу соответствует одна строка таблицы.</li><li>Два одинаковых названия займут две строки.</li></ul>
+      </aside>
+      <form class="note question" id="number">
+        <h3><span>?</span>Вопрос</h3>
+        <label for="answer">Сколько раз сработает <code>print(planet)</code> для списка из примера?</label>
+        <div class="response">
+          <input id="answer" autocomplete="off" inputmode="numeric" placeholder="Число" aria-describedby="hint">
+          <button class="action" type="submit">Ответить</button>
+        </div>
+        <p class="feedback" id="hint" role="status"></p>
+      </form>
+    </section>
+    <section id="focus" tabindex="-1" hidden>
+      <h2>Шаг за шагом</h2>
+      <p>Пройдите цикл до конца и проследите, как растёт вывод в терминале.</p>
+      <div class="simulation" data-view="loop">
+        <div class="scene">
+          <img src="planets.svg" alt="" width="1200" height="380">
+          <span>Венера</span><span>Сатурн</span><span>Нептун</span>
+          <div class="lens"></div>
+        </div>
+        <div class="trace" aria-live="polite">
+          <div><strong id="position"></strong><p id="current"></p></div>
+          <div class="output"><strong><svg aria-hidden="true"><use href="#terminal"/></svg>Терминал</strong><pre></pre></div>
+        </div>
+        <div class="controls">
+          <button class="action plain" id="prev"><svg class="back" aria-hidden="true"><use href="#arrow"/></svg>Предыдущий</button>
+          <button class="action" id="next">Следующий<svg class="forward" aria-hidden="true"><use href="#arrow"/></svg></button>
+        </div>
+      </div>
+    </section>
+    <section id="finish" tabindex="-1" hidden>
+      <h2>Итоги</h2>
+      <p>Вы прошли все четыре контрольные точки. Теперь попробуйте составить собственный список и повторить три шага.</p>
+      <ol>
+        <li>После <code>for</code> дайте имя переменной для одного элемента.</li>
+        <li>После <code>in</code> укажите список и поставьте двоеточие.</li>
+        <li>С отступом напишите команды, которые нужно повторить.</li>
+      </ol>
+      <button class="action plain" id="reset">Пройти заново</button>
+    </section>
+  </main>
+</body>
+</html>

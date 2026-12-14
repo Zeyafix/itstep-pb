@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Порт — Цикл for в Python</title>
+  <script>
+    const systemTheme = matchMedia("(prefers-color-scheme: dark)");
+    let theme = new URLSearchParams(location.search).get("theme");
+    if (!["light", "dark"].includes(theme)) {
+      try { theme = localStorage.getItem("dock-theme"); } catch {}
+    }
+    document.documentElement.dataset.theme = theme || (systemTheme.matches ? "dark" : "light");
+  </script>
+  <link rel="stylesheet" href="dock.css">
+  <script src="port.js" defer></script>
+  <script src="lesson.js" defer></script>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
+    <symbol id="menu" viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h18"/></symbol>
+    <symbol id="moon" viewBox="0 0 24 24"><path d="M21 13A9 9 0 0 1 11 3a9.2 9.2 0 1 0 10 10Z"/></symbol>
+    <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+    <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+    <symbol id="cross" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
+    <symbol id="grid" viewBox="0 0 24 24"><path d="M3 3h7v7H3zm11 0h7v7h-7zM3 14h7v7H3zm11 0h7v7h-7z"/></symbol>
+    <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></symbol>
+    <symbol id="warn" viewBox="0 0 24 24"><path d="M10.3 4a2 2 0 0 1 3.4 0L22 18a2 2 0 0 1-1.7 3H3.7A2 2 0 0 1 2 18Z M12 10v4m0 3h.01"/></symbol>
+    <symbol id="bulb" viewBox="0 0 24 24"><path d="M9 17c0-3-4-4-4-8a7 7 0 0 1 14 0c0 4-4 5-4 8ZM10 21h4"/></symbol>
+    <symbol id="question" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 5 2.2c-1.5 1.2-2 1-2 2.8m0 3h.01"/></symbol>
+    <symbol id="code" viewBox="0 0 24 24"><path d="m6 7-5 5 5 5m12-10 5 5-5 5M14 4l-4 16"/></symbol>
+    <symbol id="console" viewBox="0 0 24 24"><path d="m4 5 7 7-7 7m9 0h7"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8q0 2 2 2"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4v16l14-8Z"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+    <symbol id="anchor" viewBox="0 0 24 24"><circle cx="12" cy="5" r="3"/><path d="M12 8v13M3 14l3-1m12 0 3 1M3 14q9 14 18 0M8 10h8"/></symbol>
+  </svg>
+  <a class="skip" href="#lesson">Перейти к материалу</a>
+  <header>
+    <button type="button" id="toggle" class="icon" aria-controls="contents" aria-label="Оглавление"><svg><use href="#menu"/></svg></button>
+    <div class="brand"><svg><use href="#anchor"/></svg>Порт</div>
+    <h1>Цикл for в Python</h1>
+    <button type="button" class="icon" id="theme" aria-label="Сменить тему"><svg><use href="#moon"/></svg></button>
+    <div class="reading"></div>
+  </header>
+  <aside id="contents">
+    <h2>Содержание</h2>
+    <nav aria-label="Разделы материала"></nav>
+    <footer>
+      <a href="../index.html#lesson=dock"><svg><use href="#grid"/></svg>В галерею</a>
+      <span><b>Zeyafix</b> © 2026</span>
+    </footer>
+  </aside>
+  <div class="shade"></div>
+  <main id="lesson" tabindex="-1">
+    <figure id="scene">
+      <div id="art" aria-hidden="true"></div>
+      <figcaption><svg><use href="#anchor"/></svg><span>Погрузка контейнеров</span></figcaption>
+    </figure>
+    <article>
+      <section id="idea" data-label="Идея цикла" tabindex="-1">
+        <div class="opening">
+          <h2>Один кран,<br>три контейнера</h2>
+          <div id="mobile-art" aria-hidden="true"></div>
+          <p>Кран берёт контейнер с причала, ставит его на палубу и возвращается за следующим. Для каждого груза действия одни и те же.</p>
+          <aside class="note">
+            <h3><svg><use href="#book"/></svg>Определение</h3>
+            <p><strong>Цикл <code>for</code></strong> по очереди берёт элементы, например из списка, и для каждого выполняет один и тот же блок кода.</p>
+          </aside>
+          <button type="button" data-action="start"><svg><use href="#play"/></svg>Как это работает?</button>
+        </div>
+        <div id="details" hidden tabindex="-1">
+          <div data-shot="code">
+            <h3>Список грузов</h3>
+            <p>У каждого контейнера есть номер. Запишем номера в список <code>cargo</code> и выведем их по одному в порядке погрузки.</p>
+            <div class="program">
+              <div><svg role="img" aria-label="Код Python"><use href="#code"/></svg>
+<pre tabindex="0"><code>cargo = [<i>1</i>, <i>2</i>, <i>3</i>]
+<b>for</b> box <b>in</b> cargo:
+    <em>print</em>(box)</code></pre>
+                <button class="icon copy" aria-label="Скопировать код" title="Скопировать код"><svg><use href="#copy"/></svg></button>
+              </div>
+              <div><svg role="img" aria-label="Консоль"><use href="#console"/></svg>
+<pre tabindex="0">1
+2
+3</pre>
+                <button class="icon copy" aria-label="Скопировать вывод" title="Скопировать вывод"><svg><use href="#copy"/></svg></button>
+              </div>
+            </div>
+          </div>
+          <div data-shot="table">
+            <h3>Как прочитать цикл</h3>
+            <table aria-label="Части цикла">
+              <thead><tr><th>Код</th><th>Что он означает</th></tr></thead>
+              <tbody>
+                <tr><td><code>for</code></td><td>Начинаем перебор.</td></tr>
+                <tr><td><code>box</code></td><td>Имя текущего элемента.</td></tr>
+                <tr><td><code>in cargo</code></td><td>Берём элементы из списка грузов.</td></tr>
+                <tr><td><code>:</code></td><td>Дальше идёт тело цикла.</td></tr>
+                <tr><td><code>print(box)</code></td><td>Выводим текущий номер.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <aside class="note important">
+            <h3><svg><use href="#warn"/></svg>Важно</h3>
+            <p>Тело цикла — команды с отступом после двоеточия. В Python принято делать отступ в четыре пробела. Команда без отступа после тела выполнится уже за пределами цикла.</p>
+          </aside>
+          <aside class="note good">
+            <h3><svg><use href="#check"/></svg>Верно</h3>
+            <p>Без кавычек <code>print(box)</code> выводит значение переменной. В первой строке будет <code>1</code>.</p>
+          </aside>
+          <aside class="note bad">
+            <h3><svg><use href="#cross"/></svg>Неверно</h3>
+            <p>Если написать <code>print("box")</code>, вместо номеров мы трижды увидим одно и то же слово <code>box</code>.</p>
+          </aside>
+          <form class="note quiz" id="choice" data-shot="quiz" autocomplete="off">
+            <h3><svg><use href="#question"/></svg>Вопрос</h3>
+            <fieldset>
+              <legend>Какие утверждения о нашем цикле верны?</legend>
+              <p>Отметьте три варианта.</p>
+              <div class="options"></div>
+            </fieldset>
+            <p class="result" role="status"></p>
+            <button data-action="choice">Ответить</button>
+          </form>
+        </div>
+      </section>
+      <section id="count" data-label="Число повторов" hidden tabindex="-1">
+        <h2>Число повторов</h2>
+        <p>Один проход тела цикла называют <strong>итерацией</strong>. При каждой итерации происходят два действия.</p>
+        <ol>
+          <li>Python присваивает переменной <code>box</code> очередное значение из списка.</li>
+          <li>Команда <code>print(box)</code> выводит это значение.</li>
+        </ol>
+        <aside class="note hint">
+          <h3><svg><use href="#bulb"/></svg>Подсказка</h3>
+          <p>Даже одинаковые элементы занимают отдельные места в списке. Например, для <code>[7, 7]</code> цикл два раза выведет семёрку.</p>
+        </aside>
+        <form class="note quiz" id="number" autocomplete="off" novalidate>
+          <h3><svg><use href="#question"/></svg>Вопрос</h3>
+          <label for="answer">Сколько раз выполнится <code>print(box)</code> для списка <code>[1, 2, 3]</code>?</label>
+          <div class="row">
+            <input type="number" id="answer" inputmode="numeric" aria-describedby="feedback" placeholder="Число">
+            <button data-action="answer">Ответить</button>
+          </div>
+          <p id="feedback" role="status" class="result"></p>
+        </form>
+      </section>
+      <section id="steps" data-label="Цикл по шагам" data-shot="loop" hidden tabindex="-1">
+        <h2>Цикл по шагам</h2>
+        <p>Нажимайте «Следующий» и следите за тем, как меняется <code>box</code> и что появляется в консоли.</p>
+        <div id="mobile-steps"></div>
+        <div class="manifest" aria-label="Состояние цикла" role="group">
+          <div class="track" aria-hidden="true"><span>Старт</span><span>1</span><span>2</span><span>3</span><span>Финиш</span></div>
+          <div class="status" aria-live="polite" aria-atomic="true">
+            <h3></h3>
+            <p></p>
+          </div>
+          <div class="program">
+            <div><svg role="img" aria-label="Код Python"><use href="#code"/></svg>
+<pre tabindex="0"><code><span>cargo = [<i>1</i>, <i>2</i>, <i>3</i>]</span>
+<span><b>for</b> box <b>in</b> cargo:</span>
+<span>    <em>print</em>(box)</span></code></pre>
+              <button class="icon copy" aria-label="Скопировать код" title="Скопировать код"><svg><use href="#copy"/></svg></button>
+            </div>
+            <div><svg role="img" aria-label="Консоль"><use href="#console"/></svg>
+              <pre class="output" tabindex="0"></pre>
+            </div>
+          </div>
+          <div class="controls">
+            <button class="secondary" data-action="prev" disabled><svg><use href="#arrow"/></svg>Предыдущий</button>
+            <button data-action="next">Следующий<svg><use href="#arrow"/></svg></button>
+          </div>
+        </div>
+      </section>
+      <section id="end" data-label="Итоги" hidden tabindex="-1">
+        <h2>Итоги</h2>
+        <p>Все три контейнера на палубе. В программе хватило одного цикла для обработки всего списка.</p>
+        <ul>
+          <li>Цикл <code>for</code> перебирает список по порядку.</li>
+          <li>Переменная хранит текущий элемент.</li>
+          <li>Отступ показывает, какие команды повторяются.</li>
+          <li>Если список пуст, тело цикла не выполнится ни разу.</li>
+        </ul>
+        <a href="#idea" class="back">К началу урока</a>
+      </section>
+    </article>
+  </main>
+  <div role="status" id="toast"></div>
+</body>
+</html>

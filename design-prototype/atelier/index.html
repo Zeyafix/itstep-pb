@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="ru" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Цикл for в Python · Мастерская</title>
+  <script>
+    const systemTheme = matchMedia('(prefers-color-scheme: dark)');
+    const themeKey = 'atelier-theme';
+    let savedTheme;
+    try { savedTheme = localStorage.getItem(themeKey); } catch {}
+    const initialTheme = new URLSearchParams(location.search).get('theme');
+    if (['light', 'dark'].includes(initialTheme)) savedTheme = initialTheme;
+    document.documentElement.dataset.theme = savedTheme || (systemTheme.matches ? 'dark' : 'light');
+  </script>
+  <link rel="stylesheet" href="atelier.css">
+  <script defer src="atelier.js"></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="menu" viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h18"/></symbol>
+    <symbol id="moon" viewBox="0 0 24 24"><path d="M21 14a9 9 0 0 1-11-11 9.2 9.2 0 1 0 11 11Z"/></symbol>
+    <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></symbol>
+    <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 5v2"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m4 13 5 5L20 6"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M5 16H4a1 1 0 0 1-1-1V5a2 2 0 0 1 2-2h10a1 1 0 0 1 1 1v1"/></symbol>
+    <symbol id="cli" viewBox="0 0 24 24"><path d="m4 5 7 7-7 7m9 0h7"/></symbol>
+  </svg>
+  <a class="skip" href="#lesson">К материалу</a>
+  <header>
+    <button class="icon burger" aria-label="Показать содержание" aria-controls="sidebar" aria-expanded="false"><svg><use href="#menu"/></svg></button>
+    <h1>Цикл for в Python</h1>
+    <button class="icon theme" aria-label="Сменить тему"><svg><use href="#moon"/></svg></button>
+    <div id="reading" aria-hidden="true"></div>
+  </header>
+  <div id="veil"></div>
+  <aside id="sidebar" aria-label="Содержание материала">
+    <h2>Содержание</h2>
+    <nav aria-label="Разделы урока"></nav>
+    <footer>
+      <a href="../index.html"><svg class="back"><use href="#arrow"/></svg>Все прототипы</a>
+      <span><b>Zeyafix</b> © 2026</span>
+    </footer>
+  </aside>
+  <div class="workspace">
+    <main id="lesson" tabindex="-1">
+      <section id="loop" aria-labelledby="title-loop">
+        <h2 id="title-loop">Как устроен цикл</h2>
+        <p>В мастерской три шестерни. Нужно напечатать номер каждой на отдельной строке. Для этого хватит одной команды <code>print()</code> внутри цикла.</p>
+        <figure>
+          <div class="blueprint frame">
+            <svg class="parts" viewBox="0 0 720 210" role="img" aria-label="Из трёх шестерён выделена вторая. Переменная number равна двум."></svg>
+          </div>
+          <figcaption>На втором шаге цикла в переменной <code>number</code> хранится число 2.</figcaption>
+        </figure>
+        <aside class="note frame definition">
+          <h3>Определение</h3>
+          <p><strong>Цикл <code>for</code></strong> по очереди берёт элементы последовательности и для каждого выполняет один и тот же блок кода. Один такой шаг называют <strong>итерацией</strong>.</p>
+        </aside>
+        <button class="primary" id="explain">Как это работает?<svg class="down"><use href="#arrow"/></svg></button>
+        <div class="flow" id="explanation" hidden>
+          <div class="editor">
+            <pre><code><b>for</b> number <b>in</b> [<i>1</i>, <i>2</i>, <i>3</i>]:
+    <em>print</em>(number)</code></pre>
+            <div class="terminal"><span><svg><use href="#cli"/></svg>Терминал</span><pre>1
+2
+3</pre></div>
+          </div>
+          <ol>
+            <li>Python берёт из списка число <code>1</code> и присваивает его переменной <code>number</code>.</li>
+            <li>Команда <code>print(number)</code> печатает текущее число.</li>
+            <li>Python повторяет эти действия для чисел <code>2</code> и <code>3</code>.</li>
+          </ol>
+          <aside class="note frame important">
+            <h3>Важно</h3>
+            <p>Строка с <code>for</code> заканчивается двоеточием. Команды внутри цикла пишут с отступом, обычно в четыре пробела.</p>
+          </aside>
+        </div>
+      </section>
+
+      <section id="syntax" aria-labelledby="title-syntax" hidden>
+        <h2 id="title-syntax">Тело цикла</h2>
+        <p>Команды с отступом образуют тело цикла. Посмотрим, что случится, если добавить ещё одну строку без отступа.</p>
+        <div class="editor">
+          <pre><code><b>for</b> number <b>in</b> [<i>1</i>, <i>2</i>, <i>3</i>]:
+    <em>print</em>(number)
+<em>print</em>(<span class="string">"Готово"</span>)</code></pre>
+        </div>
+        <form class="note frame question" id="choose">
+          <h3>Вопрос</h3>
+          <fieldset>
+            <legend>Что произойдёт при запуске кода?</legend>
+            <p>Отметьте все верные утверждения.</p>
+            <div class="options">
+              <label><input type="checkbox" data-right>Цикл выполнит три итерации.</label>
+              <label><input type="checkbox">Первой строкой появится число 0.</label>
+              <label><input type="checkbox" data-right>Каждый номер появится на своей строке.</label>
+              <label><input type="checkbox">Слово «Готово» появится три раза.</label>
+              <label><input type="checkbox">В теле цикла две команды.</label>
+              <label><input type="checkbox" data-right>Слово «Готово» появится один раз после цикла.</label>
+              <label><input type="checkbox">После числа 3 программа напечатает число 4.</label>
+            </div>
+          </fieldset>
+          <button class="primary">Ответить</button>
+          <p class="result" role="status"></p>
+        </form>
+        <div class="flow" id="answers" hidden>
+          <aside class="note frame yes">
+            <h3>Верно</h3>
+            <p>Отступ есть только у <code>print(number)</code>. Эта команда выполнится три раза и выведет числа от 1 до 3 по одному в строке.</p>
+          </aside>
+          <aside class="note frame no">
+            <h3>Неверно</h3>
+            <p>Было бы ошибкой повторять «Готово» после каждого номера. У последней команды нет отступа, поэтому она выполнится один раз после цикла.</p>
+          </aside>
+        </div>
+      </section>
+
+      <section id="count" aria-labelledby="title-count" hidden>
+        <h2 id="title-count">Число итераций</h2>
+        <p>Допустим, мы заменили номера шестерён на 10, 20 и 30. Проследим, как меняется переменная на каждом шаге.</p>
+        <table>
+          <thead><tr><th>Шаг</th><th><code>number</code></th><th>Вывод</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>10</td><td>10</td></tr>
+            <tr><td>2</td><td>20</td><td>20</td></tr>
+            <tr><td>3</td><td>30</td><td>30</td></tr>
+          </tbody>
+        </table>
+        <aside class="note frame tip">
+          <h3>Подсказка</h3>
+          <p>Считайте элементы списка. Одинаковые значения на разных позициях цикл обработает по отдельности.</p>
+        </aside>
+        <form class="note frame question" id="number">
+          <h3>Вопрос</h3>
+          <label for="answer">Сколько строк выведет этот код?</label>
+          <div class="editor">
+            <pre><code><b>for</b> number <b>in</b> [<i>10</i>, <i>10</i>, <i>30</i>]:
+    <em>print</em>(number)</code></pre>
+          </div>
+          <div class="entry">
+            <input id="answer" type="text" inputmode="numeric" autocomplete="off" placeholder="Введите число" aria-describedby="feedback">
+            <button class="primary">Ответить</button>
+          </div>
+          <p class="result" id="feedback" role="status"></p>
+        </form>
+      </section>
+
+      <section id="trace" aria-labelledby="title-trace" hidden>
+        <h2 id="title-trace">Цикл по шагам</h2>
+        <p>Вернёмся в мастерскую. Нажимайте «Следующий» и следите за тем, какую шестерню обрабатывает цикл и что появляется в терминале.</p>
+        <div class="simulator">
+          <div class="blueprint frame">
+            <svg class="parts" viewBox="0 0 720 210" role="img" aria-label="Состояние цикла"></svg>
+          </div>
+          <div class="editor">
+            <pre><code><b>for</b> number <b>in</b> [<i>1</i>, <i>2</i>, <i>3</i>]:
+    <em>print</em>(number)</code></pre>
+            <div class="terminal"><span><svg><use href="#cli"/></svg>Терминал</span><pre id="output"></pre></div>
+          </div>
+          <div class="controls">
+            <button class="secondary" id="prev" disabled><svg class="back"><use href="#arrow"/></svg>Предыдущий</button>
+            <span id="counter"></span>
+            <button class="primary" id="next">Следующий<svg><use href="#arrow"/></svg></button>
+          </div>
+          <p id="step" role="status"></p>
+        </div>
+        <div id="summary" class="flow" hidden>
+          <h3>Что стоит запомнить</h3>
+          <ul>
+            <li>Цикл <code>for</code> перебирает элементы по порядку.</li>
+            <li>На каждой итерации переменная получает очередное значение.</li>
+            <li>Отступ определяет, какие команды будут повторяться.</li>
+          </ul>
+          <p>Теперь попробуйте добавить в список номер ещё одной шестерни. Предскажите результат и проверьте его в Python.</p>
+          <a href="#loop" class="to-top"><svg><use href="#arrow"/></svg>К началу урока</a>
+        </div>
+      </section>
+    </main>
+  </div>
+  <div class="sr" id="status" role="status"></div>
+</body>
+</html>

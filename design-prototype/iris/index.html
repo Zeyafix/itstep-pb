@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Цикл for в Python · Ирис</title>
+  <script>
+    const systemTheme = matchMedia("(prefers-color-scheme: dark)");
+    let savedTheme;
+    try { savedTheme = localStorage.getItem("iris-theme"); } catch {}
+    const requestedTheme = new URLSearchParams(location.search).get("theme");
+    if (["light", "dark"].includes(requestedTheme)) savedTheme = requestedTheme;
+    document.documentElement.dataset.theme = savedTheme || (systemTheme.matches ? "dark" : "light");
+  </script>
+  <link rel="stylesheet" href="iris.css">
+  <script defer src="iris.js"></script>
+</head>
+<body>
+  <svg aria-hidden="true" width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <symbol id="menu" viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h18"/></symbol>
+      <symbol id="moon" viewBox="0 0 24 24"><path d="M21 13A9 9 0 1111 3a8 8 0 0010 10Z"/></symbol>
+      <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M20 4l-1.5 1.5m-13 13L4 20"/></symbol>
+      <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v1.5"/></symbol>
+      <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v11q0 1 1 1"/></symbol>
+      <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+      <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+      <linearGradient id="leaf" x2=".9" y2=".55"><stop stop-color="#9dc987"/><stop offset=".52" stop-color="#4d9b80"/><stop offset="1" stop-color="#28625e"/></linearGradient>
+      <linearGradient id="iris-silk" x1="0" x2=".7" y2="1"><stop stop-color="#d6bffa"/><stop offset=".45" stop-color="#9984ef"/><stop offset="1" stop-color="#5b38ad"/></linearGradient>
+      <linearGradient id="iris-ink" x2=".4" y2="1"><stop stop-color="#c9a4ff"/><stop offset=".48" stop-color="#7456d8"/><stop offset="1" stop-color="#47349e"/></linearGradient>
+      <linearGradient id="poppy-silk" x1=".2" x2=".7" y2="1"><stop stop-color="#ffac89"/><stop offset=".43" stop-color="#ff6b62"/><stop offset="1" stop-color="#c53458"/></linearGradient>
+      <linearGradient id="lily-silk" x1="0" y1="0" x2=".3" y2="1"><stop stop-color="#ffdb93"/><stop offset=".48" stop-color="#f7a650"/><stop offset="1" stop-color="#cf603e"/></linearGradient>
+      <symbol id="iris" viewBox="0 0 180 176">
+        <path fill="url(#leaf)" d="M85 168q7-51-1-99l6 1q8 54-1 98Zm-4-2Q51 139 43 92q32 26 38 74Zm9 1q11-61 51-85-20 23-29 52t-22 33Z"/>
+        <path fill="none" stroke="#95bc7e" stroke-width="1.5" d="M85 166q10-39 2-95m5 93q23-55 41-73M79 162q-19-39-31-60"/>
+        <path fill="url(#iris-ink)" d="M89 81C73 55 31 63 35 37c2-13 7-4 11-10 8-12 13-12 24 3l16 24C77 29 91 21 99 19c9-4 7 5 15 3 20-6 13 15 6 24l-23 31Z"/>
+        <path fill="url(#iris-silk)" d="M89 79C87 49 56 39 68 16q4-7 11-5c9 3 8-11 21-5 8 3 10 12 6 24C102 48 91 52 89 79Z"/>
+        <path fill="url(#iris-silk)" d="M89 78C77 45 45 41 31 50 21 56 16 52 16 65c0 7 7 4 11 11 7 11 24 4 30-2 9-7 19-7 32 4ZM90 80c1-22 31-40 50-40 11 0 6 6 16 9 13 4 7 20-5 22-18 3-22-9-38-3Z"/>
+        <path fill="url(#iris-ink)" d="M88 70q-13-10-29 1C48 78 36 92 48 97c5 2 8 4 14 10 10 9 34-4 31-25 14 14 34 22 45 5 1-3 15-3 12-10-4-12-39-23-62-7Z"/>
+        <path fill="#e6ddff" d="M89 71Q54 46 34 61q16-4 31 3L53 70l19-2-10 8q17-6 27-5Zm0 0q28-22 55-13-19 0-28 4l13 1-18 3 6 6-15-4ZM85 73Q64 75 59 96l8-10-2 9 7-11 2 9 8-14Z"/>
+        <path fill="none" stroke="#fcd36e" stroke-linecap="round" stroke-width="3.5" d="M88 71q-17-10-28-8m33 6q9-6 20-7M87 74 72 86"/>
+        <path fill="none" stroke="#fff" opacity=".35" stroke-linecap="round" d="M83 14q-7 11-1 20t7 21M96 9q4 8-1 24m-18 18Q53 41 49 34M24 62q11 12 28 10m69-19q19-9 29 0M77 103q8-5 11-20m14-8q8 14 26 14"/>
+      </symbol>
+      <symbol id="poppy" viewBox="0 0 180 176">
+        <path d="M90 167Q82 136 95 106T91 61M92 111q24-51 54-9" fill="none" stroke="#53816b" stroke-width="3.6"/>
+        <path fill="url(#leaf)" d="M89 162q-4-35-45-54l6 15-10-3 14 15-6-1q4 10 17 11l-4 4q13 1 28 13Zm8-19q4-19 22-24l-4 7 14-3q-9 15-32 20Zm48-46q19 7 6 22-18-3-6-22Z"/>
+        <path d="M90 87C70 88 30 64 42 30 44 24 47 16 57 17 67 19 69 9 85 14q8 3 12 21Q113 5 136 20t0 50L97 88Z" fill="url(#poppy-silk)"/>
+        <path d="M95 73C69 73 61 26 32 38c-31 11-1 51 17 58q23 12 46-23Zm4-1q-4-31 24-37 16-5 26 11t-3 34q-8 11-47-8Z" fill="url(#poppy-silk)"/>
+        <path d="M85 63q-6-30-25-43m21 46Q76 45 50 33m50 33q5-29 27-42m-19 40q9-15 26-19M62 76Q34 67 30 49" fill="none" stroke="#ffe4ac" opacity=".45" stroke-width="1.3"/>
+        <path d="M95 68Q68 47 52 76l15 8 34 6q25-27 18-28t-24 6Z" fill="#8c2048"/>
+        <g stroke="#472341" stroke-width="2.5" stroke-linecap="round"><path d="m89 72-16-9m18 9-5-14m2 17-20-3m30-3 4-10m-6 15 16-11m-13 9 18 1m-24-5 2-15"/><circle cx="92" cy="72" r="8" fill="#8b984b"/></g>
+        <path d="M91 79C77 86 58 65 43 75c-7 5 2 16 12 21 28 13 41-4 39-7 4 8 37 12 53-11 8-12-7-23-19-18-19 6-29 18-37 19Z" fill="url(#poppy-silk)"/>
+        <path d="M46 78q14-6 35 2m24-4q26-18 37-14" fill="none" stroke="#ffbe97" stroke-width="2"/>
+      </symbol>
+      <symbol id="lily" viewBox="0 0 180 176">
+        <path d="M92 167q6-63-12-100" fill="none" stroke="#548364" stroke-width="4"/>
+        <path fill="url(#leaf)" d="M94 159q-19-48-68-43 37 10 46 27 8 14 22 16Zm-2-22q10-27 58-30c-18 9-26 27-58 30Zm-4-26q-8-28-44-28 33 12 44 28Z"/>
+        <path d="M85 69Q74 16 34 21q-13 2-17-3 6 38 68 51Zm-2 0Q78 17 109 7q1 27-7 41T83 69Zm3-1q11-35 55-35 15 0 20-4-10 33-75 39Z" fill="url(#lily-silk)"/>
+        <path d="M84 69Q61 53 35 60 16 67 8 79q30-7 38 0t38-10Zm-1 0q15-13 48-9t37 42q-12-13-27-13t-27-3L83 69Z" fill="url(#lily-silk)"/>
+        <path d="M87 65Q74 65 61 89q-13 28-31 16c18 23 55 9 63-12q7-14-6-28Z" fill="url(#lily-silk)"/>
+        <path d="M84 68Q66 42 36 27m48 41 18-48M84 68q30-22 56-28m-56 28q43-5 65 12m-65-12Q76 94 52 106m32-38q-41-6-60 2" stroke="#fff2bf" fill="none" stroke-width="2" opacity=".85"/>
+        <g stroke="#9e413b" stroke-width="2.6" stroke-linecap="round"><path d="m67 52 .5 1M59 44l1 1m5-2 1 1m41 16 1-1m7-1 2-1m-11 12 1 1m5 3 2 1M76 82l-1 1m-5 1-1 2m13-6-1 1m-15-9-2 1"/></g>
+        <path d="M84 68Q61 55 55 54m30 14Q72 40 70 32m15 36q5-22 4-29m-4 29q10-22 21-23" stroke="#89542d" fill="none" stroke-width="1.4"/>
+        <path d="m53 56 4-6m10-16 6-3m13 6 6 1m12 4 4 6" stroke="#633148" stroke-width="4" stroke-linecap="round"/>
+      </symbol>
+    </defs>
+  </svg>
+  <a class="skip" href="#lesson">Перейти к материалу</a>
+  <header class="top">
+    <button class="icon-button" aria-controls="sidebar" aria-expanded="false" aria-label="Показать содержание" id="toggle">
+      <svg class="icon"><use href="#menu"/></svg>
+    </button>
+    <h1>Цикл for в Python</h1>
+    <button class="icon-button" id="theme" aria-label="Сменить тему">
+      <svg class="icon"><use href="#moon"/></svg>
+    </button>
+    <div id="reading" aria-hidden="true"></div>
+  </header>
+  <aside id="sidebar" aria-label="Содержание материала">
+    <h2>Содержание</h2>
+    <nav aria-label="Разделы материала"></nav>
+    <footer>
+      <a href="../index.html"><svg class="icon back"><use href="#arrow"/></svg>Все прототипы</a>
+      <div><strong>Zeyafix</strong> © 2026</div>
+    </footer>
+  </aside>
+  <div id="shade"></div>
+  <div class="canvas">
+    <main id="lesson" tabindex="-1">
+      <section id="list">
+        <h2>Перебор списка</h2>
+        <p>В цветочной лавке нужно напечатать этикетку для каждого растения. Запишем названия в список и попросим цикл <code>for</code> вывести их по очереди.</p>
+        <figure>
+          <div class="garden corners" role="img" aria-label="Список названий цветов. Сначала ирис, затем мак, затем лилия.">
+            <div><svg viewBox="0 0 180 176"><use href="#iris"/></svg><span>"Ирис"</span></div>
+            <svg class="flow" viewBox="0 0 70 16"><path d="M1 8H68m-7-7 7 7-7 7"/></svg>
+            <div><svg viewBox="0 0 180 176"><use href="#poppy"/></svg><span>"Мак"</span></div>
+            <svg class="flow" viewBox="0 0 70 16"><path d="M1 8H68m-7-7 7 7-7 7"/></svg>
+            <div><svg viewBox="0 0 180 176"><use href="#lily"/></svg><span>"Лилия"</span></div>
+          </div>
+          <figcaption>Рис. 1. Цикл берёт названия в том порядке, в котором они записаны в списке.</figcaption>
+        </figure>
+        <button class="primary" id="explain" aria-expanded="false" aria-controls="inside choice">Как это работает?<svg class="icon down"><use href="#arrow"/></svg></button>
+        <div id="inside" hidden>
+          <div class="sample">
+            <pre tabindex="0"><code>flowers = [<span>"Ирис"</span>, <span>"Мак"</span>, <span>"Лилия"</span>]
+<b>for</b> flower <b>in</b> flowers:
+    <i>print</i>(flower)</code></pre>
+            <div class="terminal">Терминал</div>
+            <pre tabindex="0" aria-label="Вывод программы">Ирис
+Мак
+Лилия</pre>
+          </div>
+          <ol>
+            <li>Цикл берёт из списка <code>flowers</code> очередное название.</li>
+            <li>Переменная <code>flower</code> получает это значение.</li>
+            <li>Команда <code>print(flower)</code> выводит название на отдельной строке.</li>
+          </ol>
+          <aside class="note corners definition">
+            <h3><span>Определение</span></h3>
+            <p><strong>Итерация</strong> — один проход по телу цикла. Здесь за каждую итерацию программа печатает одну этикетку.</p>
+          </aside>
+        </div>
+      </section>
+      <section id="choice" hidden>
+        <h2>Тело цикла</h2>
+        <p>Инструкции с отступом образуют тело цикла. Добавим вторую команду, чтобы отделить одну этикетку от другой.</p>
+        <div class="sample">
+          <pre tabindex="0"><code>flowers = [<span>"Ирис"</span>, <span>"Мак"</span>, <span>"Лилия"</span>]
+<b>for</b> flower <b>in</b> flowers:
+    <i>print</i>(flower)
+    <i>print</i>(<span>"---"</span>)</code></pre>
+        </div>
+        <aside class="note corners important">
+          <h3><span>Важно</span></h3>
+          <p>Обе команды начинаются с одинакового отступа. Если сдвинуть вторую к левому краю, разделитель появится один раз после всех названий.</p>
+        </aside>
+        <form id="quiz" class="note corners question">
+          <h3><span>Вопрос</span></h3>
+          <fieldset>
+            <legend>Что произойдёт при запуске кода?</legend>
+            <p>Выберите все верные утверждения.</p>
+            <div class="options">
+              <label><input type="checkbox" data-right>Первым появится «Ирис».</label>
+              <label><input type="checkbox">Цикл остановится после первого цветка.</label>
+              <label><input type="checkbox" data-right>Разделитель появится три раза.</label>
+              <label><input type="checkbox">Все названия появятся на одной строке.</label>
+              <label><input type="checkbox">Последним цветком будет «Мак».</label>
+              <label><input type="checkbox" data-right>Программа выведет шесть строк.</label>
+              <label><input type="checkbox">Цикл удалит названия из списка.</label>
+            </div>
+          </fieldset>
+          <button class="primary">Ответить</button>
+          <p class="result" role="status"></p>
+        </form>
+      </section>
+      <section id="count" hidden>
+        <h2>Число итераций</h2>
+        <p>Проследим за переменной <code>flower</code>. На каждом шаге у неё новое значение, а сам список остаётся прежним.</p>
+        <table aria-label="Изменения во время цикла">
+          <thead><tr><th>Итерация</th><th>Значение <code>flower</code></th><th>Строк выведено всего</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>«Ирис»</td><td>2</td></tr>
+            <tr><td>2</td><td>«Мак»</td><td>4</td></tr>
+            <tr><td>3</td><td>«Лилия»</td><td>6</td></tr>
+          </tbody>
+        </table>
+        <div class="pair">
+          <aside class="note corners correct"><h3><span>Верно</span></h3><p>Считать, сколько элементов перебрал цикл.</p></aside>
+          <aside class="note corners incorrect"><h3><span>Неверно</span></h3><p>Считать каждую строку вывода отдельной итерацией.</p></aside>
+        </div>
+        <aside class="note corners hint">
+          <h3><span>Подсказка</span></h3>
+          <ul><li>Одинаковые названия тоже печатаются по очереди.</li><li>Если список пуст, тело цикла не выполнится ни разу.</li></ul>
+        </aside>
+        <form id="answer" class="note corners question">
+          <h3><span>Вопрос</span></h3>
+          <label for="times" class="prompt">Сколько итераций выполнит цикл для списка <code>["Мак", "Ирис", "Мак"]</code>?</label>
+          <div class="entry">
+            <input id="times" type="text" inputmode="numeric" autocomplete="off" placeholder="Число" aria-describedby="outcome">
+            <button class="primary">Ответить</button>
+          </div>
+          <p id="outcome" class="result" role="status"></p>
+        </form>
+      </section>
+      <section id="steps" hidden>
+        <h2>Цикл по шагам</h2>
+        <p>Вернёмся к первому примеру. Нажимайте «Следующий» и следите за тем, как меняется значение <code>flower</code> и растёт список напечатанных этикеток.</p>
+        <div class="trace corners">
+          <div class="strip" aria-hidden="true">
+            <div><svg viewBox="0 0 180 176"><use href="#iris"/></svg>Ирис</div>
+            <div><svg viewBox="0 0 180 176"><use href="#poppy"/></svg>Мак</div>
+            <div><svg viewBox="0 0 180 176"><use href="#lily"/></svg>Лилия</div>
+          </div>
+          <div class="sample">
+            <pre tabindex="0"><code><b>for</b> flower <b>in</b> [<span>"Ирис"</span>, <span>"Мак"</span>, <span>"Лилия"</span>]:
+    <i>print</i>(flower)</code></pre>
+            <div class="terminal">Терминал</div>
+            <pre id="printed" aria-label="Вывод программы"></pre>
+          </div>
+          <p id="stage" role="status"></p>
+          <div class="controls">
+            <button id="prev" class="secondary"><svg class="icon back"><use href="#arrow"/></svg>Предыдущий</button>
+            <button id="next" class="primary">Следующий<svg class="icon"><use href="#arrow"/></svg></button>
+          </div>
+        </div>
+        <div id="finish" hidden>
+          <h3>Все этикетки напечатаны</h3>
+          <p>Теперь можно добавить в список ещё один цветок. Цикл сам выполнит четвёртую итерацию. Попробуйте добавить <code>"Роза"</code> в конец списка в своём редакторе и проверьте результат.</p>
+          <a href="#list">Вернуться к началу</a>
+        </div>
+      </section>
+    </main>
+  </div>
+  <div id="notice" class="sr" role="status"></div>
+</body>
+</html>
