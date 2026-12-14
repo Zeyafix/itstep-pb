@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 425" fill="none">
+  <defs>
+    <linearGradient id="rubber" x2=".24" y2="1">
+      <stop stop-color="#617489"/><stop offset=".32" stop-color="#344559"/><stop offset=".84" stop-color="#111e33"/><stop offset="1" stop-color="#091124"/>
+    </linearGradient>
+    <linearGradient id="steel" x2="1" y2=".15">
+      <stop stop-color="#7e99ad"/><stop offset=".23" stop-color="#d4e1ec"/><stop offset=".51" stop-color="#f8fffe"/><stop offset=".82" stop-color="#6b829a"/><stop offset="1" stop-color="#394c65"/>
+    </linearGradient>
+    <linearGradient id="shell" x1=".3" y1="0" x2=".6" y2="1">
+      <stop stop-color="#fffffa"/><stop offset=".45" stop-color="#f8fdff"/><stop offset=".78" stop-color="#e2edf8"/><stop offset="1" stop-color="#b0c5df"/>
+    </linearGradient>
+    <linearGradient id="edge" x2="1" y2=".3">
+      <stop stop-color="#bdcfe0"/><stop offset=".62" stop-color="#8bacca"/><stop offset=".9" stop-color="#50718a"/><stop offset="1" stop-color="#324765"/>
+    </linearGradient>
+    <linearGradient id="paint" x2=".2" y2=".93">
+      <stop stop-color="#b4fff0"/><stop offset=".22" stop-color="#50ebc7"/><stop offset=".74" stop-color="#20cfad"/><stop offset="1" stop-color="#019789"/>
+    </linearGradient>
+    <linearGradient id="gold" x2=".15" y2="1">
+      <stop stop-color="#fff5a0"/><stop offset=".25" stop-color="#ffda5e"/><stop offset=".71" stop-color="#ffb227"/><stop offset="1" stop-color="#e16f12"/>
+    </linearGradient>
+    <linearGradient id="screen" x2=".3" y2="1">
+      <stop stop-color="#344967"/><stop offset=".5" stop-color="#18293f"/><stop offset="1" stop-color="#061825"/>
+    </linearGradient>
+    <radialGradient id="shade"><stop stop-color="#08233a" stop-opacity=".5"/><stop offset="1" stop-color="#02514f" stop-opacity="0"/></radialGradient>
+    <filter id="glow" x="-.5" y="-.5" width="2" height="2" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="5"/></filter>
+    <g id="track" stroke-linejoin="round">
+      <path d="M36 2h56c41 0 52 88 4 94H34C-9 96-12 2 36 2Z" fill="url(#rubber)" stroke="#071927" stroke-width="3"/>
+      <path d="M9 77h57M4 63h54M3 47h54M6 32h54M14 18h52M28 7h50" stroke="#0c1a2d" stroke-width="6"/>
+      <path d="M10 74h51M6 60h52M4 44h53M8 29h52M16 15h52M29 4h53" stroke="#778ba0" stroke-width="2"/>
+      <ellipse cx="91" cy="49" rx="38" ry="47" fill="url(#rubber)" stroke="#0c1e2d" stroke-width="3"/>
+      <ellipse cx="91" cy="49" rx="29" ry="37" fill="#0d1b31" stroke="#68778e" stroke-width="2"/>
+      <ellipse cx="92" cy="49" rx="23" ry="30" fill="url(#gold)" stroke="#091b2c" stroke-width="3"/>
+      <ellipse cx="94" cy="49" rx="14" ry="19" fill="#d3780e" stroke="#ffdd60" stroke-width="2"/>
+      <ellipse cx="92" cy="49" rx="10" ry="14" fill="url(#steel)" stroke="#4a4744" stroke-width="2"/>
+      <path d="m88 55 9-12" stroke="#18293d" stroke-width="4"/>
+    </g>
+    <g id="claw" stroke="#11283a" stroke-width="3" stroke-linejoin="round">
+      <path d="M-13 1-34-16l-3-29 15-19 10 5-8 21 5 11 15 4 14-4 5-11-7-20 10-6 15 20-4 29L12 2Z" fill="url(#steel)"/>
+      <path d="m-33-45 11-15m54 15L21-60" stroke="#fff"/>
+      <path d="M-20-37l4 12 15 4 15-3 7-14" stroke="#526784"/>
+      <circle r="18" fill="url(#rubber)"/><circle r="11" fill="url(#gold)"/>
+      <path d="M-5 3 5-3"/>
+    </g>
+    <g id="bolt">
+      <circle r="6" fill="#66869e"/><circle r="4.6" cy="1" fill="url(#shell)"/><path d="m-2 3 4-5" stroke="#4a6077" stroke-width="2"/>
+    </g>
+  </defs>
+  <ellipse cx="225" cy="386" rx="201" ry="35" fill="url(#shade)"/>
+  <g stroke-linejoin="round" stroke-linecap="round" stroke="#10273a" stroke-width="3">
+    <use href="#track" x="71" y="290"/>
+    <!-- The raised forearm turns on two steel joints. -->
+    <path d="M151 263 75 247l-19-68" stroke-width="34"/>
+    <path d="M151 263 75 247l-19-68" stroke="url(#steel)" stroke-width="26"/>
+    <circle cx="78" cy="247" r="27" fill="url(#rubber)"/><circle cx="78" cy="247" r="18" fill="url(#paint)"/>
+    <use href="#bolt" x="78" y="247"/>
+    <g transform="translate(49 156) rotate(-19)">
+      <rect x="-22" y="10" width="44" height="57" rx="11" fill="url(#gold)"/>
+      <path d="M-12 50h24m-24 8h24" stroke-width="5"/>
+      <use href="#claw"/>
+    </g>
+    <path d="m301 246 45-6 31 41" stroke-width="35"/>
+    <path d="m301 246 45-6 31 41" stroke="url(#steel)" stroke-width="23"/>
+    <circle cx="346" cy="240" r="24" fill="url(#rubber)"/>
+    <circle cx="346" cy="240" r="15" fill="url(#paint)"/>
+    <use href="#bolt" x="346" y="240"/>
+    <g transform="translate(379 289) rotate(155)">
+      <rect x="-20" y="5" width="40" height="39" rx="8" fill="url(#gold)"/>
+      <path d="M-11 29h22m-22 8h22" stroke-width="4"/>
+      <use href="#claw"/>
+    </g>
+    <!-- Chassis and chest panel -->
+    <rect x="148" y="298" width="156" height="60" rx="16" fill="url(#rubber)"/>
+    <path d="M123 250q6-29 35-31l124-3q28 2 36 21l13 58c2 24-6 33-20 36l-174 6q-32-3-23-42Z" fill="url(#edge)"/>
+    <path d="M116 250q5-25 28-25l101 3q23 3 27 24l9 58q3 30-31 30l-118-6q-30-1-27-30Z" fill="url(#shell)"/>
+    <path d="m124 266 6-18c2-5 9-12 16-12l90 2" stroke="white" stroke-width="6"/>
+    <path d="M143 261q1-8 9-8l88 3q8 1 9 10l2 36q0 10-10 10l-95-3q-9-1-8-10Z" fill="url(#rubber)"/>
+    <path d="M152 267h42v30h-42z" fill="#0b1c2b"/>
+    <path d="M160 289v-8m10 8v-13m10 13v-17" stroke="#4bffd5" stroke-width="6"/>
+    <circle cx="223" cy="283" r="16" fill="url(#gold)"/><path d="m225 273-8 10h6l-2 10 8-11h-6z" stroke-width="1.5" fill="#18293f"/>
+    <use href="#bolt" x="126" y="278"/><use href="#bolt" x="257" y="325"/>
+    <use href="#track" x="229" y="305"/>
+    <path d="M218 342q4-43 44-46l59-3q24 0 38 22l-19 1-7 10-53-2q-27-1-28 23Z" fill="url(#paint)"/>
+    <path d="M227 333q8-28 35-30l60-3" stroke="#a7ffed" stroke-width="4"/>
+    <path d="M260 310h10m4 0h10m4 0h10" stroke="#135257" stroke-width="7"/>
+    <!-- Helmet -->
+    <g transform="rotate(-7 218 149)">
+      <path d="m288 85 16-52" stroke-width="12"/><path d="m288 85 16-52" stroke="#93aabb" stroke-width="6"/>
+      <circle cx="305" cy="29" r="16" fill="url(#gold)"/><path d="M297 28q1-5 6-6" stroke="#fff5d4" stroke-width="5"/>
+      <path d="M271 75q9-19 21-16t12 22Z" fill="url(#rubber)"/>
+      <rect x="77" y="106" width="51" height="76" rx="23" fill="url(#gold)"/>
+      <path d="M103 104q7-41 44-41l125 1q69 0 74 50l-2 64q-7 50-63 55l-136-4q-55-3-55-54Z" fill="url(#paint)"/>
+      <path d="M231 66q53 0 62 28c11 34 10 85 0 109q-12 26-53 26" stroke="#078675" stroke-width="3"/>
+      <rect x="93" y="63" width="203" height="166" rx="51" fill="url(#shell)"/>
+      <path d="M107 107q5-32 40-34l90 1" stroke="#fff" stroke-width="7"/>
+      <rect x="104" y="85" width="178" height="126" rx="42" fill="#576d87" stroke="#b7cadd" stroke-width="2"/>
+      <rect x="108" y="91" width="169" height="114" rx="38" fill="url(#screen)" stroke="#102336" stroke-width="4"/>
+      <path d="M116 145v-14q0-29 31-32h78l-48 40Z" fill="#7999b8" opacity=".18" stroke="none"/>
+      <g fill="#59ffe2" stroke="none">
+        <g filter="url(#glow)" opacity=".6"><rect x="140" y="124" width="20" height="39" rx="10"/><rect x="216" y="124" width="20" height="39" rx="10"/></g>
+        <rect x="143" y="123" width="17" height="36" rx="8.5"/><rect x="217" y="123" width="17" height="36" rx="8.5"/>
+      </g>
+      <path d="M176 169q11 13 24 0" stroke="#77ffe6" stroke-width="5"/>
+      <path d="M130 167h10m97 0h10" stroke="#ff9265" stroke-width="5"/>
+      <ellipse cx="325" cy="149" rx="35" ry="52" fill="url(#rubber)"/>
+      <ellipse cx="332" cy="147" rx="32" ry="47" fill="url(#gold)"/>
+      <ellipse cx="337" cy="147" rx="22" ry="34" fill="#e38417" stroke="#ffdc62"/>
+      <ellipse cx="341" cy="147" rx="19" ry="29" fill="url(#gold)" stroke="#b96300" stroke-width="2"/>
+      <path d="M336 140v12m6-18v24m6-18v12" stroke="#884605" stroke-width="3"/>
+      <path d="M306 89q9 1 15 7" stroke="#b4fff0" stroke-width="4"/>
+    </g>
+  </g>
+</svg>

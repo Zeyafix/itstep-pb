@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Цикл for в Python | Оригами</title>
+  <script>
+    const requestedTheme = new URLSearchParams(location.search).get('theme');
+    document.documentElement.dataset.theme = ['dark', 'light'].includes(requestedTheme)
+      ? requestedTheme : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  </script>
+  <link rel="stylesheet" href="origami.css">
+  <script defer src="lesson.js"></script>
+</head>
+<body>
+  <svg class="hidden" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 5h18M3 12h14M3 19h18"/></symbol>
+    <symbol id="i-gallery" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M2 12h2m16 0h2M12 2v2m0 16v2M5 5l1.5 1.5M19 19l-1.5-1.5M5 19l1.5-1.5M19 5l-1.5 1.5"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+    <symbol id="i-cross" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="i-fold" viewBox="0 0 24 24"><path d="M3 4h18v8l-9 9H3zM12 21v-9h9"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="m12 2 10 18H2ZM12 9v4m0 3v.2"/></symbol>
+    <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 17c0-4-4-4-4-8a7 7 0 0 1 14 0c0 4-4 4-4 8ZM10 21h4"/></symbol>
+    <symbol id="i-question" viewBox="0 0 24 24"><path d="M3 3h18v14H9l-6 4ZM9.3 8a2.7 2.7 0 1 1 4.2 2.3Q12 11 12 12m0 2v.2"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></symbol>
+    <symbol id="i-terminal" viewBox="0 0 24 24"><path d="m4 6 6 6-6 6m9 0h7"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="1"/><path d="M16 5V3H4v13h1"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="i-prev" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></symbol>
+  </svg>
+  <a class="skip" href="#lesson">Перейти к уроку</a>
+  <header>
+    <button class="tool" id="menu" aria-controls="contents" aria-expanded="true" aria-label="Скрыть содержание"><svg aria-hidden="true"><use href="#i-menu"/></svg></button>
+    <a href="../index.html#lesson=origami" class="tool gallery" title="Галерея прототипов" aria-label="Галерея прототипов"><svg aria-hidden="true"><use href="#i-gallery"/></svg></a>
+    <h1>Цикл for в Python</h1>
+    <button class="tool" id="theme" aria-label="Сменить тему"><svg aria-hidden="true"><use href="#i-moon"/></svg></button>
+    <div class="reading" aria-hidden="true"></div>
+  </header>
+  <aside id="contents" aria-label="Содержание">
+    <h2>Содержание</h2>
+    <nav aria-label="Разделы урока"></nav>
+    <div class="progress">
+      <span>Пройдено точек</span><strong>0 из 4</strong>
+      <div aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    </div>
+    <footer><b>Zeyafix</b> © 2026</footer>
+  </aside>
+  <div id="shade" hidden></div>
+  <div id="status" role="status" class="hidden"></div>
+
+  <main id="lesson" tabindex="-1">
+    <section id="figures" data-name="Три фигурки">
+      <h2>Один цикл, три фигурки</h2>
+      <p class="lead">На выставке оригами три работы. Как напечатать название каждой фигурки с помощью одной команды <code>print()</code>?</p>
+      <figure class="panorama" aria-label="Фигурки в порядке обхода списка">
+        <svg viewBox="0 0 900 260" preserveAspectRatio="none" aria-hidden="true">
+          <path class="sun" d="M662 83a51 51 0 1 0 102 0 51 51 0 1 0-102 0"/>
+          <g class="clouds">
+            <path d="M0 70h180l-47-22-22 10-36-27L0 53ZM320 98h153l-62-28-28 15-12-6ZM607 85h155l-67-25-30 17-19-7Z"/>
+          </g>
+          <g class="ridge">
+            <path d="M0 111 77 58l96 80 99-53 71 47 123-69 136 90 53-40 89 18L900 21v216H0Z"/>
+            <path opacity=".48" d="m0 111 77-53-20 60 116 20-41 15Zm181 40 91-66-45 66Zm162-19 123-69-65 99 151 1-110 19Zm386 20L900 21v128Z" fill="currentColor"/>
+          </g>
+          <path class="slope" d="m0 89 114 53 138-16 108 48 182-57 126 23 101-50 131 20v127H0Z"/>
+          <path class="ground" d="M0 165 205 147l145 15 116-12 182 18 252-38v130H0Z"/>
+          <g class="trees">
+            <path d="m0 133 33-61 39 101-39 8L0 168ZM47 183l25-67 26 60Zm770-12 34-91 36 87Zm-42-1 21-54 20 51Zm86-9 35-105 10 38v62Z"/>
+            <path opacity=".33" fill="currentColor" d="M33 72v109l39-8Zm39 44v60h26Zm779-36v91l36-4Zm-55 36v52l20-1Zm100-60v100l-35 5Z"/>
+          </g>
+          <path class="folds" d="m0 192 165 50 155-37-50 55H0Zm900 68H610l143-33 147-32ZM337 166l92 30 143-20-59 40Z"/>
+        </svg>
+        <div class="animals">
+          <div><img src="fox.svg" alt="">лиса</div>
+          <div><img src="hare.svg" alt="">заяц</div>
+          <div><img src="crane.svg" alt="">журавль</div>
+        </div>
+      </figure>
+      <aside class="note definition">
+        <h3><svg aria-hidden="true"><use href="#i-fold"/></svg>Определение</h3>
+        <p><strong>Цикл <code>for</code></strong> по очереди берёт элементы последовательности и для каждого выполняет один и тот же блок команд.</p>
+      </aside>
+      <button class="primary" data-action="start" aria-controls="syntax" aria-expanded="false">Как это работает?<svg aria-hidden="true"><use href="#i-down"/></svg></button>
+    </section>
+
+    <section id="syntax" data-name="Запись цикла" hidden>
+      <h2>Запись цикла</h2>
+      <p>Сохраним названия фигурок в списке <code>figures</code>. Переменная <code>figure</code> будет хранить одно название за раз.</p>
+      <div class="example" data-shot="code">
+        <div class="source">
+          <svg role="img" aria-label="Код на Python"><use href="#i-code"/></svg>
+          <pre tabindex="0"><code>figures = [<span>"лиса"</span>, <span>"заяц"</span>, <span>"журавль"</span>]
+<b>for</b> figure <b>in</b> figures:
+    <em>print</em>(figure)</code></pre>
+          <button class="tool" id="copy" aria-label="Скопировать код" title="Скопировать код"><svg aria-hidden="true"><use href="#i-copy"/></svg></button>
+        </div>
+        <div class="output">
+          <svg role="img" aria-label="Консоль"><use href="#i-terminal"/></svg>
+          <pre tabindex="0">лиса
+заяц
+журавль</pre>
+        </div>
+      </div>
+      <ol>
+        <li>Python берёт первое название из <code>figures</code>.</li>
+        <li>Записывает его в <code>figure</code> и выполняет <code>print(figure)</code>.</li>
+        <li>Повторяет эти действия для каждого следующего названия.</li>
+      </ol>
+      <aside class="note important">
+        <h3><svg aria-hidden="true"><use href="#i-alert"/></svg>Важно</h3>
+        <p>После заголовка цикла поставьте двоеточие. В теле цикла сдвиньте команды вправо на четыре пробела.</p>
+      </aside>
+      <div class="pair">
+        <aside class="note right">
+          <h3><svg aria-hidden="true"><use href="#i-check"/></svg>Верно</h3>
+          <pre><code>for figure in figures:
+    print(figure)</code></pre>
+        </aside>
+        <aside class="note wrong">
+          <h3><svg aria-hidden="true"><use href="#i-cross"/></svg>Неверно</h3>
+          <pre><code>for figure in figures:
+print(figure)</code></pre>
+        </aside>
+      </div>
+      <form class="note question" data-shot="quiz" id="choice" autocomplete="off">
+        <h3><svg aria-hidden="true"><use href="#i-question"/></svg>Вопрос</h3>
+        <fieldset>
+          <legend>Какие строки появятся в консоли при запуске примера?</legend>
+          <p>Отметьте все подходящие варианты.</p>
+          <div class="options">
+            <label><input type="checkbox" name="line" value="figure">figure</label>
+            <label><input type="checkbox" name="line" value="лиса" data-correct>лиса</label>
+            <label><input type="checkbox" name="line" value="заяц" data-correct>заяц</label>
+            <label><input type="checkbox" name="line" value="figures">figures</label>
+            <label><input type="checkbox" name="line" value="3">3</label>
+            <label><input type="checkbox" name="line" value="журавль" data-correct>журавль</label>
+            <label><input type="checkbox" name="line" value="print(figure)">print(figure)</label>
+          </div>
+        </fieldset>
+        <button class="primary" type="submit" data-action="choice">Ответить</button>
+        <p role="status"></p>
+      </form>
+    </section>
+
+    <section id="count" data-name="Число повторов" hidden>
+      <h2>Число повторов</h2>
+      <p>Один проход тела цикла называют <strong>итерацией</strong>. Здесь каждой итерации соответствует одна строка таблицы.</p>
+      <div data-shot="table">
+        <table aria-label="Значение переменной и результат печати на каждой итерации">
+          <thead><tr><th scope="col">Итерация</th><th scope="col"><code>figure</code></th><th scope="col">Вывод</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">1</th><td><img src="fox.svg" alt="">"лиса"</td><td>лиса</td></tr>
+            <tr><th scope="row">2</th><td><img src="hare.svg" alt="">"заяц"</td><td>заяц</td></tr>
+            <tr><th scope="row">3</th><td><img src="crane.svg" alt="">"журавль"</td><td>журавль</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <aside class="note tip">
+        <h3><svg aria-hidden="true"><use href="#i-bulb"/></svg>Подсказка</h3>
+        <p>Посчитайте названия в списке. Даже если две фигурки называются одинаково, цикл обработает обе.</p>
+      </aside>
+      <form class="note question" id="number" autocomplete="off">
+        <h3><svg aria-hidden="true"><use href="#i-question"/></svg>Вопрос</h3>
+        <label for="answer">Сколько раз выполнится <code>print(figure)</code> в нашем примере?</label>
+        <div class="row">
+          <input id="answer" name="answer" inputmode="numeric" placeholder="Число" aria-describedby="hint" required>
+          <button class="primary" type="submit" data-action="answer">Ответить</button>
+        </div>
+        <p id="hint" role="status"></p>
+      </form>
+    </section>
+
+    <section id="steps" data-name="Цикл по шагам" hidden>
+      <h2>Цикл по шагам</h2>
+      <p>Нажимайте «Следующий» и следите за тем, как меняются значение <code>figure</code> и вывод программы.</p>
+      <figure data-shot="loop">
+        <div class="panorama">
+          <div class="animals">
+            <div><img src="fox.svg" alt="">лиса</div>
+            <div><img src="hare.svg" alt="">заяц</div>
+            <div><img src="crane.svg" alt="">журавль</div>
+          </div>
+        </div>
+        <div class="example">
+          <div class="source">
+            <svg role="img" aria-label="Код"><use href="#i-code"/></svg>
+            <pre><code><b>for</b> figure <b>in</b> figures:
+    <em>print</em>(figure)</code></pre>
+          </div>
+          <div class="output">
+            <svg role="img" aria-label="Консоль"><use href="#i-terminal"/></svg>
+            <pre id="printed"></pre>
+          </div>
+        </div>
+        <figcaption aria-live="polite">До запуска цикла консоль пуста.</figcaption>
+        <div class="row">
+          <button class="secondary" data-action="prev" disabled><svg aria-hidden="true"><use href="#i-prev"/></svg>Предыдущий</button>
+          <b id="step">0 / 3</b>
+          <button class="primary" data-action="next">Следующий<svg aria-hidden="true"><use href="#i-next"/></svg></button>
+        </div>
+      </figure>
+    </section>
+
+    <section id="summary" data-name="Итог" hidden>
+      <h2>Итог</h2>
+      <p>Одна команда <code>print(figure)</code> напечатала три названия. Если добавить в список ещё одну фигурку, цикл напечатает и её название.</p>
+      <ul>
+        <li>После <code>for</code> укажите имя переменной.</li>
+        <li>После <code>in</code> укажите, откуда брать значения.</li>
+        <li>В теле цикла запишите действия для каждого элемента.</li>
+      </ul>
+      <a class="primary" href="../index.html#lesson=origami"><svg aria-hidden="true"><use href="#i-gallery"/></svg>К прототипам</a>
+    </section>
+  </main>
+</body>
+</html>

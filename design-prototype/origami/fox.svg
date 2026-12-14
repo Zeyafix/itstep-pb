@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 190">
+  <defs>
+    <linearGradient id="orange" x2=".7" y2="1">
+      <stop stop-color="#ffb54a"/><stop offset="1" stop-color="#fa5f27"/>
+    </linearGradient>
+    <linearGradient id="red" x2=".8" y2=".7">
+      <stop stop-color="#e3461c"/><stop offset="1" stop-color="#b92614"/>
+    </linearGradient>
+    <linearGradient id="bib" x2=".9" y2=".6">
+      <stop stop-color="#fff"/><stop offset="1" stop-color="#ffd8a6"/>
+    </linearGradient>
+  </defs>
+  <path fill="#d33719" d="m106 177 49-63 50 8-35 47-39 10Z"/>
+  <path fill="url(#orange)" d="m140 147 25-61 39-19 1 55Z"/>
+  <path fill="#ffc06d" d="m140 147 65-25-34 27-44 12Z"/>
+  <path fill="#ef491b" d="m205 122-35 47-39 10 14-22Z"/>
+  <path fill="url(#bib)" d="m165 86 45-63-5 99Z"/>
+  <path fill="#fffcdf" d="m165 86 45-63-23 70Z"/>
+  <path fill="#ebbf94" d="m187 93 23-70-5 99Z"/>
+  <path fill="url(#red)" d="m69 76 49 4 43 77-30 22-81-5Z"/>
+  <path fill="#ff8825" d="m118 80 43 77-40-18Z"/>
+  <path fill="#fb6227" d="m121 139 40 18-30 22-30-3Z"/>
+  <path fill="#a12d1b" d="m50 174 51-36 30 41Z"/>
+  <path fill="url(#orange)" d="m63 83-25 93 42-1 22-84Z"/>
+  <path fill="url(#bib)" d="m50 84 23 73 35-67Z"/>
+  <path fill="#efb07d" d="m73 157 3-46 32-21Z"/>
+  <path fill="#fa6520" d="m73 157 35-67-5 88-25 1Z"/>
+  <path fill="#eb481b" d="m108 90-5 88-12-34Z"/>
+  <path fill="#a4341e" d="m46 87 32 40 37-43Z" opacity=".54"/>
+  <path fill="#ea491f" d="M14 10 71 41l61-36-11 70-48 43-54-44Z"/>
+  <path fill="#ffac41" d="m14 10 57 31-52 33Z"/>
+  <path fill="#fc7624" d="m71 41 61-36-11 70Z"/>
+  <path fill="url(#red)" d="m21 21 31 19-24 23Zm99-2L94 40l23 20Z"/>
+  <path fill="url(#orange)" d="m10 78 38-41 48-2 37 41-60 42Z"/>
+  <path fill="#fffcde" d="m10 78 31-4 32 44Zm123-2-34-2-26 44Z"/>
+  <path fill="#ffbe61" d="m48 37 23 15 25-17Z"/>
+  <path fill="#f85a20" d="m73 118-2-66 25-17 3 39Z"/>
+  <path fill="#f69239" d="m41 74 7-37 23 15 2 66Z"/>
+  <path fill="#2e2330" d="m65 108 15-1-7 11Zm-28-40 11 2-2 4-6-2Zm69-1-11 3 3 4 6-3Z"/>
+</svg>

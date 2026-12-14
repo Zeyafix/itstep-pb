@@ -3,6 +3,7 @@ const list = document.querySelector('.variants');
 const variants = [...list.querySelectorAll('[data-id]')];
 const prototypes = new Map(variants.map(button => [button.dataset.id, {
   title: button.querySelector('strong').textContent,
+  defaultTheme: button.dataset.defaultTheme,
   format: button.dataset.format || 'png'
 }]));
 const parts = [...document.querySelectorAll('[data-part]')];
@@ -30,7 +31,8 @@ let paired = params.get('compare') === '1';
 const lessons = ['lesson', 'other'].map((key, index) =>
   prototypes.has(params.get(key)) ? params.get(key) : variants[index].dataset.id
 );
-const preferred = lessons[0] === 'debug' || matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+const preferred = prototypes.get(lessons[0]).defaultTheme ||
+  (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 let theme = ['light', 'dark'].includes(params.get('theme')) ? params.get('theme') : preferred;
 
 function selectLesson(index, id) {
