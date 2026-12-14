@@ -10,8 +10,8 @@
 
 ## Подключение
 
-Для HTML в корне сабмодуля `main` по пути
-`lessons/itstep-pb-lesson-01-02/main/` локальное подключение:
+Для HTML в папке `lessons/itstep-pb-lesson-01-02/itstep-pb-main-01-02/`
+используйте относительные пути к runtime.
 
 ```html
 <script src="../../../itstep-pb-assets/runtime/lesson-v1.js"></script>
