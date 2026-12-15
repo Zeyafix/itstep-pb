@@ -90,15 +90,7 @@ p { color: var(--muted) }
   flex: none;
   width: clamp(48px, 5.8vh, 64px);
   border-radius: 8px;
-  background: var(--tint, transparent);
-  color: var(--tone, inherit);
-  fill: var(--tone, black);
 }
-[data-id="fjord"]   { --tone: #086e96; --tint: #ddf2fa }
-[data-id="iris"]    { --tone: #7550c3; --tint: #efeaff }
-[data-id="atelier"] { --tone: #2553b5; --tint: #e4edff }
-[data-id="grove"]   { --tone: #287958; --tint: #def2e4 }
-[data-id="coral"]   { --tone: #c35142; --tint: #ffe6dc }
 .variants strong { display: block; font-size: 17px; font-weight: 660; letter-spacing: -.025em; line-height: 1.3 }
 .variants small { display: block; color: var(--muted); font-size: 13px; line-height: 1.4; font-weight: 450 }
 .variants button:hover { background: color-mix(in srgb, var(--card) 65%, transparent) }
