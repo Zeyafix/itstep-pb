@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Образцы блоков · Калька</title>
+  <script>
+    const root = document.documentElement;
+    const favorite = matchMedia('(prefers-color-scheme: dark)');
+    let theme = new URLSearchParams(location.search).get('theme');
+    if (!['light', 'dark'].includes(theme)) {
+      try { theme = localStorage.getItem('paper-theme') } catch {}
+    }
+    root.dataset.theme = theme || (favorite.matches ? 'dark' : 'light');
+    history.scrollRestoration = 'manual';
+  </script>
+  <link rel="stylesheet" href="paper.css">
+  <script defer src="paper.js"></script>
+</head>
+<body>
+  <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <symbol id="menu" viewBox="0 0 24 24"><path d="M2 5h20M2 12h15M2 19h20"/></symbol>
+      <symbol id="moon" viewBox="0 0 24 24"><path d="M10 2a10 10 0 1 0 12 12A9.5 9.5 0 0 1 10 2Z"/></symbol>
+      <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></symbol>
+      <symbol id="arrow" viewBox="0 0 24 24"><path d="M2 12h19m-7-7 7 7-7 7"/></symbol>
+      <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="14" rx="2"/><path d="M5 16H3V2h12v3"/></symbol>
+      <filter id="pencil" x="-10%" y="-10%" width="120%" height="120%">
+        <feTurbulence baseFrequency=".077" numOctaves="3" seed="22" result="grain"/>
+        <feDisplacementMap in="SourceGraphic" in2="grain" scale="3.6" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+      <g id="strokes">
+        <path d="M1 -1 0 29M6 -1 8 29M9 0l2 28m2-29 1 29M16-1v30" stroke="currentColor" stroke-width="1.6" opacity=".59"/>
+      </g>
+      <pattern id="blue" width="18" height="27" patternUnits="userSpaceOnUse" patternTransform="rotate(36)">
+        <use href="#strokes" class="blue"/>
+      </pattern>
+      <pattern id="green" width="18" height="27" patternUnits="userSpaceOnUse" patternTransform="rotate(36)">
+        <use href="#strokes" class="green"/>
+      </pattern>
+      <pattern id="red" width="18" height="27" patternUnits="userSpaceOnUse" patternTransform="rotate(36)">
+        <use href="#strokes" class="red"/>
+      </pattern>
+    </defs>
+  </svg>
+  <a href="#lesson" class="skip">Перейти к материалу</a>
+  <header>
+    <button class="icon" id="toggle" aria-label="Скрыть содержание" aria-controls="sidebar" aria-expanded="true"><svg><use href="#menu"/></svg></button>
+    <h1>Образцы блоков</h1>
+    <button class="icon" id="theme" aria-label="Сменить тему"><svg><use href="#moon"/></svg></button>
+  </header>
+  <div class="shade"></div>
+  <aside id="sidebar" aria-label="Содержание материала">
+    <h2>Содержание</h2>
+    <nav aria-label="Разделы прототипа"></nav>
+    <footer><strong>Zeyafix</strong> © 2026</footer>
+  </aside>
+  <main id="lesson" tabindex="-1">
+    <section id="text">
+      <h2>Текст</h2>
+      <p>На столе лежит лист плотной бумаги. Вдоль нижнего края в один ряд стоят три квадратных оттиска разного цвета и размера.</p>
+      <p>Под первым квадратом карандашом приписано <em>синяя краска</em>, под вторым — <em>зелёная</em>, под третьим — <em>красная</em>.</p>
+      <p>Издалека лучше всего виден <strong>крупный квадрат</strong>. Вблизи заметен даже <strong>самый тонкий штрих</strong> у его края.</p>
+      <p>Внизу оставили две строки для подписи. На одной указали <u>номер тиража</u>, на другой — <u>дату печати</u>.</p>
+      <p>На обороте листа стоит короткая метка <code>S</code>. Такой же знак есть в имени файла <code>stamp_S.svg</code> и в строке <code>size = "S"</code>.</p>
+    </section>
+
+    <section id="lists">
+      <h2>Списки и таблицы</h2>
+      <ol>
+        <li>Выберите <em>матовую бумагу</em> для первого оттиска.</li>
+        <li>Поставьте <strong>маленький штамп</strong> у левого края листа.</li>
+        <li>Подчеркните <u>название серии</u> под рисунком.</li>
+        <li>Сохраните пробу в файле <code>print_01.svg</code>.</li>
+      </ol>
+      <ul>
+        <li>Оттенок краски — <em>морская волна</em>.</li>
+        <li>Плотность бумаги — <strong>200 г/м²</strong>.</li>
+        <li>Место для подписи — <u>правый нижний угол</u>.</li>
+        <li>Код тиража — <code>AZ-026</code>.</li>
+      </ul>
+      <div class="table-wrap">
+        <table aria-label="Паспорт тиража">
+          <thead><tr><th>Параметр</th><th>Значение</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Серия</th><td><em>Три квадрата</em></td></tr>
+            <tr><th scope="row">Тираж</th><td><strong>12 листов</strong></td></tr>
+            <tr><th scope="row">Статус</th><td><u>Пробная печать</u></td></tr>
+            <tr><th scope="row">Папка</th><td><code>prints/026</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="table-wrap">
+        <table aria-label="Цвет и размер штампа">
+          <thead><tr><th>Штамп</th><th>Цвет</th><th>Сторона</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>S</code></th><td><em>Синий</em></td><td>2 см</td></tr>
+            <tr><th scope="row"><code>M</code></th><td><strong>Зелёный</strong></td><td>3 см</td></tr>
+            <tr><th scope="row"><code>L</code></th><td><u>Красный</u></td><td>4 см</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="table-wrap">
+        <table aria-label="Пробные оттиски">
+          <thead><tr><th>Лист</th><th>Файл</th><th>Бумага</th><th>Результат</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">01</th><td><code>S.svg</code></td><td><em>Матовая</em></td><td><strong>Готово</strong></td></tr>
+            <tr><th scope="row">02</th><td><code>M.svg</code></td><td>Глянцевая</td><td><u>На проверке</u></td></tr>
+            <tr><th scope="row">03</th><td><code>L.svg</code></td><td>Фактурная</td><td>Повторная печать</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="diagrams">
+      <h2>Статичная схема, цикличная анимация и пошаговое управление с помощью кнопок</h2>
+      <figure data-diagram="static">
+        <figcaption>Рис. 1. Все три оттиска на одном листе.</figcaption>
+      </figure>
+      <figure data-diagram="loop">
+        <figcaption>Рис. 2. Подсветка переходит от маленького оттиска к большому и возвращается в начало.</figcaption>
+      </figure>
+      <figure data-diagram="manual">
+        <figcaption>Рис. 3. Переключайте оттиски кнопками «Назад» и «Далее».</figcaption>
+      </figure>
+    </section>
+
+    <section id="code">
+      <h2>Код и терминал</h2>
+      <div class="editor">
+        <pre><code>stamps = [<i>"S"</i>, <i>"M"</i>, <i>"L"</i>]
+<b>for</b> stamp <b>in</b> stamps:
+    <em>print</em>(stamp)</code></pre>
+      </div>
+      <div class="editor">
+        <pre><code>sizes = [<i>2</i>, <i>3</i>, <i>4</i>]
+<b>for</b> size <b>in</b> sizes:
+    <em>print</em>(size, <i>"см"</i>)</code></pre>
+        <div class="terminal"><strong>Терминал</strong><pre>2 см
+3 см
+4 см</pre></div>
+      </div>
+      <div class="walk">
+        <div class="editor">
+          <pre><code><span data-output="S 20 мм"><em>print</em>(<i>"S"</i>, <i>2</i> * <i>10</i>, <i>"мм"</i>)</span>
+<span data-output="M 30 мм"><em>print</em>(<i>"M"</i>, <i>3</i> * <i>10</i>, <i>"мм"</i>)</span>
+<span data-output="L 40 мм"><em>print</em>(<i>"L"</i>, <i>4</i> * <i>10</i>, <i>"мм"</i>)</span></code></pre>
+          <div class="terminal"><strong>Терминал</strong><pre></pre></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="notes">
+      <h2>Выделенные блоки</h2>
+      <aside class="note corners definition">
+        <h3><span>Определение</span> <b>Серия <code>AZ-026</code></b></h3>
+        <p>«Три квадрата» — серия пробных оттисков на одном листе.</p>
+        <p>У каждого штампа свой цвет и своя буквенная метка.</p>
+        <div class="editor">
+          <pre><code>series = <i>"AZ-026"</i>
+stamps = [<i>"S"</i>, <i>"M"</i>, <i>"L"</i>]</code></pre>
+        </div>
+        <figure data-diagram="static"><figcaption>Образец серии для каталога.</figcaption></figure>
+      </aside>
+      <aside class="note corners important">
+        <h3><span>Важно</span> <b>Порядок печати <code>S → L</code></b></h3>
+        <ol>
+          <li>Начните с <strong>синего</strong> штампа.</li>
+          <li>Оставьте промежуток между оттисками.</li>
+          <li>Закончите ряд <em>красным</em> квадратом.</li>
+        </ol>
+        <figure data-diagram="loop"><figcaption>Один проход по листу.</figcaption></figure>
+      </aside>
+      <aside class="note corners hint">
+        <h3><span>Подсказка</span> <b>Подбор размера <code>M</code></b></h3>
+        <ul>
+          <li>Сравните средний оттиск с соседними.</li>
+          <li>Сверьте метку <code>M</code> с подписью под квадратом.</li>
+        </ul>
+        <figure data-diagram="manual"><figcaption>Просмотр оттисков по одному.</figcaption></figure>
+      </aside>
+      <aside class="note corners right">
+        <h3><span>Верно</span> <b>Подпись <code>M</code></b></h3>
+        <div class="table-wrap">
+          <table aria-label="Проверенная подпись">
+            <thead><tr><th>Метка</th><th>Цвет</th><th>Размер</th></tr></thead>
+            <tbody><tr><td><code>M</code></td><td>Зелёный</td><td><strong>3 см</strong></td></tr></tbody>
+          </table>
+        </div>
+        <div class="walk">
+          <div class="editor">
+            <pre><code><span data-output="M"><em>print</em>(<i>"M"</i>)</span>
+<span data-output="Зелёный"><em>print</em>(<i>"Зелёный"</i>)</span>
+<span data-output="3 см"><em>print</em>(<i>3</i>, <i>"см"</i>)</span></code></pre>
+            <div class="terminal"><strong>Терминал</strong><pre></pre></div>
+          </div>
+        </div>
+      </aside>
+      <aside class="note corners wrong">
+        <h3><span>Неверно</span> <b>Подпись <code>L</code></b></h3>
+        <p>На этикетке большого штампа остался размер маленького.</p>
+        <div class="editor">
+          <pre><code><em>print</em>(<i>"L"</i>, <i>2</i>, <i>"см"</i>)</code></pre>
+          <div class="terminal"><strong>Терминал</strong><pre>L 2 см</pre></div>
+        </div>
+      </aside>
+    </section>
+
+    <section id="questions">
+      <h2>Вопросы</h2>
+      <form class="note corners question" id="single">
+        <h3><span>Вопрос</span> <b>Штамп <code>M</code></b></h3>
+        <figure data-diagram="static"><figcaption>Три оттиска в порядке увеличения размера.</figcaption></figure>
+        <fieldset>
+          <legend>Какого цвета средний квадрат?</legend>
+          <div class="options">
+            <label><input type="radio" name="color">Синий</label>
+            <label><input type="radio" name="color" data-correct>Зелёный</label>
+            <label><input type="radio" name="color">Красный</label>
+            <label><input type="radio" name="color">Жёлтый</label>
+          </div>
+        </fieldset>
+        <button class="primary">Ответить</button>
+        <p class="feedback" role="status"></p>
+      </form>
+      <form class="note corners question" id="multiple">
+        <h3><span>Вопрос</span> <b>Набор <code>AZ-026</code></b></h3>
+        <p>Для пробной печати подготовили три штампа.</p>
+        <ul>
+          <li>Маленький — <code>S</code>.</li>
+          <li>Средний — <code>M</code>.</li>
+          <li>Большой — <code>L</code>.</li>
+        </ul>
+        <fieldset>
+          <legend>Какие метки есть в наборе?</legend>
+          <p>Отметьте все подходящие варианты.</p>
+          <div class="options">
+            <label><input type="checkbox">XS</label>
+            <label><input type="checkbox" data-correct>S</label>
+            <label><input type="checkbox">A</label>
+            <label><input type="checkbox" data-correct>M</label>
+            <label><input type="checkbox">B</label>
+            <label><input type="checkbox" data-correct>L</label>
+            <label><input type="checkbox">XL</label>
+          </div>
+        </fieldset>
+        <button class="primary">Ответить</button>
+        <p class="feedback" role="status"></p>
+      </form>
+      <form class="note corners question" id="entry">
+        <h3><span>Вопрос</span> <b>Вывод <code>print()</code></b></h3>
+        <div class="editor">
+          <pre><code><em>print</em>(<i>"AZ-026"</i>)</code></pre>
+        </div>
+        <label for="mark">Какая метка появится в терминале?</label>
+        <div class="entry">
+          <input id="mark" type="text" autocomplete="off" placeholder="Метка без кавычек" data-answer="AZ-026" aria-describedby="result">
+          <button class="primary">Ответить</button>
+        </div>
+        <p class="feedback" role="status" id="result"></p>
+      </form>
+      <form class="note corners question" id="groups">
+        <h3><span>Вопрос</span> <b>Размеры <code>S</code>, <code>M</code>, <code>L</code></b></h3>
+        <p class="prompt">Разложите карточки по размерам штампов.</p>
+        <div class="table-wrap">
+          <table aria-label="Размеры штампов">
+            <thead><tr><th>S</th><th>M</th><th>L</th></tr></thead>
+            <tbody><tr><td>2 см</td><td>3 см</td><td>4 см</td></tr></tbody>
+          </table>
+        </div>
+        <p>Перетащите карточку в колонку или выберите карточку и нажмите на заголовок колонки.</p>
+        <div class="pool">
+          <button type="button" data-group="M">30 мм</button>
+          <button type="button" data-group="S">2 см</button>
+          <button type="button" data-group="L">40 мм</button>
+          <button type="button" data-group="M">3 см</button>
+          <button type="button" data-group="L">4 см</button>
+          <button type="button" data-group="S">20 мм</button>
+        </div>
+        <div class="bins">
+          <div data-bin="S"><button type="button">S</button></div>
+          <div data-bin="M"><button type="button">M</button></div>
+          <div data-bin="L"><button type="button">L</button></div>
+        </div>
+        <button class="primary">Ответить</button>
+        <p class="feedback" role="status"></p>
+      </form>
+      <form class="note corners question" id="pairs">
+        <h3><span>Вопрос</span> <b>Цвета серии <code>AZ-026</code></b></h3>
+        <p class="prompt">Сопоставьте каждый штамп с его цветом.</p>
+        <ol>
+          <li>Выберите цвет справа.</li>
+          <li>Нажмите на штамп слева. Выбранный цвет поменяется местами с цветом в этой строке.</li>
+        </ol>
+        <div class="matches">
+          <div data-pair="S"><button type="button">S · 2 см</button><button type="button" data-color="M">Зелёный</button></div>
+          <div data-pair="M"><button type="button">M · 3 см</button><button type="button" data-color="L">Красный</button></div>
+          <div data-pair="L"><button type="button">L · 4 см</button><button type="button" data-color="S">Синий</button></div>
+        </div>
+        <button class="primary">Ответить</button>
+        <p class="feedback" role="status"></p>
+      </form>
+      <form class="note corners question" id="order">
+        <h3><span>Вопрос</span> <b>Тираж <code>01–04</code></b></h3>
+        <p class="prompt">Расставьте листы по возрастанию номера.</p>
+        <p>Перемещайте строки кнопками со стрелками.</p>
+        <ol class="sequence">
+          <li data-position="3">Лист 03</li>
+          <li data-position="1">Лист 01</li>
+          <li data-position="4">Лист 04</li>
+          <li data-position="2">Лист 02</li>
+        </ol>
+        <button class="primary">Ответить</button>
+        <p class="feedback" role="status"></p>
+      </form>
+    </section>
+
+    <section id="checkpoints">
+      <h2>Контрольные точки</h2>
+      <div class="flow" data-checkpoint>
+        <h3>1. Кнопка</h3>
+        <button type="button" class="primary" id="open-diagram" aria-controls="last-diagram" aria-expanded="false"><span>Открыть схему</span><svg class="down"><use href="#arrow"/></svg></button>
+      </div>
+      <div class="flow" id="last-diagram" data-checkpoint hidden>
+        <h3>2. Последний оттиск</h3>
+        <p>Перейдите к оттиску <code>L</code>, чтобы открыть терминал.</p>
+        <figure data-diagram="manual"><figcaption>Пробный лист перед печатью.</figcaption></figure>
+      </div>
+      <div class="flow" id="last-code" data-checkpoint hidden>
+        <h3>3. Последняя строка кода</h3>
+        <p>Выполните все три строки, чтобы завершить печать.</p>
+        <div class="walk">
+          <div class="editor">
+            <pre><code><span data-output="Лист 01"><em>print</em>(<i>"Лист 01"</i>)</span>
+<span data-output="Лист 02"><em>print</em>(<i>"Лист 02"</i>)</span>
+<span data-output="Готово"><em>print</em>(<i>"Готово"</i>)</span></code></pre>
+            <div class="terminal"><strong>Терминал</strong><pre></pre></div>
+          </div>
+        </div>
+      </div>
+      <div class="finish" hidden>
+        <h3>Все три точки пройдены</h3>
+        <button class="secondary" id="reset">Пройти заново</button>
+      </div>
+    </section>
+  </main>
+  <template id="stamps">
+    <div class="sketch corners">
+      <svg viewBox="0 0 720 205" role="img" aria-label="Три квадратных оттиска. Синий S — 2 см, зелёный M — 3 см, красный L — 4 см.">
+        <g class="pen" transform="rotate(-5 106 100)">
+          <path d="M30 120Q82 117 172 122L169 97 29 101 26 119" class="marker" filter="url(#pencil)"/>
+          <text x="39" y="112" font-size="33">Пробы</text>
+          <path d="M37 130q47-5 119-1m-89 5q26-4 81-3" stroke="currentColor" fill="none" stroke-width="1.7"/>
+        </g>
+        <g class="pencil" fill="none" stroke="currentColor" stroke-width="2" filter="url(#pencil)">
+          <path d="M169 85 Q197 55 247 72 M232 61l16 11-18 4M320 68q38-27 85-19m-16-7 17 7-17 8 M475 46q25-21 58-15m-17-7 19 7-14 10"/>
+          <path d="M226 154q252 3 458-1" stroke-dasharray="4 6" opacity=".6"/>
+        </g>
+        <g class="squares" filter="url(#pencil)" stroke="currentColor" stroke-width="2.65">
+          <g class="blue" fill="url(#blue)">
+            <path d="M249 95 311 93 310 155 248 154Z"/>
+            <path d="M246 94 313 96m-62-6-1 68m58-65 4 65M246 152l66 4" class="edge"/>
+          </g>
+          <g class="green" fill="url(#green)">
+            <path d="M382 64 476 62 474 156 384 154Z"/>
+            <path d="M379 64h103M386 60l-4 100m91-99 4 99M379 156l101-3" class="edge"/>
+          </g>
+          <g class="red" fill="url(#red)">
+            <path d="M550 32 670 34 672 153 549 155Z"/>
+            <path d="m544 35 133-3M552 29l-4 130m120-129 4 129M545 153l131 3" class="edge"/>
+          </g>
+        </g>
+        <g text-anchor="middle" font-size="26" class="pen">
+          <text x="280" y="187">S · 2 см</text><text x="429" y="189">M · 3 см</text><text x="610" y="187">L · 4 см</text>
+        </g>
+      </svg>
+    </div>
+  </template>
+  <template id="steps">
+    <div class="controls">
+      <button type="button" class="secondary back"><svg class="prev"><use href="#arrow"/></svg>Назад</button>
+      <span class="step" role="status"></span>
+      <button type="button" class="primary next">Далее<svg><use href="#arrow"/></svg></button>
+    </div>
+  </template>
+  <div class="toast" role="status"></div>
+</body>
+</html>

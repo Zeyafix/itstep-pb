@@ -3,6 +3,7 @@
 !/groups/README.md
 
 # Local Python environments and generated files.
+/temp/
 __pycache__/
 *.py[cod]
 .venv/
