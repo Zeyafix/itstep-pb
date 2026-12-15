@@ -1,120 +1,221 @@
 <!doctype html>
-<html lang="ru" data-theme="light">
+<html lang="ru">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Прототипы дизайна теории | Python Bootcamp</title>
-  <link rel="stylesheet" href="gallery.css">
-  <script defer src="gallery.js"></script>
+  <title>Цикл for в Python · Калька</title>
+  <script>
+    const root = document.documentElement;
+    const favorite = matchMedia('(prefers-color-scheme: dark)');
+    let theme = new URLSearchParams(location.search).get('theme');
+    if (!['light', 'dark'].includes(theme)) {
+      try { theme = localStorage.getItem('paper-theme') } catch {}
+    }
+    root.dataset.theme = theme || (favorite.matches ? 'dark' : 'light');
+    history.scrollRestoration = 'manual';
+  </script>
+  <link rel="stylesheet" href="paper.css">
+  <script defer src="paper.js"></script>
 </head>
 <body>
-  <svg class="sprites" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-    <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.25"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4M19 5l-1.4 1.4M5 19l1.4-1.4M19 19l-1.4-1.4"/></symbol>
-    <symbol id="moon" viewBox="0 0 24 24"><path d="M21 14A9.2 9.2 0 0 1 10 3a9.2 9.2 0 1 0 11 11Z"/></symbol>
-    <symbol id="cross" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
-    <symbol id="open" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
-    <symbol id="double" viewBox="0 0 24 24"><rect x="2" y="4" width="8" height="16" rx="2"/><rect x="14" y="4" width="8" height="16" rx="2"/></symbol>
-    <symbol id="zoom" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5M7.5 10.5h6m-3-3v6"/></symbol>
+  <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <symbol id="menu" viewBox="0 0 24 24"><path d="M2 5h20M2 12h15M2 19h20"/></symbol>
+      <symbol id="moon" viewBox="0 0 24 24"><path d="M10 2a10 10 0 1 0 12 12A9.5 9.5 0 0 1 10 2Z"/></symbol>
+      <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></symbol>
+      <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></symbol>
+      <symbol id="arrow" viewBox="0 0 24 24"><path d="M2 12h19m-7-7 7 7-7 7"/></symbol>
+      <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="14" rx="2"/><path d="M5 16H3V2h12v3"/></symbol>
+      <symbol id="tick" viewBox="0 0 24 24"><path d="M2 10q4 4 7 10Q15 9 22 3"/></symbol>
+      <filter id="pencil" x="-10%" y="-10%" width="120%" height="120%">
+        <feTurbulence baseFrequency=".077" numOctaves="3" seed="22" result="grain"/>
+        <feDisplacementMap in="SourceGraphic" in2="grain" scale="3.6" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+      <g id="strokes">
+        <path d="M1 -1 0 29M6 -1 8 29M9 0l2 28m2-29 1 29M16-1v30" stroke="currentColor" stroke-width="1.6" opacity=".59"/>
+      </g>
+      <pattern id="blue" width="18" height="27" patternUnits="userSpaceOnUse" patternTransform="rotate(36)">
+        <use href="#strokes" class="blue"/>
+      </pattern>
+      <pattern id="green" width="18" height="27" patternUnits="userSpaceOnUse" patternTransform="rotate(36)">
+        <use href="#strokes" class="green"/>
+      </pattern>
+      <pattern id="red" width="18" height="27" patternUnits="userSpaceOnUse" patternTransform="rotate(36)">
+        <use href="#strokes" class="red"/>
+      </pattern>
+    </defs>
   </svg>
+  <a href="#lesson" class="skip">Перейти к материалу</a>
   <header>
-    <div class="wrap">
-      <div class="brand">
-        <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
-          <path fill="#9c8df8" d="m2 25 18-9 18 9v5L20 39 2 30Z"/>
-          <path fill="#5649c9" d="m2 16 18-9 18 9v5L20 30 2 21Z"/>
-          <path fill="#6b58ed" d="m2 10 18-9 18 9v4L20 23 2 14Z"/>
-          <path d="m16 7-6 3 6 3m8-6 6 3-6 3m-2-8-4 10" stroke="white" stroke-width="1.9" fill="none" stroke-linejoin="round"/>
-        </svg>
-        <span>Python Bootcamp</span>
-        <span class="subtitle">Дизайн теории</span>
-      </div>
-      <div class="tools">
-        <button class="help" aria-haspopup="dialog" aria-label="Как пройти урок">
-          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4.6 2.54C12.4 12.3 12 12.5 12 14m0 3h.01"/></svg>
-          <span>Как пройти урок</span>
-        </button>
-        <div class="themes" role="group" aria-label="Тема галереи и урока">
-          <button data-theme-choice="light" aria-label="Светлая тема"><svg class="icon" aria-hidden="true"><use href="#sun"/></svg><span>Светлая</span></button>
-          <button data-theme-choice="dark" aria-label="Тёмная тема"><svg class="icon" aria-hidden="true"><use href="#moon"/></svg><span>Тёмная</span></button>
-        </div>
-      </div>
-    </div>
+    <button class="icon" id="toggle" aria-label="Скрыть содержание" aria-controls="sidebar" aria-expanded="true"><svg><use href="#menu"/></svg></button>
+    <h1>Цикл for в Python</h1>
+    <button class="icon" id="theme" aria-label="Сменить тему"><svg><use href="#moon"/></svg></button>
   </header>
-  <main class="wrap">
-    <div class="picker">
-      <h1>Цикл for в Python</h1>
-      <div class="variants" role="group" aria-label="Прототипы">
-        <button data-id="chalk" data-format="webp" data-default-theme="dark">
-          <svg viewBox="0 0 80 64" aria-hidden="true">
-            <path fill="#21483f" d="M0 0h80v64H0z"/>
-            <g fill="none" stroke-linecap="round" stroke-linejoin="round">
-              <path stroke="#fffbe9" stroke-width="3" d="m18 13-8 1-1 35 10 1m43-37 8-1 1 37-9 1"/>
-              <path stroke="#ff9589" stroke-width="3.5" d="M40 24C18 13 18 40 32 47q3 2 8 0c18 8 26-36 0-23Z"/>
-              <path stroke="#ff9589" stroke-width="2" d="m28 32 7-6m-6 12 13-11m-9 15 18-15m-11 15 12-10m-6 10 4-4"/>
-              <path stroke="#a6de83" stroke-width="2.8" d="M39 24q1-6-5-10m6 5q0-10 13-10-1 9-13 10Z"/>
-              <path stroke-width="5" stroke="#fff0a3" d="m42 57 14-1"/>
-              <path stroke-width="5" stroke="#90d7fb" d="M62 57h8"/>
-            </g>
-          </svg>
-          <span><strong>Мел</strong><small>Школьная доска</small></span>
-        </button>
-        <button data-id="paper">
-          <svg viewBox="0 0 80 64" aria-hidden="true">
-            <defs><pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse"><path stroke="#b9d0ef" fill="none" d="M0 10V0h10"/></pattern></defs>
-            <path fill="#deedfd" d="M0 0h80v64H0z"/>
-            <g transform="rotate(-12 40 32)">
-              <path d="M11 4h54v72H11Z" fill="#fffdf4"/>
-              <path d="M11 4h54v72H11Z" fill="url(#grid)"/>
-              <path stroke="#e28798" d="M20 4v70"/>
-              <path d="M26 20q3-5 5-1t5-1 4 1 3 0m-18 9 12-1m-12 9q3-4 5-1t5 0m-8 10 20 1" fill="none" stroke="#2859a6" stroke-width="2.3" stroke-linecap="round"/>
-            </g>
-            <g transform="rotate(37 55 30)">
-              <rect x="50" y="2" width="10" height="49" fill="#ffbe36" rx="2"/><path d="M50 51h10l-5 11z" fill="#e5bc8b"/><path d="m53 57 2 5 2-5" fill="#25283e"/><path d="M50 9h10" stroke="#39488c" stroke-width="4"/><path d="M58 11v40" stroke="#e18739" stroke-width="3"/>
-            </g>
-          </svg>
-          <span><strong>Калька</strong><small>Рабочая тетрадь</small></span>
-        </button>
-      </div>
+  <div class="shade"></div>
+  <aside id="sidebar" aria-label="Содержание материала">
+    <h2>Содержание</h2>
+    <nav aria-label="Разделы урока"></nav>
+    <div class="progress">
+      <span role="status">Пройдено 0 из 4</span>
+      <div aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     </div>
-    <div class="viewer">
-      <div class="toolbar">
-        <div class="fragments" role="group" aria-label="Фрагмент урока">
-          <button data-part="intro">Начало</button>
-          <button data-part="code">Код</button>
-          <button data-part="table">Таблица</button>
-          <button data-part="quiz">Вопрос</button>
-          <button data-part="loop">Схема</button>
+    <footer><strong>Zeyafix</strong> © 2026</footer>
+  </aside>
+  <main id="lesson" tabindex="-1">
+    <section id="area" data-label="Площадь квадрата">
+      <h2><span>1</span>Одна формула, три квадрата</h2>
+      <p>У квадратов разные стороны. Как найти площадь каждого, если написать формулу в Python всего один раз?</p>
+      <figure>
+        <div class="sketch corners">
+          <svg viewBox="0 0 720 205" role="img" aria-label="Площадь квадрата равна квадрату его стороны. Длины сторон трёх квадратов — 2, 3 и 4.">
+            <g class="pen" transform="rotate(-5 106 100)">
+              <path d="M30 120Q82 117 172 122L169 97 29 101 26 119" class="marker" filter="url(#pencil)"/>
+              <text x="39" y="112" font-size="37">S = a²</text>
+              <path d="M37 130q47-5 119-1m-89 5q26-4 81-3" stroke="currentColor" fill="none" stroke-width="1.7"/>
+            </g>
+            <g class="pencil" fill="none" stroke="currentColor" stroke-width="2" filter="url(#pencil)">
+              <path d="M169 85 Q197 55 247 72 M232 61l16 11-18 4M320 68q38-27 85-19m-16-7 17 7-17 8 M475 46q25-21 58-15m-17-7 19 7-14 10"/>
+              <path d="M226 154q252 3 458-1" stroke-dasharray="4 6" opacity=".6"/>
+            </g>
+            <g class="squares" filter="url(#pencil)" stroke="currentColor" stroke-width="2.65">
+              <g class="blue" fill="url(#blue)">
+                <path d="M249 95 311 93 310 155 248 154Z"/>
+                <path d="M246 94 313 96m-62-6-1 68m58-65 4 65M246 152l66 4" class="edge"/>
+              </g>
+              <g class="green" fill="url(#green)">
+                <path d="M382 64 476 62 474 156 384 154Z"/>
+                <path d="M379 64h103M386 60l-4 100m91-99 4 99M379 156l101-3" class="edge"/>
+              </g>
+              <g class="red" fill="url(#red)">
+                <path d="M550 32 670 34 672 153 549 155Z"/>
+                <path d="m544 35 133-3M552 29l-4 130m120-129 4 129M545 153l131 3" class="edge"/>
+              </g>
+            </g>
+            <g text-anchor="middle" font-size="24" class="pen">
+              <text x="280" y="187">a = 2</text><text x="429" y="189">a = 3</text><text x="610" y="187">a = 4</text>
+            </g>
+          </svg>
         </div>
-        <button id="compare"><svg class="icon" aria-hidden="true"><use href="#double"/></svg><span>Сравнить</span></button>
+        <figcaption>Рис. 1. Длина стороны <i>a</i> меняется, формула площади остаётся прежней.</figcaption>
+      </figure>
+      <aside class="note corners definition">
+        <h3><span>Определение</span></h3>
+        <p><strong>Цикл <code>for</code></strong> по очереди берёт элементы последовательности и для каждого выполняет один и тот же блок кода. Один такой шаг называют <strong>итерацией</strong>.</p>
+      </aside>
+      <button id="explain" class="primary" aria-expanded="false" aria-controls="solution">Как это работает?<svg class="down"><use href="#arrow"/></svg></button>
+      <div class="flow" id="solution" hidden>
+        <div class="editor">
+          <pre><code><b>for</b> a <b>in</b> [<i>2</i>, <i>3</i>, <i>4</i>]:
+    <em>print</em>(a ** <i>2</i>)</code></pre>
+          <div class="terminal"><strong>Терминал</strong><pre>4
+9
+16</pre></div>
+        </div>
+        <ol>
+          <li>Python берёт число <code>2</code> и присваивает его переменной <code>a</code>.</li>
+          <li>Выражение <code>a ** 2</code> возводит это число в квадрат. На экране появится <code>4</code>.</li>
+          <li>Для чисел <code>3</code> и <code>4</code> повторяется та же операция.</li>
+        </ol>
+        <aside class="note corners important">
+          <h3><span>Важно</span></h3>
+          <p>После заголовка цикла поставьте двоеточие. Команды внутри цикла пишите с отступом, обычно в четыре пробела.</p>
+        </aside>
       </div>
-      <div class="screens">
-        <article>
-          <select aria-label="Первый прототип"></select>
-          <button class="shot" aria-haspopup="dialog">
-            <img width="1350" height="900" alt="">
-            <span><svg class="icon" aria-hidden="true"><use href="#zoom"/></svg></span>
-          </button>
-          <a><span>Открыть<span class="lesson-name"></span></span><svg class="icon" aria-hidden="true"><use href="#open"/></svg></a>
-        </article>
+    </section>
+    <section id="iterations" data-label="Шаги цикла" hidden>
+      <h2><span>2</span>Шаги цикла</h2>
+      <p>Запишем значения переменной и результат вычисления на каждом шаге. Одна строка таблицы соответствует одной итерации.</p>
+      <div class="table-with-note">
+        <table>
+          <caption class="sr">Расчёт площади на каждом шаге</caption>
+          <thead><tr><th scope="col">Шаг</th><th scope="col">Сторона <i>a</i></th><th scope="col">Площадь <i>S</i></th></tr></thead>
+          <tbody>
+            <tr><th scope="row">1</th><td>2</td><td>2 × 2 = 4</td></tr>
+            <tr><th scope="row">2</th><td>3</td><td>3 × 3 = 9</td></tr>
+            <tr><th scope="row">3</th><td>4</td><td>4 × 4 = 16</td></tr>
+          </tbody>
+        </table>
+        <div class="margin" aria-hidden="true">Та же формула!</div>
       </div>
-    </div>
+      <div class="pair">
+        <aside class="note corners right"><h3><span>Верно</span></h3>
+          <p>С отступом <code>print()</code> срабатывает на каждом шаге.</p>
+          <pre><code><b>for</b> a <b>in</b> [<i>2</i>, <i>3</i>, <i>4</i>]:
+    <em>print</em>(a ** <i>2</i>)</code></pre>
+        </aside>
+        <aside class="note corners wrong"><h3><span>Неверно</span></h3>
+          <p>Без отступа у цикла нет тела. Python сообщит об ошибке.</p>
+          <pre><code><b>for</b> a <b>in</b> [<i>2</i>, <i>3</i>, <i>4</i>]:
+<em>print</em>(a ** <i>2</i>)</code></pre>
+        </aside>
+      </div>
+      <form class="note corners question" id="choice">
+        <h3><span>Вопрос</span></h3>
+        <fieldset>
+          <legend>Какие числа выведет программа с правильным отступом?</legend>
+          <p>Отметьте все подходящие варианты.</p>
+          <div class="options">
+            <label><input type="checkbox" value="2">2</label>
+            <label><input type="checkbox" value="3">3</label>
+            <label><input type="checkbox" value="4">4</label>
+            <label><input type="checkbox" value="6">6</label>
+            <label><input type="checkbox" value="8">8</label>
+            <label><input type="checkbox" value="9">9</label>
+            <label><input type="checkbox" value="16">16</label>
+          </div>
+        </fieldset>
+        <button class="primary">Ответить</button>
+        <p class="feedback" role="status"></p>
+      </form>
+    </section>
+    <section id="count" data-label="Число повторов" hidden>
+      <h2><span>3</span>Число повторов</h2>
+      <p>А если у двух квадратов стороны равны? Заменим последнее число в списке на <code>3</code>.</p>
+      <div class="editor">
+        <pre><code><b>for</b> a <b>in</b> [<i>2</i>, <i>3</i>, <i>3</i>]:
+    <em>print</em>(a ** <i>2</i>)</code></pre>
+      </div>
+      <aside class="note corners hint"><h3><span>Подсказка</span></h3>
+        <ul><li>Цикл перебирает все элементы списка по порядку.</li><li>Одинаковые числа могут стоять на разных местах.</li></ul>
+      </aside>
+      <form class="note corners question" id="answer">
+        <h3><span>Вопрос</span></h3>
+        <label for="amount">Сколько строк напечатает программа?</label>
+        <div class="entry">
+          <input id="amount" type="text" inputmode="numeric" autocomplete="off" placeholder="Число" required aria-describedby="result">
+          <button class="primary">Ответить</button>
+        </div>
+        <p class="feedback" role="status" id="result"></p>
+      </form>
+    </section>
+    <section id="trace" data-label="Разбор по шагам" hidden>
+      <h2><span>4</span>Разбор по шагам</h2>
+      <p>Вернёмся к трём разным квадратам. Нажимайте «Следующий», чтобы проследить путь каждого числа из списка в терминал.</p>
+      <figure>
+        <div class="lab sketch corners">
+          <div class="trace">
+            <ol aria-label="Длины сторон"><li>2</li><li>3</li><li>4</li></ol>
+            <svg><use href="#arrow"/></svg>
+            <div class="square"><span>a²</span></div>
+            <svg><use href="#arrow"/></svg>
+            <div class="output"><b>Терминал</b><pre></pre></div>
+          </div>
+          <p role="status" id="state">Список готов. Первая сторона равна 2.</p>
+        </div>
+        <figcaption>Рис. 2. На каждом шаге в терминале появляется новая строка.</figcaption>
+        <div class="controls">
+          <button class="secondary" id="back" disabled><svg class="prev"><use href="#arrow"/></svg>Предыдущий</button>
+          <span id="step">0 из 3</span>
+          <button class="primary" id="next">Следующий<svg><use href="#arrow"/></svg></button>
+        </div>
+      </figure>
+      <div class="finish" hidden>
+        <h3>Три шага, три площади</h3>
+        <p>Вы прошли весь цикл. Переменная <code>a</code> по очереди принимала значения <code>2</code>, <code>3</code> и <code>4</code>. Одна команда <code>print()</code> напечатала все три результата.</p>
+        <button class="secondary" id="reset">Пройти заново</button>
+      </div>
+    </section>
   </main>
-  <dialog id="guide" aria-labelledby="help-title">
-    <form method="dialog"><button aria-label="Закрыть"><svg class="icon" aria-hidden="true"><use href="#cross"/></svg></button></form>
-    <h2 id="help-title">Как пройти урок</h2>
-    <p>В галерее показаны снимки. Нажмите «Открыть» под снимком, чтобы пройти четыре контрольные точки.</p>
-    <ol>
-      <li>Нажмите «Как это работает?».</li>
-      <li>Выберите один или несколько вариантов и нажмите «Ответить». Любой ответ откроет продолжение.</li>
-      <li>Введите число и нажмите «Ответить». Чтобы пройти дальше, нужен верный ответ — <b>3</b>.</li>
-      <li>Нажимайте «Следующий» или стрелку вправо до последнего шага схемы. Откроется итог урока.</li>
-    </ol>
-    <p>Обновите страницу урока, чтобы пройти его заново.</p>
-  </dialog>
-  <dialog id="detail" aria-label="Увеличенный снимок">
-    <form method="dialog"><button aria-label="Закрыть"><svg class="icon" aria-hidden="true"><use href="#cross"/></svg></button></form>
-    <img alt="">
-  </dialog>
-  <noscript>Для просмотра снимков и прохождения урока включите JavaScript.</noscript>
+  <div class="toast" role="status"></div>
 </body>
 </html>

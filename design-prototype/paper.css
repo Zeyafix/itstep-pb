@@ -34,7 +34,7 @@ button:disabled{cursor:default}
 .skip{position:fixed;z-index:20;left:8px;top:-80px;background:var(--paper);padding:12px}
 .skip:focus{top:8px}
 .defs,.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-button svg,a svg,.trace svg{
+button svg,.trace svg{
   width:20px;height:20px;flex:none;stroke:currentColor;stroke-width:2;fill:none;
   stroke-linejoin:round;stroke-linecap:round
 }
@@ -91,9 +91,7 @@ nav .unlock span{animation:unfold .6s ease}
 .progress div{display:flex;gap:6px;margin-top:12px}
 .progress i{flex:1;height:5px;background:#ffffff36;border-radius:55% 22% 42% 21%;transition:background .5s}
 .progress .done{background:#ffde73}
-footer{margin-top:auto;display:grid;gap:16px;padding:0 10px;font-size:14px;color:#bbd1c8}
-footer a{display:flex;width:fit-content;gap:10px;align-items:center;color:#fff;font-size:16px;text-decoration:none}
-footer a:hover{text-decoration:underline}
+footer{margin-top:auto;padding:0 10px;font-size:14px;color:#bbd1c8}
 main{transition:margin-left .23s;padding:32px clamp(18px,4vw,64px) 72px}
 .open main{margin-left:var(--side)}
 section{
@@ -201,7 +199,7 @@ pre b{color:var(--pen)}pre em{color:var(--func);font-style:normal}pre i{color:va
 ol,ul{padding-left:1.5em}
 li::marker{color:var(--pen);font-weight:600}
 li+li{margin-top:.27em}
-[data-view=table]{display:flex;align-items:center;gap:28px}
+.table-with-note{display:flex;align-items:center;gap:28px}
 table{border-collapse:collapse;flex:1;width:100%;font-size:17px}
 th,td{padding:8px 14px;text-align:left;border-bottom:1px solid var(--line)}
 thead th{border-color:var(--quiet);font-size:.94em}

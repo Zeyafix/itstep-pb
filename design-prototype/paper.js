@@ -44,7 +44,7 @@ document.addEventListener('keydown', event => {
     menu(false);
     toggle.focus();
   } else if (event.key === 'Tab' && mobile.matches) {
-    const last = $('footer a');
+    const last = nav.findLast(link => !link.disabled);
     if (document.activeElement === last && !event.shiftKey) {
       event.preventDefault();
       toggle.focus();
