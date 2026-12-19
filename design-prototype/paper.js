@@ -382,6 +382,7 @@ question($('#entry'), () => {
 // Preview the drop without moving the actual answers until release.
 function placements(form, source, target, move) {
   const destinations = () => [...form.querySelectorAll(target)];
+  const sequence = form.querySelector('.sequence');
   const status = form.querySelector('.feedback');
   const section = form.closest('section');
   let drag;
@@ -396,6 +397,7 @@ function placements(form, source, target, move) {
 
   function clearPreview() {
     form.querySelectorAll('.ghost').forEach(ghost => ghost.remove());
+    if (sequence) drag.item.parentElement.style.removeProperty('grid-row');
     drag.destination?.classList.remove('receiving');
     drag.destination = null;
   }
@@ -410,6 +412,18 @@ function placements(form, source, target, move) {
       return;
     }
     drag.destination = destination;
+    if (sequence) {
+      // Let grid flow the other rows around the preview. DOM order stays stable until drop.
+      const row = item.parentElement;
+      const position = destinations().indexOf(destination) + 1;
+      row.style.gridRow = position;
+      row.append(copy(item, 'ghost'));
+      if (drag.keyboard) {
+        status.textContent = 'Позиция ' + position;
+        row.scrollIntoView({block:'nearest'});
+      }
+      return;
+    }
     destination.classList.add('receiving');
     const swap = destination.querySelector('[data-color]');
     if (swap) item.parentElement.append(copy(swap, 'ghost'));
@@ -431,13 +445,22 @@ function placements(form, source, target, move) {
     status.textContent = '';
     if (drop && destination) {
       move(item, destination);
-      if (keyboard) status.textContent = 'Карточка перемещена к ' + destination.firstElementChild.textContent;
+      if (keyboard) status.textContent = sequence
+        ? 'Лист перемещён на позицию ' + (destinations().indexOf(item.parentElement) + 1)
+        : 'Карточка перемещена к ' + destination.firstElementChild.textContent;
     }
     if (drop) item.focus({preventScroll:!keyboard});
   }
 
   function locate() {
     const {x, y} = drag;
+    if (sequence) {
+      const {left, right, top, bottom, height} = sequence.getBoundingClientRect();
+      if (x < left || x > right || y < top || y >= bottom) return preview(null);
+      // Hit-test fixed slots, including the gaps, even when the preview shifts a row.
+      const rows = destinations();
+      return preview(rows[Math.floor((y - top) * rows.length / height)]);
+    }
     const zone = document.elementFromPoint(x, y)?.closest(target);
     preview(form.contains(zone) ? zone : null);
   }
@@ -466,8 +489,8 @@ function placements(form, source, target, move) {
       const {clientX:x, clientY:y} = event;
       if (!drag.floating) {
         if (Math.hypot(x - drag.x, y - drag.y) < 5) return;
-        drag.floating = copy(item, 'floating');
-        drag.floating.style.width = item.offsetWidth + 'px';
+        drag.floating = copy(item, sequence ? 'floating sheet' : 'floating');
+        if (!sequence) drag.floating.style.width = item.offsetWidth + 'px';
         document.body.append(drag.floating);
         item.classList.add('lifted');
       }
@@ -507,7 +530,8 @@ function placements(form, source, target, move) {
         const zones = destinations();
         const count = zones.length;
         if (drag.index < 0 && step < 0) drag.index = 0;
-        drag.index = (drag.index + count + step) % count;
+        drag.index = sequence ? Math.max(0, Math.min(count - 1, drag.index + step))
+          : (drag.index + count + step) % count;
         preview(zones[drag.index]);
       }
     };
@@ -560,37 +584,21 @@ question(pairs, () => {
 
 const order = $('#order');
 const sequence = order.querySelector('ol');
-function updateArrows() {
-  for (const row of sequence.children) {
-    row.querySelector('.up').disabled = !row.previousElementSibling;
-    row.querySelector('.down').disabled = !row.nextElementSibling;
-  }
-}
-for (const row of sequence.children) {
-  const text = row.textContent;
-  for (const direction of ['up', 'down']) {
-    const up = direction === 'up';
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'icon ' + direction;
-    button.setAttribute('aria-label', text + (up ? ' вверх' : ' вниз'));
-    button.innerHTML = '<svg><use href="#arrow"/></svg>';
-    button.onclick = () => {
-      if (up) row.previousElementSibling.before(row);
-      else row.nextElementSibling.after(row);
-      updateArrows();
-      (button.disabled ? row.querySelector(':enabled') : button).focus();
-    };
-    row.append(button);
-  }
-}
+const clearOrder = placements(order, '.sequence button', '.sequence li', (item, destination) => {
+  const row = item.parentElement;
+  if (row.compareDocumentPosition(destination) & Node.DOCUMENT_POSITION_FOLLOWING) destination.after(row);
+  else destination.before(row);
+});
 function shuffleSequence() {
+  clearOrder();
   sequence.append(...shuffled(sequence.children));
-  updateArrows();
 }
 shuffleSequence();
-question(order, () => gradeItems([...sequence.children],
-  (row, index) => Number(row.dataset.position) === index + 1), shuffleSequence);
+question(order, () => {
+  clearOrder();
+  return gradeItems([...sequence.children],
+    (row, index) => Number(row.dataset.position) === index + 1, row => row.firstElementChild);
+}, shuffleSequence);
 
 // Only add a tab stop when a table or code block actually scrolls sideways.
 function updateTabStop(block) {
