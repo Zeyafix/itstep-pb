@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 126 62">
+  <defs>
+    <linearGradient id="rubber" x1="0" y1="0" x2=".45" y2="1">
+      <stop stop-color="#b4aba1"/>
+      <stop offset=".24" stop-color="#ece5d8"/>
+      <stop offset=".64" stop-color="#fffcf0"/>
+      <stop offset="1" stop-color="#ded6c9"/>
+    </linearGradient>
+    <linearGradient id="sleeve" x2="0" y2="1">
+      <stop stop-color="#4978a6"/>
+      <stop offset=".05" stop-color="#739dc4"/>
+      <stop offset=".13" stop-color="#3d6fa9"/>
+      <stop offset=".88" stop-color="#21437d"/>
+      <stop offset=".95" stop-color="#193462"/>
+      <stop offset="1" stop-color="#0b1d32"/>
+    </linearGradient>
+    <filter id="texture">
+      <feTurbulence baseFrequency=".82" numOctaves="3" seed="7"/>
+      <feColorMatrix type="saturate" values="0"/>
+    </filter>
+  </defs>
+  <path fill="#9a8b7c" d="M3 23Q7 9 24 8H117Q125 8 125 15V53Q125 60 118 60H14Q3 60 3 48Z"/>
+  <path fill="url(#rubber)" d="M1 20Q4 3 22 3H116Q122 3 122 9V48Q122 54 115 54H11Q1 54 1 46Z"/>
+  <path d="M4 19Q8 8 21 6M6 24L18 10M7 28L20 12M9 30L12 26" stroke="#6a5e53" stroke-width="2" opacity=".17" fill="none"/>
+  <path d="M5 44V25Q6 9 24 5" fill="none" stroke="#fff" opacity=".48"/>
+  <path fill="#132340" d="M35 4H107L110 9V61H37L34 55Z"/>
+  <path fill="url(#sleeve)" d="M33 4Q33 1 36 1H105Q107 1 107 5V53Q107 56 105 56H36Q33 56 33 53Z"/>
+  <path d="M39 2V55M101 2V55" stroke="#ebeee4" stroke-width="2.5" opacity=".86"/>
+  <path d="M43 2V55M97 2V55" stroke="#fcf8e6" opacity=".58"/>
+  <path fill="#f6efe0" d="M53 34L66 21H73L60 34ZM65 34L78 21H85L72 34Z"/>
+  <rect x="6" y="7" width="112" height="45" rx="6" filter="url(#texture)" opacity=".16"/>
+</svg>

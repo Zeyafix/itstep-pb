@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 78 102">
+  <defs>
+    <linearGradient id="enamel" x2="0" y2="1">
+      <stop stop-color="#121722"/>
+      <stop offset=".08" stop-color="#657086"/>
+      <stop offset=".14" stop-color="#374355"/>
+      <stop offset=".84" stop-color="#172032"/>
+      <stop offset="1" stop-color="#050811"/>
+    </linearGradient>
+    <linearGradient id="wire">
+      <stop stop-color="#b2a895"/>
+      <stop offset=".08" stop-color="#fffdf2"/>
+      <stop offset=".18" stop-color="#887f70"/>
+      <stop offset=".32" stop-color="#fff9db"/>
+      <stop offset=".47" stop-color="#928d87"/>
+      <stop offset=".61" stop-color="#f2f5fc"/>
+      <stop offset=".88" stop-color="#77767d"/>
+      <stop offset="1" stop-color="#eeeee1"/>
+    </linearGradient>
+    <path id="handle" d="M10 42H17Q19 42 21 47L27 63C30 71 23 76 23 83
+      C23 103 55 103 55 83C55 76 48 71 51 63L57 47Q59 42 61 42H68"/>
+  </defs>
+  <path fill="url(#enamel)" stroke="#11151c" d="M2 5Q2 2 6 2H72Q76 2 76 5L74 41H4Z"/>
+  <path d="M4 7H74M4 37H74" stroke="#fff" opacity=".14"/>
+  <path d="M4 6L6 34" stroke="#b8c0c8" opacity=".6"/>
+  <g fill="none" stroke-linejoin="round">
+    <use href="#handle" stroke="#372e26" stroke-width="5"/>
+    <use href="#handle" stroke="url(#wire)" stroke-width="3.8"/>
+    <use href="#handle" x="-.75" y="-.7" stroke="#fffef2" stroke-width=".9"/>
+  </g>
+  <path d="M4 42H16M62 42H74" stroke="#101623" stroke-width="9"/>
+  <path d="M4 40H16M62 40H74" stroke="#6d7886" stroke-width="1.6"/>
+</svg>

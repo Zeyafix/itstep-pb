@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 26 76" fill="none" stroke-linecap="round">
+  <defs>
+    <path id="loop" d="M17 31V59A5 5 0 0 1 7 59V14A8.5 8.5 0 0 1 24 14V62A11 11 0 0 1 2 62V23"/>
+    <linearGradient id="steel" x2=".3" y2="1">
+      <stop stop-color="#fefdf5"/>
+      <stop offset=".2" stop-color="#97969a"/>
+      <stop offset=".5" stop-color="#fefbef"/>
+      <stop offset=".8" stop-color="#958d87"/>
+      <stop offset="1" stop-color="#dedcdc"/>
+    </linearGradient>
+  </defs>
+  <use href="#loop" stroke="#45403d" stroke-width="3.8"/>
+  <use href="#loop" stroke="url(#steel)" stroke-width="2.8"/>
+  <use href="#loop" x="-.7" y="-.7" stroke="#fff" stroke-width=".8"/>
+</svg>

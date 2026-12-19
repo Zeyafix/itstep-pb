@@ -2,10 +2,7 @@
 const $ = selector => document.querySelector(selector);
 const all = selector => [...document.querySelectorAll(selector)];
 const sections = all('main > section');
-const mobile = matchMedia('(max-width:960px)');
 const reduce = matchMedia('(prefers-reduced-motion:reduce)');
-const sidebar = $('#sidebar');
-const toggle = $('#toggle');
 
 function setTheme() {
   const dark = root.dataset.theme === 'dark';
@@ -25,109 +22,296 @@ favorite.addEventListener('change', () => {
   setTheme();
 });
 
-function menu(open) {
-  document.body.classList.toggle('open', open);
-  sidebar.inert = !open;
-  $('main').inert = open && mobile.matches;
-  toggle.setAttribute('aria-expanded', String(open));
-  toggle.title = open ? 'Скрыть содержание' : 'Показать содержание';
-  toggle.setAttribute('aria-label', toggle.title);
+const tabs = $('.tabs');
+const expand = $('#expand');
+function showTitles(open) {
+  expand.setAttribute('aria-expanded', String(open));
 }
-menu(!mobile.matches);
-toggle.onclick = () => menu(sidebar.inert);
-mobile.addEventListener('change', () => menu(!mobile.matches));
-$('.shade').onclick = () => { menu(false); toggle.focus() };
-document.addEventListener('keydown', event => {
-  if (sidebar.inert) return;
-  if (event.key === 'Escape') {
-    menu(false);
-    toggle.focus();
-  } else if (event.key === 'Tab' && mobile.matches) {
-    const last = nav.at(-1);
-    if (document.activeElement === last && !event.shiftKey) {
-      event.preventDefault();
-      toggle.focus();
-    } else if (document.activeElement === toggle && event.shiftKey) {
-      event.preventDefault();
-      last.focus();
+expand.onclick = () => showTitles(expand.getAttribute('aria-expanded') !== 'true');
+tabs.onkeydown = event => {
+  if (event.key === 'Escape' && expand.getAttribute('aria-expanded') === 'true') {
+    showTitles(false);
+    expand.focus();
+  }
+};
+tabs.onfocusout = event => {
+  if (!tabs.contains(event.relatedTarget)) showTitles(false);
+};
+
+// Bend the printed content and the paper together. The map includes the SVG
+// filter margins. Red shortens the raised edge, green lifts it off the page.
+function bendMap(profile) {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 96;
+  const context = canvas.getContext('2d');
+  const map = context.createImageData(canvas.width, canvas.height);
+  for (let row = 0; row < map.height; row++) {
+    const y = 1.5 * (row + .5) / map.height - .25;
+    for (let col = 0; col < map.width; col++) {
+      const x = 1.3 * (col + .5) / map.width - .15;
+      const lift = Math.max(0, profile(x, y));
+      const i = 4 * (row * map.width + col);
+      map.data[i] = 128 + (x - .5) * 60 * lift;
+      map.data[i + 1] = 128 + 108 * lift;
+      map.data[i + 3] = 255;
     }
   }
-});
-$('.skip').onclick = () => { if (mobile.matches) menu(false) };
+  context.putImageData(map, 0, 0);
+  return canvas.toDataURL();
+}
 
-const nav = sections.map((section, index) => {
-  section.tabIndex = -1;
-  const heading = section.querySelector('h2');
-  const link = document.createElement('button');
-  const badge = document.createElement('span');
-  badge.setAttribute('aria-hidden', 'true');
-  badge.textContent = index + 1;
-  link.append(badge, heading.textContent);
-  heading.prepend(badge.cloneNode(true));
-  link.onclick = () => {
-    if (mobile.matches) menu(false);
-    section.focus({preventScroll:true});
-    section.scrollIntoView({behavior:reduce.matches ? 'instant' : 'smooth'});
-  };
-  $('nav').append(link);
-  return link;
-});
+const bends = [
+  bendMap((x, y) => x ** 3 * (.56 + .58 * y)),
+  bendMap((x, y) => (1 - x) ** 4 * (.82 - .36 * y)),
+  bendMap((x, y) => Math.sin(x * Math.PI) * (.48 + .48 * y)),
+  bendMap((x, y) => (x - .58) ** 2 * (1.5 + 1.8 * y))
+];
+const sheets = all('section > .note, section > figure, .flow > figure, .flow .editor');
+const visibleSheets = new Set();
+let placing = null;
 
-function track() {
-  const current = sections.findLastIndex(section =>
-    section.getBoundingClientRect().top < Math.max(innerHeight * .35, 150));
-  const atEnd = Math.ceil(scrollY + innerHeight) >= root.scrollHeight;
-  const index = atEnd ? sections.length - 1 : Math.max(0, current);
-  nav.forEach((link, i) => {
-    if (index === i) link.setAttribute('aria-current', 'location');
-    else link.removeAttribute('aria-current');
+function settle(sheet) {
+  arrivals.unobserve(sheet);
+  visibleSheets.delete(sheet);
+  sheet.classList.remove('waiting', 'placing', 'bending');
+  if (placing === sheet) placing = null;
+}
+
+function placeNext() {
+  if (placing || reduce.matches) return;
+  // Intersection records can arrive in any order. Read the page top to bottom.
+  const sheet = sheets.find(item => visibleSheets.has(item) && !item.closest('[hidden]'));
+  if (!sheet) return;
+  placing = sheet;
+  $('#bend-map').setAttribute('href', bends[sheets.indexOf(sheet) % bends.length]);
+  sheet.classList.replace('waiting', 'placing');
+  sheet.classList.add('bending');
+
+  // Use the landing's clock so a slow first paint cannot flatten the paper early.
+  const motion = sheet.getAnimations().find(animation => animation.animationName === 'place-sheet');
+  if (!motion) {
+    settle(sheet);
+    placeNext();
+    return;
+  }
+  const depth = $('#bend-depth').scale;
+  const shadow = $('#bend-shadow').slope;
+  const lift = Math.min(130, sheet.offsetWidth * .23, sheet.offsetHeight * .52);
+  function unbend() {
+    if (placing !== sheet) return;
+    const t = Math.min(1, motion.currentTime / 560);
+    const remaining = (1 - t) ** 2 * (1 + 2 * t);
+    depth.baseVal = lift * remaining;
+    shadow.baseVal = .24 * remaining;
+    if (t < 1) requestAnimationFrame(unbend);
+    else sheet.classList.remove('bending');
+  }
+  unbend();
+}
+
+const arrivals = new IntersectionObserver(entries => {
+  for (const {target, isIntersecting} of entries) {
+    if (!isIntersecting) {
+      if (placing === target) settle(target);
+      else visibleSheets.delete(target);
+    } else if (target.classList.contains('waiting')) {
+      visibleSheets.add(target);
+    }
+  }
+  placeNext();
+});
+for (const type of ['animationend', 'animationcancel']) {
+  document.addEventListener(type, event => {
+    if (event.animationName !== 'place-sheet' || event.target !== placing) return;
+    settle(placing);
+    placeNext();
   });
 }
-window.addEventListener('scroll', track, {passive:true});
-window.addEventListener('resize', track);
+// Keyboard navigation should never have to wait for a visual effect.
+document.addEventListener('focusin', event => {
+  const sheet = event.target.closest('.waiting, .placing');
+  if (sheet) {
+    settle(sheet);
+    placeNext();
+  }
+});
+function prepareSheets(items) {
+  for (const sheet of items) {
+    settle(sheet);
+    if (reduce.matches) continue;
+    sheet.classList.add('waiting');
+    arrivals.observe(sheet);
+  }
+}
+prepareSheets(sheets);
+reduce.addEventListener('change', () => {
+  if (reduce.matches) for (const sheet of sheets) settle(sheet);
+});
 
-// Only the last section gates content. Its progress is independent of the examples.
-const checkpoints = all('[data-checkpoint]');
+const progressKey = 'paper-checkpoints-v2:' + location.pathname;
+const sequential = all('section[data-sequential]');
+const demo = all('#checkpoints .flow');
 const resetSteps = [];
-const progressKey = 'paper-checkpoints-v1:' + location.pathname;
-let passed = 0;
+const completed = new Set();
+let saved = [];
 try {
-  const saved = Number(localStorage.getItem(progressKey));
-  if (Number.isInteger(saved) && saved >= 0 && saved <= checkpoints.length) passed = saved;
+  const data = JSON.parse(localStorage.getItem(progressKey));
+  if (Array.isArray(data)) saved = data;
 } catch {}
 
-function updateProgress() {
-  checkpoints.forEach((point, index) => {
-    point.hidden = index > passed;
-    point.classList.toggle('passed', index < passed);
+const links = sections.map((section, index) => {
+  const heading = section.querySelector('h2');
+  const points = [...section.querySelectorAll('[data-checkpoint]')];
+  for (const point of points) {
+    if (saved.includes(point.id)) completed.add(point.id);
+  }
+  section.tabIndex = 0;
+  section.setAttribute('aria-label', heading.textContent);
+  const link = document.createElement('button');
+  link.setAttribute('aria-controls', section.id);
+  link.style.setProperty('--depth', index);
+  const badge = document.createElement('span');
+  badge.textContent = index + 1;
+  const title = document.createElement('span');
+  title.textContent = heading.textContent;
+  link.append(badge, title);
+  heading.prepend(badge.cloneNode(true));
+  link.onclick = () => openSection(index);
+  $('#titles').append(link);
+  const circle = document.createElement('button');
+  circle.setAttribute('aria-controls', section.id);
+  circle.title = (index + 1) + '. ' + title.textContent;
+  circle.setAttribute('aria-label', circle.title);
+  circle.append(badge.cloneNode(true));
+  circle.onclick = link.onclick;
+  const route = $('#route');
+  if (index) route.append(document.createElement('span'));
+  route.append(circle);
+  if (index) circle.append($('#lock').content.cloneNode(true));
+  return {link, circle, points};
+});
+
+function openSection(index, focus = true) {
+  if (links[index].circle.disabled) return;
+  sections.forEach((section, i) => {
+    section.hidden = i !== index;
+    for (const button of [links[i].link, links[i].circle]) {
+      if (i === index) button.setAttribute('aria-current', 'location');
+      else button.removeAttribute('aria-current');
+    }
   });
-  $('#open-diagram').disabled = passed > 0;
-  $('#open-diagram span').textContent = passed > 0 ? 'Схема открыта' : 'Открыть схему';
-  $('#open-diagram').setAttribute('aria-expanded', String(passed > 0));
-  $('.finish').hidden = passed !== checkpoints.length;
-  track();
+  showTitles(false);
+  // Hidden sections only accept a scroll position once they have a layout.
+  if (sections[index].hasAttribute('data-restart')) {
+    sections[index].scrollTop = 0;
+    sections[index].removeAttribute('data-restart');
+  }
+  links[index].link.classList.remove('unlock');
+  for (const block of sections[index].querySelectorAll('.table-wrap, pre')) updateTabStop(block);
+  links[index].link.scrollIntoView({block:'nearest'});
+  if (focus) sections[index].focus({preventScroll:true});
+}
+
+$('.skip').onclick = event => {
+  event.preventDefault();
+  $('section:not([hidden])').focus({preventScroll:true});
+};
+
+function updateProgress(animate = false) {
+  let available = true;
+  links.forEach(({link, circle, points}, index) => {
+    const unlock = animate && link.hidden && available;
+    link.hidden = circle.disabled = !available;
+    link.classList.toggle('unlock', unlock);
+    circle.classList.toggle('unlock', unlock);
+    if (unlock) {
+      link.scrollIntoView({block:'nearest'});
+      $('#announcement').textContent = 'Открыт раздел ' + circle.title;
+    }
+    const count = points.filter(point => completed.has(point.id)).length;
+    const next = links[index + 1];
+    if (!next) return;
+    for (const point of points) {
+      const done = completed.has(point.id);
+      point.classList.toggle('passed', done);
+      if (point.matches('.complete')) {
+        point.firstChild.textContent = done ? 'Раздел пройден ✓' : 'Завершить раздел';
+        point.disabled = done;
+      }
+    }
+    available = available && count === points.length;
+    next.circle.previousElementSibling.style.setProperty('--progress', (100 * count / points.length) + '%');
+    next.circle.setAttribute('aria-label', available ? next.circle.title :
+      next.circle.title + '. Закрыто. Пройдено точек ' + count + ' из ' + points.length);
+  });
+
+  // Keep the first unanswered checkpoint and all preceding material visible.
+  for (const section of sequential) {
+    let blocked = false;
+    for (const block of section.children) {
+      block.hidden = blocked;
+      if (block.hasAttribute('data-checkpoint') && !completed.has(block.id)) blocked = true;
+    }
+  }
+  const started = completed.has(demo[0].id);
+  $('#open-diagram').disabled = started;
+  $('#open-diagram span').textContent = started ? 'Схема открыта' : 'Открыть схему';
+  $('#open-diagram').setAttribute('aria-expanded', String(started));
 }
 updateProgress();
+openSection(0, false);
+
+function saveProgress() {
+  try { localStorage.setItem(progressKey, JSON.stringify([...completed])) } catch {}
+}
 
 function advance(point) {
-  if (!point || checkpoints[passed] !== point) return;
-  passed++;
-  try { localStorage.setItem(progressKey, String(passed)) } catch {}
-  updateProgress();
-  const target = checkpoints[passed] || $('.finish');
-  target.classList.add('reveal');
+  if (!point || completed.has(point.id) || point.closest('[hidden]')) return;
+  completed.add(point.id);
+  saveProgress();
+  updateProgress(true);
+  if (!point.parentElement.hasAttribute('data-sequential')) return;
+  const target = point.nextElementSibling;
+  if (!target) return;
+  if (point.matches('form')) {
+    $('#announcement').textContent = 'Открыт следующий вопрос';
+    return;
+  }
   target.tabIndex = -1;
   target.focus({preventScroll:true});
-  const distance = target.getBoundingClientRect().top - Math.max(175, innerHeight * .34);
-  if (distance > 0) scrollBy({top:distance, behavior:reduce.matches ? 'instant' : 'smooth'});
+  target.scrollIntoView({block:'nearest', behavior:reduce.matches ? 'instant' : 'smooth'});
 }
-$('#open-diagram').onclick = () => advance(checkpoints[0]);
+for (const button of all('.complete')) {
+  button.onclick = () => {
+    advance(button);
+    const index = sections.indexOf(button.closest('section'));
+    links[index + 1].circle.focus({preventScroll:true});
+  };
+}
+$('#open-diagram').onclick = () => advance(demo[0]);
 $('#reset').onclick = () => {
-  try { localStorage.removeItem(progressKey) } catch {}
-  passed = 0;
+  for (const point of demo) completed.delete(point.id);
+  saveProgress();
   updateProgress();
-  for (const reset of resetSteps) reset();
+  for (const {point, reset} of resetSteps) if (demo.includes(point)) reset();
+  prepareSheets(sheets.filter(sheet => sheet.closest('#checkpoints')));
   $('#open-diagram').focus();
+};
+
+const resetDialog = $('#reset-dialog');
+$('#reset-progress').onclick = () => resetDialog.showModal();
+$('#cancel-reset').onclick = () => resetDialog.close();
+$('#confirm-reset').onclick = () => {
+  resetDialog.close();
+  completed.clear();
+  try { localStorage.removeItem(progressKey) } catch { saveProgress() }
+  for (const form of all('form.question')) form.reset();
+  for (const {reset} of resetSteps) reset();
+  prepareSheets(sheets);
+  for (const section of sections) section.setAttribute('data-restart', '');
+  updateProgress();
+  openSection(0);
+  $('#announcement').textContent = 'Прогресс урока сброшен';
 };
 
 function addSteps(block, first, last, render) {
@@ -157,7 +341,7 @@ function addSteps(block, first, last, render) {
       advance(point);
     }
   };
-  if (point) resetSteps.push(() => show(first));
+  resetSteps.push({point, reset:() => show(first)});
   show(point?.classList.contains('passed') ? last : first);
 }
 
@@ -204,137 +388,337 @@ for (const walk of all('.walk')) {
   });
 }
 
-function feedback(form, message, correct = false) {
-  const status = form.querySelector('.feedback');
-  status.classList.toggle('error', !correct);
-  status.textContent = message;
+// Round once, after all credit and penalties have been combined.
+function points(correct, total, mistakes = 0, distractors = 0) {
+  const raw = distractors
+    ? 12 * (correct * distractors - mistakes * total) / (total * distractors)
+    : 12 * correct / total;
+  return Math.max(1, Math.min(12, Math.floor(raw)));
 }
 
-function question(form, check) {
-  form.oninput = () => {
-    feedback(form, '');
+function result(form, grade) {
+  const status = form.querySelector('.feedback');
+  const scored = typeof grade === 'number';
+  const verdict = scored ? (grade === 12 ? 'right' : grade >= 7 ? 'partial' : 'wrong')
+    : (grade ? 'right' : 'wrong');
+  const labels = {right:'Верно', partial:'Почти', wrong:'Неверно'};
+  status.dataset.verdict = verdict;
+  status.textContent = labels[verdict] + (scored ? ' · ' + grade + '/12 баллов' : '');
+}
+
+function question(form, check, reset = () => {}) {
+  const action = form.querySelector('.answer button');
+  const status = form.querySelector('.feedback');
+  const controls = form.querySelectorAll('input, button[type=button]');
+  form.autocomplete = 'off';
+  form.onreset = () => {
+    form.classList.remove('reviewing');
+    action.firstElementChild.textContent = 'Ответить';
+    for (const control of controls) control.disabled = false;
     form.querySelector('[aria-invalid]')?.removeAttribute('aria-invalid');
+    form.querySelectorAll('.correction').forEach(mark => mark.remove());
+    status.textContent = '';
+    delete status.dataset.verdict;
+    reset();
   };
   form.onsubmit = event => {
     event.preventDefault();
-    const error = check();
-    feedback(form, error || 'Верно!', !error);
+    if (form.closest('[hidden]')) return;
+    action.dataset.previous = action.textContent;
+    if (!form.classList.contains('reviewing')) {
+      form.classList.add('reviewing');
+      action.firstElementChild.textContent = 'Сбросить';
+      for (const control of controls) control.disabled = true;
+      result(form, check());
+      const reveal = form.nextElementSibling?.hidden;
+      advance(form);
+      action.focus({preventScroll:true});
+      action.parentElement.scrollIntoView({
+        block:'nearest', behavior:reveal && !reduce.matches ? 'smooth' : 'instant'
+      });
+    } else {
+      form.reset();
+      form.querySelector('input, button[type=button]:enabled:not(.copy)').focus();
+    }
   };
 }
 
+function shuffled(items) {
+  const copy = [...items];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function showMark(item, correct, selected = true) {
+  const sign = document.createElement('span');
+  sign.className = 'correction';
+  sign.dataset.correct = correct;
+  sign.setAttribute('role', 'img');
+  sign.setAttribute('aria-label', correct ? 'Правильно' : 'Неправильно');
+  sign.textContent = selected ? (correct ? '✓' : '✗') : (correct ? '+' : '−');
+  item.prepend(sign);
+}
+
 for (const form of [$('#single'), $('#multiple')]) {
-  const options = [...form.querySelectorAll('input')];
-  const multiple = options[0].type === 'checkbox';
+  const list = form.querySelector('.options');
+  const options = [...list.querySelectorAll('input')];
+  for (const label of list.children) label.append($('#oval').content.cloneNode(true));
+  function shuffleOptions() {
+    list.append(...shuffled(list.children));
+  }
+  shuffleOptions();
+  const correct = options.filter(input => input.hasAttribute('data-correct'));
   question(form, () => {
-    const count = options.filter(input => input.checked).length;
-    if (!count) return multiple ? 'Выберите хотя бы одну метку.' : 'Выберите цвет.';
-    if (multiple && count < options.filter(input => input.hasAttribute('data-correct')).length)
-      return 'Выбраны не все метки. Найдите три подходящие.';
-    if (options.some(input => input.checked !== input.hasAttribute('data-correct')))
-      return multiple ? 'Проверьте метки по списку штампов.' : 'Посмотрите на цвет квадрата M.';
-  });
+    for (const input of options) {
+      showMark(input.parentElement, correct.includes(input), input.checked);
+    }
+    const hits = correct.filter(input => input.checked).length;
+    if (form.id === 'single') return hits === 1;
+    const mistakes = options.filter(input => input.checked).length - hits;
+    return points(hits, correct.length, mistakes, options.length - correct.length);
+  }, shuffleOptions);
 }
 
 const mark = $('#mark');
 question($('#entry'), () => {
-  const value = mark.value.trim();
-  if (value === mark.dataset.answer) return;
-  mark.setAttribute('aria-invalid', 'true');
-  mark.focus();
-  return value ? 'Проверьте регистр букв и дефис. Кавычки не нужны.' : 'Введите метку.';
+  const correct = mark.value.trim() === mark.dataset.answer;
+  if (!correct) mark.setAttribute('aria-invalid', 'true');
+  return correct;
 });
 
-// The same placement action works by click, keyboard or dragging.
+// Preview the drop without moving the actual answers until release.
 function placements(form, source, target, move) {
-  let selected;
-  function select(item) {
-    selected?.setAttribute('aria-pressed', 'false');
-    selected = item;
-    selected?.setAttribute('aria-pressed', 'true');
-    feedback(form, '');
+  const destinations = () => [...form.querySelectorAll(target)];
+  const sequence = form.querySelector('.sequence');
+  const status = form.querySelector('.feedback');
+  const section = form.closest('section');
+  let drag;
+
+  function copy(item, name) {
+    const slip = document.createElement('span');
+    slip.className = name;
+    slip.setAttribute('aria-hidden', 'true');
+    slip.textContent = item.textContent;
+    return slip;
   }
-  function place(destination) {
-    if (!selected) return feedback(form, 'Сначала выберите карточку.');
-    const item = selected;
-    select(null);
-    move(item, destination);
-    item.focus({preventScroll:true});
+
+  function clearPreview() {
+    form.querySelectorAll('.ghost').forEach(ghost => ghost.remove());
+    if (sequence) drag.item.parentElement.style.removeProperty('grid-row');
+    drag.destination?.classList.remove('receiving');
+    drag.destination = null;
   }
+
+  function preview(destination) {
+    const {item} = drag;
+    if (destination === item.parentElement) destination = null;
+    if (destination === drag.destination) return;
+    clearPreview();
+    if (!destination) {
+      if (drag.keyboard) status.textContent = 'Исходная позиция';
+      return;
+    }
+    drag.destination = destination;
+    if (sequence) {
+      // Let grid flow the other rows around the preview. DOM order stays stable until drop.
+      const row = item.parentElement;
+      const position = destinations().indexOf(destination) + 1;
+      row.style.gridRow = position;
+      row.append(copy(item, 'ghost'));
+      if (drag.keyboard) {
+        status.textContent = 'Позиция ' + position;
+        row.scrollIntoView({block:'nearest'});
+      }
+      return;
+    }
+    destination.classList.add('receiving');
+    const swap = destination.querySelector('[data-color]');
+    if (swap) item.parentElement.append(copy(swap, 'ghost'));
+    destination.append(copy(item, 'ghost'));
+    if (drag.keyboard) {
+      status.textContent = 'Переместить к ' + destination.firstElementChild.textContent;
+      destination.scrollIntoView({block:'nearest'});
+    }
+  }
+
+  function finish(drop) {
+    if (!drag) return;
+    const {item, destination, floating, frame, keyboard} = drag;
+    cancelAnimationFrame(frame);
+    clearPreview();
+    floating?.remove();
+    item.classList.remove('lifted');
+    drag = null;
+    status.textContent = '';
+    if (drop && destination) {
+      move(item, destination);
+      if (keyboard) status.textContent = sequence
+        ? 'Лист перемещён на позицию ' + (destinations().indexOf(item.parentElement) + 1)
+        : 'Карточка перемещена к ' + destination.firstElementChild.textContent;
+    }
+    if (drop) item.focus({preventScroll:!keyboard});
+  }
+
+  function locate() {
+    const {x, y} = drag;
+    if (sequence) {
+      const {left, right, top, bottom, height} = sequence.getBoundingClientRect();
+      if (x < left || x > right || y < top || y >= bottom) return preview(null);
+      // Hit-test fixed slots, including the gaps, even when the preview shifts a row.
+      const rows = destinations();
+      return preview(rows[Math.floor((y - top) * rows.length / height)]);
+    }
+    const zone = document.elementFromPoint(x, y)?.closest(target);
+    preview(form.contains(zone) ? zone : null);
+  }
+
+  function scroll() {
+    const {top, bottom} = section.getBoundingClientRect();
+    const step = drag.y < top + 36 ? -9 : drag.y > bottom - 36 ? 9 : 0;
+    if (!step) return;
+    const previous = section.scrollTop;
+    section.scrollTop += step;
+    if (section.scrollTop === previous) return;
+    locate();
+    drag.frame = requestAnimationFrame(scroll);
+  }
+
   for (const item of form.querySelectorAll(source)) {
-    item.setAttribute('aria-pressed', 'false');
-    item.onclick = () => select(selected === item ? null : item);
-    item.draggable = true;
-    item.ondragstart = event => {
-      select(item);
-      event.dataTransfer.setData('text/plain', item.textContent);
+    item.setAttribute('aria-describedby', 'drag-help');
+    item.onpointerdown = event => {
+      if (!event.isPrimary || event.button !== 0 || drag || item.disabled) return;
+      item.focus({preventScroll:true});
+      item.setPointerCapture(event.pointerId);
+      drag = {item, id:event.pointerId, x:event.clientX, y:event.clientY};
     };
+    item.onpointermove = event => {
+      if (drag?.id !== event.pointerId) return;
+      const {clientX:x, clientY:y} = event;
+      if (!drag.floating) {
+        if (Math.hypot(x - drag.x, y - drag.y) < 5) return;
+        drag.floating = copy(item, sequence ? 'floating sheet' : 'floating');
+        if (!sequence) drag.floating.style.width = item.offsetWidth + 'px';
+        document.body.append(drag.floating);
+        item.classList.add('lifted');
+      }
+      drag.x = x;
+      drag.y = y;
+      drag.floating.style.left = x + 'px';
+      drag.floating.style.top = y + 'px';
+      locate();
+      cancelAnimationFrame(drag.frame);
+      scroll();
+    };
+    item.onpointerup = event => {
+      if (drag?.id !== event.pointerId) return;
+      if (drag.floating) {
+        drag.x = event.clientX;
+        drag.y = event.clientY;
+        locate();
+      }
+      finish(Boolean(drag.floating));
+    };
+    item.onpointercancel = item.onlostpointercapture = event => {
+      if (drag?.id === event.pointerId) finish(false);
+    };
+    item.onkeydown = event => {
+      if (event.key === 'Escape') return finish(false);
+      if (drag && !drag.keyboard) return;
+      if (event.key === ' ' || event.key === 'Enter') {
+        event.preventDefault();
+        if (event.repeat) return;
+        if (drag) return finish(true);
+        drag = {item, keyboard:true, index:destinations().indexOf(item.parentElement)};
+        item.classList.add('lifted');
+        status.textContent = 'Выберите место стрелками. Пробел — отпустить.';
+      } else if (drag && event.key.startsWith('Arrow')) {
+        event.preventDefault();
+        const step = ['ArrowLeft', 'ArrowUp'].includes(event.key) ? -1 : 1;
+        const zones = destinations();
+        const count = zones.length;
+        if (drag.index < 0 && step < 0) drag.index = 0;
+        drag.index = sequence ? Math.max(0, Math.min(count - 1, drag.index + step))
+          : (drag.index + count + step) % count;
+        preview(zones[drag.index]);
+      }
+    };
+    item.onblur = () => { if (drag?.keyboard) finish(false) };
   }
-  for (const destination of form.querySelectorAll(target)) {
-    destination.onclick = event => {
-      if (!event.target.closest(source)) place(destination);
-    };
-    destination.ondragover = event => {
-      if (selected) event.preventDefault();
-    };
-    destination.ondrop = event => {
-      event.preventDefault();
-      if (selected) place(destination);
-    };
-  }
+  window.addEventListener('blur', () => finish(false));
+  return () => finish(false);
+}
+
+function gradeItems(items, matches, markTarget = item => item) {
+  let correct = 0;
+  items.forEach((item, index) => {
+    const match = matches(item, index);
+    showMark(markTarget(item), match);
+    if (match) correct++;
+  });
+  return points(correct, items.length);
 }
 
 const groups = $('#groups');
-placements(groups, '[data-group]', '[data-bin]', (item, bin) => bin.append(item));
+const groupItems = all('[data-group]');
+const clearGroup = placements(groups, '[data-group]', '[data-bin]', (item, bin) => bin.append(item));
 question(groups, () => {
-  if (groups.querySelector('.pool button')) return 'Распределите все карточки.';
-  if (all('[data-group]').some(item => item.dataset.group !== item.parentElement.dataset.bin))
-    return 'Проверьте размеры. В одном сантиметре 10 мм.';
-});
+  clearGroup();
+  return gradeItems(groupItems, item => item.dataset.group === item.parentElement.dataset.bin);
+}, () => groups.querySelector('.pool').append(...groupItems));
 
 const pairs = $('#pairs');
-placements(pairs, '[data-color]', '[data-pair]', (item, row) => {
+const matches = pairs.querySelector('.matches');
+const rows = [...matches.children];
+const colors = all('[data-color]');
+function shufflePairs() {
+  matches.append(...shuffled(rows));
+  const slips = shuffled(colors);
+  [...matches.children].forEach((row, i) => row.append(slips[i]));
+}
+shufflePairs();
+const clearPair = placements(pairs, '[data-color]', '[data-pair]', (item, row) => {
   const original = item.parentElement;
   if (row === original) return;
   original.append(row.querySelector('[data-color]'));
   row.append(item);
 });
 question(pairs, () => {
-  if (all('[data-color]').some(item => item.dataset.color !== item.parentElement.dataset.pair))
-    return 'Цвета пока не совпадают. Сверьтесь со схемой в первом вопросе.';
-});
+  clearPair();
+  return gradeItems(rows,
+    row => row.dataset.pair === row.querySelector('[data-color]').dataset.color,
+    row => row.firstElementChild);
+}, shufflePairs);
 
 const order = $('#order');
 const sequence = order.querySelector('ol');
-function updateArrows() {
-  for (const row of sequence.children) {
-    row.querySelector('.up').disabled = !row.previousElementSibling;
-    row.querySelector('.down').disabled = !row.nextElementSibling;
-  }
-}
-for (const row of sequence.children) {
-  const text = row.textContent;
-  for (const direction of ['up', 'down']) {
-    const up = direction === 'up';
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'icon ' + direction;
-    button.setAttribute('aria-label', text + (up ? ' вверх' : ' вниз'));
-    button.innerHTML = '<svg><use href="#arrow"/></svg>';
-    button.onclick = () => {
-      if (up) row.previousElementSibling.before(row);
-      else row.nextElementSibling.after(row);
-      updateArrows();
-      (button.disabled ? row.querySelector(':enabled') : button).focus();
-      feedback(order, '');
-    };
-    row.append(button);
-  }
-}
-updateArrows();
-question(order, () => {
-  if ([...sequence.children].some((row, i) => Number(row.dataset.position) !== i + 1))
-    return 'Начните с листа 01 и проверьте порядок номеров.';
+const clearOrder = placements(order, '.sequence button', '.sequence li', (item, destination) => {
+  const row = item.parentElement;
+  if (row.compareDocumentPosition(destination) & Node.DOCUMENT_POSITION_FOLLOWING) destination.after(row);
+  else destination.before(row);
 });
+function shuffleSequence() {
+  clearOrder();
+  sequence.append(...shuffled(sequence.children));
+}
+shuffleSequence();
+question(order, () => {
+  clearOrder();
+  return gradeItems([...sequence.children],
+    (row, index) => Number(row.dataset.position) === index + 1, row => row.firstElementChild);
+}, shuffleSequence);
+
+// Only add a tab stop when a table or code block actually scrolls sideways.
+function updateTabStop(block) {
+  if (block.scrollWidth > block.clientWidth) block.tabIndex = 0;
+  else block.removeAttribute('tabindex');
+}
+const overflow = new ResizeObserver(entries => {
+  for (const entry of entries) updateTabStop(entry.target);
+});
+for (const block of all('.table-wrap, pre')) overflow.observe(block);
 
 let timer;
 for (const editor of all('.editor')) {
