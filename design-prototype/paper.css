@@ -274,7 +274,15 @@ fieldset p{margin-top:8px}
 }
 .options .correction{left:-23px}
 .correction[data-correct=true]{color:var(--positive)}
-#mark{padding:8px 12px;width:215px;max-width:100%;min-width:0;min-height:48px;background:var(--paper);border:1px solid var(--quiet);border-radius:4px}
+#mark{
+  width:14em;max-width:100%;min-width:0;min-height:50px;padding:4px 6px;
+  color:var(--pencil);font:650 29px/1.2 var(--hand);letter-spacing:.04em;
+  background:none;border:0;border-bottom:2px solid currentColor;border-radius:0 0 45% 3% / 3px;
+  caret-color:var(--pen)
+}
+#mark:disabled{opacity:1;-webkit-text-fill-color:currentColor}
+#mark::placeholder{font-size:21px;letter-spacing:normal;color:var(--quiet)}
+#mark::selection{color:var(--paper);background:var(--pen)}
 .answer{
   display:flex;flex-wrap:wrap;gap:6px 20px;align-items:center;
   font:700 28px/1.18 var(--hand);color:var(--pencil)

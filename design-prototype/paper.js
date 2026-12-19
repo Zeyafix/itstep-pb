@@ -250,7 +250,7 @@ function question(form, check, reset = () => {}) {
       status.textContent = '';
       delete status.dataset.verdict;
       reset();
-      form.querySelector('input, button[type=button]:enabled').focus();
+      form.querySelector('input, button[type=button]:enabled:not(.copy)').focus();
     }
   };
 }
