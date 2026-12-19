@@ -209,44 +209,67 @@ for (const walk of all('.walk')) {
   });
 }
 
-function feedback(form, message, correct = false) {
-  const status = form.querySelector('.feedback');
-  status.classList.toggle('error', !correct);
-  status.textContent = message;
+// Round once, after all credit and penalties have been combined.
+function points(correct, total, mistakes = 0, distractors = 0) {
+  const raw = distractors
+    ? 12 * (correct * distractors - mistakes * total) / (total * distractors)
+    : 12 * correct / total;
+  return Math.max(1, Math.min(12, Math.floor(raw)));
 }
 
-function question(form, check) {
-  form.oninput = () => {
-    feedback(form, '');
-    form.querySelector('[aria-invalid]')?.removeAttribute('aria-invalid');
-  };
+function result(form, grade) {
+  const status = form.querySelector('.feedback');
+  const scored = typeof grade === 'number';
+  const verdict = scored ? (grade === 12 ? 'right' : grade >= 7 ? 'partial' : 'wrong')
+    : (grade ? 'right' : 'wrong');
+  const labels = {right:'Верно', partial:'Почти', wrong:'Неверно'};
+  status.dataset.verdict = verdict;
+  status.textContent = labels[verdict] + (scored ? ' · ' + grade + '/12 баллов' : '');
+}
+
+function question(form, check, reset = () => {}) {
+  const action = form.querySelector('.answer button');
+  const status = form.querySelector('.feedback');
+  const controls = form.querySelectorAll('input, button[type=button]');
+  const slips = form.querySelectorAll('[draggable]');
+  form.autocomplete = 'off';
   form.onsubmit = event => {
     event.preventDefault();
-    const error = check();
-    feedback(form, error || 'Верно!', !error);
+    const reviewing = form.classList.toggle('reviewing');
+    action.setAttribute('aria-label', reviewing ? 'Сбросить' : 'Ответить');
+    for (const control of controls) control.disabled = reviewing;
+    for (const slip of slips) slip.draggable = !reviewing;
+    if (reviewing) {
+      result(form, check());
+      action.focus({preventScroll:true});
+    } else {
+      form.reset();
+      form.querySelector('[aria-invalid]')?.removeAttribute('aria-invalid');
+      form.querySelectorAll('.correction').forEach(mark => mark.remove());
+      status.textContent = '';
+      delete status.dataset.verdict;
+      reset();
+      form.querySelector('input, button[type=button]:enabled').focus();
+    }
   };
 }
 
 for (const form of [$('#single'), $('#multiple')]) {
   const options = [...form.querySelectorAll('input')];
-  const multiple = options[0].type === 'checkbox';
+  const correct = options.filter(input => input.hasAttribute('data-correct'));
   question(form, () => {
-    const count = options.filter(input => input.checked).length;
-    if (!count) return multiple ? 'Выберите хотя бы одну метку.' : 'Выберите цвет.';
-    if (multiple && count < options.filter(input => input.hasAttribute('data-correct')).length)
-      return 'Выбраны не все метки. Найдите три подходящие.';
-    if (options.some(input => input.checked !== input.hasAttribute('data-correct')))
-      return multiple ? 'Проверьте метки по списку штампов.' : 'Посмотрите на цвет квадрата M.';
+    const hits = correct.filter(input => input.checked).length;
+    if (form.id === 'single') return hits === 1;
+    const mistakes = options.filter(input => input.checked).length - hits;
+    return points(hits, correct.length, mistakes, options.length - correct.length);
   });
 }
 
 const mark = $('#mark');
 question($('#entry'), () => {
-  const value = mark.value.trim();
-  if (value === mark.dataset.answer) return;
-  mark.setAttribute('aria-invalid', 'true');
-  mark.focus();
-  return value ? 'Проверьте регистр букв и дефис. Кавычки не нужны.' : 'Введите метку.';
+  const correct = mark.value.trim() === mark.dataset.answer;
+  if (!correct) mark.setAttribute('aria-invalid', 'true');
+  return correct;
 });
 
 // The same placement action works by click, keyboard or dragging.
@@ -256,10 +279,14 @@ function placements(form, source, target, move) {
     selected?.setAttribute('aria-pressed', 'false');
     selected = item;
     selected?.setAttribute('aria-pressed', 'true');
-    feedback(form, '');
+    form.querySelector('.feedback').textContent = '';
   }
   function place(destination) {
-    if (!selected) return feedback(form, 'Сначала выберите карточку.');
+    if (form.classList.contains('reviewing')) return;
+    if (!selected) {
+      form.querySelector('.feedback').textContent = 'Сначала выберите карточку.';
+      return;
+    }
     const item = selected;
     select(null);
     move(item, destination);
@@ -269,6 +296,7 @@ function placements(form, source, target, move) {
     item.setAttribute('aria-pressed', 'false');
     item.onclick = () => select(selected === item ? null : item);
     item.draggable = true;
+    item.ondragend = () => { if (selected) select(null) };
     item.ondragstart = event => {
       select(item);
       event.dataTransfer.setData('text/plain', item.textContent);
@@ -286,27 +314,31 @@ function placements(form, source, target, move) {
       if (selected) place(destination);
     };
   }
+  return () => select(null);
 }
 
 const groups = $('#groups');
-placements(groups, '[data-group]', '[data-bin]', (item, bin) => bin.append(item));
+const groupItems = all('[data-group]');
+const clearGroup = placements(groups, '[data-group]', '[data-bin]', (item, bin) => bin.append(item));
 question(groups, () => {
-  if (groups.querySelector('.pool button')) return 'Распределите все карточки.';
-  if (all('[data-group]').some(item => item.dataset.group !== item.parentElement.dataset.bin))
-    return 'Проверьте размеры. В одном сантиметре 10 мм.';
-});
+  clearGroup();
+  const correct = groupItems.filter(item => item.dataset.group === item.parentElement.dataset.bin);
+  return points(correct.length, groupItems.length);
+}, () => groups.querySelector('.pool').append(...groupItems));
 
 const pairs = $('#pairs');
-placements(pairs, '[data-color]', '[data-pair]', (item, row) => {
+const colors = all('[data-color]');
+const clearPair = placements(pairs, '[data-color]', '[data-pair]', (item, row) => {
   const original = item.parentElement;
   if (row === original) return;
   original.append(row.querySelector('[data-color]'));
   row.append(item);
 });
 question(pairs, () => {
-  if (all('[data-color]').some(item => item.dataset.color !== item.parentElement.dataset.pair))
-    return 'Цвета пока не совпадают. Сверьтесь со схемой в первом вопросе.';
-});
+  clearPair();
+  const correct = colors.filter(item => item.dataset.color === item.parentElement.dataset.pair);
+  return points(correct.length, colors.length);
+}, () => all('[data-pair]').forEach((row, i) => row.append(colors[i])));
 
 const order = $('#order');
 const sequence = order.querySelector('ol');
@@ -330,15 +362,18 @@ for (const row of sequence.children) {
       else row.nextElementSibling.after(row);
       updateArrows();
       (button.disabled ? row.querySelector(':enabled') : button).focus();
-      feedback(order, '');
     };
     row.append(button);
   }
 }
+const sheets = [...sequence.children];
 updateArrows();
 question(order, () => {
-  if ([...sequence.children].some((row, i) => Number(row.dataset.position) !== i + 1))
-    return 'Начните с листа 01 и проверьте порядок номеров.';
+  const correct = [...sequence.children].filter((row, i) => Number(row.dataset.position) === i + 1);
+  return points(correct.length, sheets.length);
+}, () => {
+  sequence.append(...sheets);
+  updateArrows();
 });
 
 let timer;
