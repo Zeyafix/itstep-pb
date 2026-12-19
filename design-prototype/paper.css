@@ -43,7 +43,8 @@ body,main,.page-bend{
   --plane:var(--origin,0 0)/100vw 100dvh no-repeat;
   --lighting:var(--light) var(--plane)
 }
-[data-theme=dark] :is(body,main,.page-bend){
+/* Keep the window frame's shadow on the desk, clear of the reading area. */
+[data-theme=dark] body{
   --lighting:
     linear-gradient(48deg,#04091c6b 9%,transparent 18% 35%,#04091c46 39%,transparent 43% 65%,#04091c4d 74%) var(--plane),
     linear-gradient(164deg,transparent 27%,#02081b3d 31%,transparent 35%) var(--plane),
