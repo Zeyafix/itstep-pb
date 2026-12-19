@@ -37,6 +37,8 @@ tabs.onfocusout = event => {
   if (!tabs.contains(event.relatedTarget)) showTitles(false);
 };
 
+const checkpoints = all('[data-checkpoint]');
+const gated = $('#checkpoints').nextElementSibling;
 const links = sections.map((section, index) => {
   const heading = section.querySelector('h2');
   section.tabIndex = 0;
@@ -51,16 +53,30 @@ const links = sections.map((section, index) => {
   heading.prepend(badge.cloneNode(true));
   link.onclick = () => openSection(index);
   $('#titles').append(link);
-  return link;
+  const circle = document.createElement('button');
+  circle.setAttribute('aria-controls', section.id);
+  circle.title = (index + 1) + '. ' + title.textContent;
+  circle.setAttribute('aria-label', circle.title);
+  circle.append(badge.cloneNode(true));
+  circle.onclick = link.onclick;
+  const route = $('#route');
+  if (index) route.append(document.createElement('span'));
+  route.append(circle);
+  if (section === gated) circle.append($('#lock').content.cloneNode(true));
+  return {link, circle};
 });
 
 function openSection(index, focus = true) {
+  if (links[index].circle.disabled) return;
   sections.forEach((section, i) => {
     section.hidden = i !== index;
-    if (i === index) links[i].setAttribute('aria-current', 'location');
-    else links[i].removeAttribute('aria-current');
+    for (const button of [links[i].link, links[i].circle]) {
+      if (i === index) button.setAttribute('aria-current', 'location');
+      else button.removeAttribute('aria-current');
+    }
   });
   showTitles(false);
+  links[index].link.scrollIntoView({block:'nearest'});
   if (focus) sections[index].focus({preventScroll:true});
 }
 openSection(0, false);
@@ -69,7 +85,6 @@ $('.skip').onclick = event => {
   $('section:not([hidden])').focus({preventScroll:true});
 };
 
-const checkpoints = all('[data-checkpoint]');
 const resetSteps = [];
 const progressKey = 'paper-checkpoints-v1:' + location.pathname;
 let passed = 0;
@@ -78,7 +93,7 @@ try {
   if (Number.isInteger(saved) && saved >= 0 && saved <= checkpoints.length) passed = saved;
 } catch {}
 
-function updateProgress() {
+function updateProgress(animate = false) {
   checkpoints.forEach((point, index) => {
     point.hidden = index > passed;
     point.classList.toggle('passed', index < passed);
@@ -86,7 +101,17 @@ function updateProgress() {
   $('#open-diagram').disabled = passed > 0;
   $('#open-diagram span').textContent = passed > 0 ? 'Схема открыта' : 'Открыть схему';
   $('#open-diagram').setAttribute('aria-expanded', String(passed > 0));
-  $('.finish').hidden = passed !== checkpoints.length;
+  const complete = passed === checkpoints.length;
+  $('.finish').hidden = !complete;
+  const {link, circle} = links[sections.indexOf(gated)];
+  const line = circle.previousElementSibling;
+  line.style.setProperty('--progress', (100 * passed / checkpoints.length) + '%');
+  circle.disabled = link.hidden = !complete;
+  circle.setAttribute('aria-label', complete ? circle.title :
+    circle.title + '. Закрыто. Пройдено точек ' + passed + ' из ' + checkpoints.length);
+  circle.classList.toggle('unlock', animate && complete);
+  link.classList.toggle('unlock', animate && complete);
+  if (animate && complete) link.scrollIntoView({block:'nearest'});
 }
 updateProgress();
 
@@ -94,7 +119,7 @@ function advance(point) {
   if (!point || checkpoints[passed] !== point) return;
   passed++;
   try { localStorage.setItem(progressKey, String(passed)) } catch {}
-  updateProgress();
+  updateProgress(true);
   const target = checkpoints[passed] || $('.finish');
   target.classList.add('reveal');
   target.tabIndex = -1;

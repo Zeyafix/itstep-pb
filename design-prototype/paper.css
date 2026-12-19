@@ -54,11 +54,42 @@ button svg{
 .prev{transform:rotate(180deg)}
 .down{transform:rotate(90deg)}
 header{
-  position:relative;z-index:10;display:flex;justify-content:space-between;
+  position:relative;z-index:10;display:flex;justify-content:center;
   align-items:center;height:var(--bar);padding:0 24px;background:var(--paper);
   box-shadow:0 2px 8px #081d231f;border-bottom:1px solid var(--line)
 }
-h1{font:700 23px/1.2 Georgia,serif}
+#theme{position:absolute;right:16px}
+#route{display:flex;align-items:center;width:min(560px,100% - 100px)}
+#route>span{
+  height:3px;flex:1;background:var(--line);position:relative
+}
+#route>span:before{
+  content:"";position:absolute;inset:0 auto 0 0;width:var(--progress,100%);
+  background:var(--pen);transition:width .3s
+}
+#route button{
+  position:relative;display:grid;place-items:center;flex:none;
+  width:clamp(28px,4.5vw,38px);aspect-ratio:1;border-radius:50%;
+  border:2px solid var(--pen);color:var(--pen);font:700 17px/1 "Segoe UI",sans-serif
+}
+#route button:enabled:hover{background:var(--grid)}
+#route button[aria-current]{background:var(--pen);color:var(--paper);box-shadow:0 0 0 4px var(--grid)}
+#route button:disabled{border-color:var(--quiet);color:var(--quiet)}
+#route button:disabled span,#route button:enabled svg{opacity:0}
+#route svg{position:absolute;width:64%;height:64%}
+#route .unlock svg{animation:unlock .72s ease-in both}
+.unlock .shackle{transform-origin:8px 10px;animation:open-lock .36s .16s both}
+@keyframes open-lock{to{transform:rotate(-48deg)}}
+#route .unlock span{animation:write .28s .55s both}
+#titles .unlock{animation:slide .42s .35s backwards}
+@keyframes unlock{
+  0%,38%{opacity:1}
+  70%{opacity:1;transform:translateY(5%)}
+  100%{opacity:0;transform:translateY(-40%) rotate(-35deg)}
+}
+@keyframes slide{from{transform:translateX(-100%)}}
+@keyframes write{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+
 .icon{width:44px;height:44px;display:grid;place-items:center;border-radius:50%}
 .icon:hover{background:var(--grid)}
 .icon svg{width:24px;height:24px}
@@ -281,7 +312,9 @@ button[draggable=true]{cursor:grab}
 @media(max-width:700px){
   :root{--bar:58px;--space:25px}
   header{padding:0 8px}
-  h1{font-size:19px}
+  #theme{right:3px}
+  #route{width:calc(100% - 48px);max-width:440px;margin-right:36px}
+  #route button{font-size:15px}
   body{font-size:16px}
   .notebook{width:calc(100% - 23px);margin-left:18px}
   .notebook:before{left:-10px;right:calc(var(--tabs) - 5px)}
@@ -315,7 +348,7 @@ button[draggable=true]{cursor:grab}
   .entry>*{flex-grow:1}
   section h2{display:block;font-size:28px;text-wrap:pretty}
   section h2 span{float:left;margin:0 9px 2px 0}
-  h1{font-size:17px}
+  #route button{width:25px}
 }
 @media(prefers-reduced-motion:reduce){
   *,*:before,*:after{animation:none!important;transition:none!important}
