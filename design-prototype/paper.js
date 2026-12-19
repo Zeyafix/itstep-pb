@@ -413,15 +413,13 @@ for (const row of sequence.children) {
     row.append(button);
   }
 }
-const sheets = [...sequence.children];
-updateArrows();
-question(order, () => {
-  const correct = [...sequence.children].filter((row, i) => Number(row.dataset.position) === i + 1);
-  return points(correct.length, sheets.length);
-}, () => {
-  sequence.append(...sheets);
+function shuffleSequence() {
+  sequence.append(...shuffled(sequence.children));
   updateArrows();
-});
+}
+shuffleSequence();
+question(order, () => gradeItems([...sequence.children],
+  (row, index) => Number(row.dataset.position) === index + 1), shuffleSequence);
 
 let timer;
 for (const editor of all('.editor')) {
