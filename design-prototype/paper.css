@@ -7,7 +7,7 @@
   --positive:#177046; --negative:#b62e38; --func:#835229; --digit:#8d3261;
   --hand:"Segoe Print","Comic Sans MS","Bradley Hand",cursive;
   --mono:Consolas,"Liberation Mono",monospace;
-  --bar:66px; --side:272px; --space:clamp(26px,3vw,34px);
+  --bar:66px; --tabs:222px; --gap:clamp(16px,3vh,30px); --space:clamp(26px,3vw,34px);
 }
 :root[data-theme=dark] {
   color-scheme:dark;
@@ -20,7 +20,7 @@
 *{box-sizing:border-box}
 body,h1,h2,h3,p,figure,pre,ol,ul,fieldset{margin:0}
 body{
-  font:18px/1.58 "Segoe UI",Arial,sans-serif;color:var(--ink);padding-top:var(--bar);
+  font:18px/1.58 "Segoe UI",Arial,sans-serif;color:var(--ink);overflow:hidden;
   background:radial-gradient(ellipse at 58% 38%,var(--sheet),var(--desk) 64%,var(--edge)) fixed;
   overflow-wrap:anywhere;
 }
@@ -41,7 +41,7 @@ button svg{
 .prev{transform:rotate(180deg)}
 .down{transform:rotate(90deg)}
 header{
-  position:fixed;inset:0 0 auto;z-index:10;display:flex;justify-content:space-between;
+  position:relative;z-index:10;display:flex;justify-content:space-between;
   align-items:center;height:var(--bar);padding:0 24px;background:var(--paper);
   box-shadow:0 2px 8px #081d231f;border-bottom:1px solid var(--line)
 }
@@ -49,66 +49,44 @@ h1{font:700 23px/1.2 Georgia,serif}
 .icon{width:44px;height:44px;display:grid;place-items:center;border-radius:50%}
 .icon:hover{background:var(--grid)}
 .icon svg{width:24px;height:24px}
-#sidebar{
-  position:fixed;inset:var(--bar) auto 0 0;z-index:6;width:var(--side);overflow:auto;
-  padding:35px 23px 26px;display:flex;flex-direction:column;color:#f0f6e9;
-  background:
-    repeating-linear-gradient(90deg,#fbffea04 0 1px,transparent 1px 3px),
-    repeating-linear-gradient(#0508050a 0 1px,transparent 1px 3px),var(--cover);
-  box-shadow:inset -10px 0 18px #081c202e,3px 0 15px #041e2824;
-  transform:translateX(-110%);transition:transform .23s ease
+.notebook{
+  position:relative;margin:var(--gap) auto;width:min(calc(100% - 76px),1220px);
+  height:calc(100dvh - var(--bar) - 2 * var(--gap));padding-right:var(--tabs)
 }
-#sidebar:after{
-  position:absolute;content:"";inset:0 8px 0 auto;border-right:1px dashed #edecd34f
+.tabs{
+  position:absolute;right:0;top:0;max-height:100%;width:var(--tabs);
+  overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:14px 8px 14px 0
 }
-.open #sidebar{transform:none}
-#sidebar :focus-visible{outline-color:#ffe579}
-#sidebar h2{
-  font:700 24px/1.4 var(--hand);margin:0 10px 34px;transform:rotate(-3deg)
+#titles{display:grid;gap:8px}
+.tabs button{
+  display:flex;align-items:center;gap:8px;text-align:left;min-height:48px;
+  width:calc(100% - 10px);padding:10px 12px 10px 8px;border-radius:0 9px 9px 0;
+  color:#22343f;background:linear-gradient(90deg,#14242e44,transparent 16px),var(--tab,#f6d383);
+  box-shadow:1px 2px 2px #1d18134a,3px 5px 7px #21171124;
+  font:600 15px/1.3 "Segoe UI",sans-serif;transition:width .18s
 }
-#sidebar h2:after{
-  display:block;content:"";width:168px;height:6px;border-top:2px solid #ebeed7;
-  border-radius:50%;transform:rotate(1deg)
+#titles button:nth-child(4n+2){--tab:#a4d9c5}
+#titles button:nth-child(4n+3){--tab:#b8d8f3}
+#titles button:nth-child(4n){--tab:#f4b7a0}
+.tabs button:is(:hover,[aria-current],:focus-visible){width:100%}
+.tabs button[aria-current]{box-shadow:inset -5px 0 #234d96,2px 4px 7px #24191255}
+.tabs button:focus-visible{outline:3px solid #234d96;outline-offset:-4px}
+.tabs span:first-child{
+  flex:none;text-align:center;width:28px;line-height:28px;border-radius:50%;font-size:17px
 }
-nav{display:grid;gap:11px}
-nav button{
-  display:flex;align-items:center;text-align:left;gap:12px;min-height:49px;
-  padding:8px 9px;position:relative;isolation:isolate;font-size:16px;font-weight:550;
-  transition:color .35s,opacity .35s
+.tabs [aria-current] span:first-child{background:#234d96;color:white}
+#expand{display:none}
+main{
+  position:relative;height:100%;background:var(--paper);box-shadow:2px 5px 12px #111d2140
 }
-nav button[aria-current]{color:#1c3633}
-nav button:before{
-  content:"";position:absolute;inset:0 -3px 0 -5px;z-index:-1;background:#ffdf75;
-  clip-path:polygon(0 2%,100% 0,99% 13%,100% 25%,99% 45%,100% 60%,99% 85%,100% 97%,0 100%,1% 83%,0 74%,1% 57%,0 23%,1% 11%);
-  transform:rotate(-1.4deg);opacity:0;transition:opacity .23s
-}
-nav button[aria-current]:before{opacity:1}
-nav button:enabled:not([aria-current]):hover:before{opacity:.13}
-nav span{display:grid;place-items:center;min-width:27px;font:700 18px/1.2 var(--hand)}
-footer{margin-top:auto;padding:0 10px;font-size:14px;color:#bbd1c8}
-main{transition:margin-left .23s;padding:32px clamp(18px,4vw,64px) 72px}
-.open main{margin-left:var(--side)}
 section{
-  --gutter:clamp(74px,7vw,96px);
-  position:relative;max-width:910px;margin:auto;
-  padding:41px clamp(40px,5vw,68px) 48px var(--gutter);
-  background:linear-gradient(90deg,transparent calc(var(--gutter) - 25px),var(--rule) 0 calc(var(--gutter) - 24px),transparent 0),var(--paper);
-  box-shadow:0 1px 3px #111d2133,2px 4px var(--sheet),2px 5px 3px #111d2126,4px 8px var(--paper),4px 10px 2px #111d2120,0 16px 28px -8px #152b3550;
-  scroll-margin-top:calc(var(--bar) + 24px)
+  --gutter:clamp(64px,7vw,96px);height:100%;overflow:auto;overscroll-behavior:contain;
+  scrollbar-gutter:stable;scrollbar-width:thin;scroll-padding:16px;
+  padding:41px clamp(36px,5vw,68px) 48px var(--gutter);
+  background:linear-gradient(90deg,transparent calc(var(--gutter) - 25px),var(--rule) 0 calc(var(--gutter) - 24px),transparent 0)
 }
-section:before{
-  content:"";position:absolute;inset:15px auto 15px -16px;width:50px;
-  background:
-    linear-gradient(transparent 21px,#35444c 21px,#b3b8b7 22px,#f6f9f9 23px,#869294 25px,#243238 26px,transparent 27px) left center/36px 48px repeat-y,
-    radial-gradient(circle at var(--hole,35px) 24px,#324146 3px,#112830 5px,#b4b6af 6px,transparent 7px) left center/100% 48px repeat-y;
-  filter:drop-shadow(1px 2px 1px #0913174f)
-}
-section:after{
-  content:"";position:absolute;top:-2px;right:25px;width:27px;height:64px;
-  background:linear-gradient(90deg,#0002,transparent 16% 82%,#0002),var(--ribbon);
-  clip-path:polygon(0 0,100% 0,100% 100%,50% 79%,0 100%)
-}
-section+section{margin-top:52px}
+section:focus-visible{outline-offset:-4px}
+section>*{flex:none;min-width:0}
 section,.flow,.finish{display:flex;flex-direction:column;gap:var(--space);align-items:stretch}
 section h2{
   font:700 clamp(30px,3.1vw,42px)/1.17 Georgia,serif;
@@ -252,23 +230,23 @@ button[draggable=true]{cursor:grab}
 .toast:not(:empty){position:fixed;bottom:24px;left:50%;transform:translateX(-50%);padding:10px 18px;color:var(--paper);background:var(--ink);border-radius:4px}
 .reveal{animation:unfold .48s ease-out both;transform-origin:top center}
 @keyframes unfold{from{opacity:0;transform:perspective(1000px) rotateX(-10deg) translateY(-9px)}to{opacity:1;transform:none}}
-@media(max-width:1100px){
-  :root{--side:255px}
-}
-@media(max-width:960px){
-  .open main{margin:0}
-  .open .shade{position:fixed;inset:var(--bar) 0 0;z-index:5;background:#07151b66}
-  .open{overflow:hidden}
+@media(max-width:900px){
+  :root{--tabs:46px}
+  .notebook{width:calc(100% - 48px)}
+  .tabs{z-index:2;padding:5px 2px 10px 0;scrollbar-width:none}
+  .tabs button{width:100%;padding:7px 8px;min-height:44px}
+  #expand{display:flex;justify-content:center;background:var(--cover);color:white;margin-bottom:8px}
+  #expand[aria-expanded=false] svg{transform:rotate(180deg)}
+  .tabs:has([aria-expanded=true]){width:min(248px,90%);filter:drop-shadow(-4px 4px 10px #12171555)}
+  [aria-expanded=false]+#titles span+span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 }
 @media(max-width:700px){
   :root{--bar:58px;--space:25px}
   header{padding:0 8px}
   h1{font-size:19px}
   body{font-size:16px}
-  main{padding:20px 10px 54px 13px}
-  section{--gutter:31px;padding:30px 18px 32px var(--gutter);background:var(--paper)}
-  section:before{left:-9px;width:30px;background-size:20px 48px,100% 48px;--hole:19px}
-  section:after{width:16px;height:33px;right:15px}
+  .notebook{width:calc(100% - 23px);margin-left:18px}
+  section{--gutter:25px;padding:24px 12px 32px var(--gutter);background:none;scrollbar-gutter:auto}
   section h2{gap:9px;font-size:26px;align-items:flex-start;padding-right:4px}
   .note{padding:17px 15px;font-size:16px}
   .note h3{gap:8px}

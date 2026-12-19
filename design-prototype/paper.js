@@ -2,11 +2,7 @@
 const $ = selector => document.querySelector(selector);
 const all = selector => [...document.querySelectorAll(selector)];
 const sections = all('main > section');
-const mobile = matchMedia('(max-width:960px)');
 const reduce = matchMedia('(prefers-reduced-motion:reduce)');
-const sidebar = $('#sidebar');
-const toggle = $('#toggle');
-
 function setTheme() {
   const dark = root.dataset.theme === 'dark';
   $('#theme use').setAttribute('href', dark ? '#sun' : '#moon');
@@ -25,68 +21,54 @@ favorite.addEventListener('change', () => {
   setTheme();
 });
 
-function menu(open) {
-  document.body.classList.toggle('open', open);
-  sidebar.inert = !open;
-  $('main').inert = open && mobile.matches;
-  toggle.setAttribute('aria-expanded', String(open));
-  toggle.title = open ? 'Скрыть содержание' : 'Показать содержание';
-  toggle.setAttribute('aria-label', toggle.title);
+const tabs = $('.tabs');
+const expand = $('#expand');
+function showTitles(open) {
+  expand.setAttribute('aria-expanded', String(open));
 }
-menu(!mobile.matches);
-toggle.onclick = () => menu(sidebar.inert);
-mobile.addEventListener('change', () => menu(!mobile.matches));
-$('.shade').onclick = () => { menu(false); toggle.focus() };
-document.addEventListener('keydown', event => {
-  if (sidebar.inert) return;
-  if (event.key === 'Escape') {
-    menu(false);
-    toggle.focus();
-  } else if (event.key === 'Tab' && mobile.matches) {
-    const last = nav.at(-1);
-    if (document.activeElement === last && !event.shiftKey) {
-      event.preventDefault();
-      toggle.focus();
-    } else if (document.activeElement === toggle && event.shiftKey) {
-      event.preventDefault();
-      last.focus();
-    }
+expand.onclick = () => showTitles(expand.getAttribute('aria-expanded') !== 'true');
+tabs.onkeydown = event => {
+  if (event.key === 'Escape' && expand.getAttribute('aria-expanded') === 'true') {
+    showTitles(false);
+    expand.focus();
   }
-});
-$('.skip').onclick = () => { if (mobile.matches) menu(false) };
+};
+tabs.onfocusout = event => {
+  if (!tabs.contains(event.relatedTarget)) showTitles(false);
+};
 
-const nav = sections.map((section, index) => {
-  section.tabIndex = -1;
+const links = sections.map((section, index) => {
   const heading = section.querySelector('h2');
+  section.tabIndex = 0;
+  section.setAttribute('aria-label', heading.textContent);
   const link = document.createElement('button');
+  link.setAttribute('aria-controls', section.id);
   const badge = document.createElement('span');
-  badge.setAttribute('aria-hidden', 'true');
   badge.textContent = index + 1;
-  link.append(badge, heading.textContent);
+  const title = document.createElement('span');
+  title.textContent = heading.textContent;
+  link.append(badge, title);
   heading.prepend(badge.cloneNode(true));
-  link.onclick = () => {
-    if (mobile.matches) menu(false);
-    section.focus({preventScroll:true});
-    section.scrollIntoView({behavior:reduce.matches ? 'instant' : 'smooth'});
-  };
-  $('nav').append(link);
+  link.onclick = () => openSection(index);
+  $('#titles').append(link);
   return link;
 });
 
-function track() {
-  const current = sections.findLastIndex(section =>
-    section.getBoundingClientRect().top < Math.max(innerHeight * .35, 150));
-  const atEnd = Math.ceil(scrollY + innerHeight) >= root.scrollHeight;
-  const index = atEnd ? sections.length - 1 : Math.max(0, current);
-  nav.forEach((link, i) => {
-    if (index === i) link.setAttribute('aria-current', 'location');
-    else link.removeAttribute('aria-current');
+function openSection(index, focus = true) {
+  sections.forEach((section, i) => {
+    section.hidden = i !== index;
+    if (i === index) links[i].setAttribute('aria-current', 'location');
+    else links[i].removeAttribute('aria-current');
   });
+  showTitles(false);
+  if (focus) sections[index].focus({preventScroll:true});
 }
-window.addEventListener('scroll', track, {passive:true});
-window.addEventListener('resize', track);
+openSection(0, false);
+$('.skip').onclick = event => {
+  event.preventDefault();
+  $('section:not([hidden])').focus({preventScroll:true});
+};
 
-// Only the last section gates content. Its progress is independent of the examples.
 const checkpoints = all('[data-checkpoint]');
 const resetSteps = [];
 const progressKey = 'paper-checkpoints-v1:' + location.pathname;
@@ -105,7 +87,6 @@ function updateProgress() {
   $('#open-diagram span').textContent = passed > 0 ? 'Схема открыта' : 'Открыть схему';
   $('#open-diagram').setAttribute('aria-expanded', String(passed > 0));
   $('.finish').hidden = passed !== checkpoints.length;
-  track();
 }
 updateProgress();
 
@@ -118,8 +99,7 @@ function advance(point) {
   target.classList.add('reveal');
   target.tabIndex = -1;
   target.focus({preventScroll:true});
-  const distance = target.getBoundingClientRect().top - Math.max(175, innerHeight * .34);
-  if (distance > 0) scrollBy({top:distance, behavior:reduce.matches ? 'instant' : 'smooth'});
+  target.scrollIntoView({block:'nearest', behavior:reduce.matches ? 'instant' : 'smooth'});
 }
 $('#open-diagram').onclick = () => advance(checkpoints[0]);
 $('#reset').onclick = () => {

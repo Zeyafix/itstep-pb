@@ -20,7 +20,6 @@
 <body>
   <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
     <defs>
-      <symbol id="menu" viewBox="0 0 24 24"><path d="M2 5h20M2 12h15M2 19h20"/></symbol>
       <symbol id="moon" viewBox="0 0 24 24"><path d="M10 2a10 10 0 1 0 12 12A9.5 9.5 0 0 1 10 2Z"/></symbol>
       <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></symbol>
       <symbol id="arrow" viewBox="0 0 24 24"><path d="M2 12h19m-7-7 7 7-7 7"/></symbol>
@@ -45,17 +44,15 @@
   </svg>
   <a href="#lesson" class="skip">Перейти к материалу</a>
   <header>
-    <button class="icon" id="toggle" aria-label="Скрыть содержание" aria-controls="sidebar" aria-expanded="true"><svg><use href="#menu"/></svg></button>
     <h1>Образцы блоков</h1>
     <button class="icon" id="theme" aria-label="Сменить тему"><svg><use href="#moon"/></svg></button>
   </header>
-  <div class="shade"></div>
-  <aside id="sidebar" aria-label="Содержание материала">
-    <h2>Содержание</h2>
-    <nav aria-label="Разделы прототипа"></nav>
-    <footer><strong>Zeyafix</strong> © 2026</footer>
-  </aside>
-  <main id="lesson" tabindex="-1">
+  <div class="notebook">
+    <nav class="tabs" aria-label="Разделы урока">
+      <button id="expand" aria-expanded="false" aria-controls="titles" aria-label="Названия разделов"><svg><use href="#arrow"/></svg></button>
+      <div id="titles"></div>
+    </nav>
+    <main id="lesson" tabindex="-1">
     <section id="text">
       <h2>Текст</h2>
       <p>На столе лежит лист плотной бумаги. Вдоль нижнего края в один ряд стоят три квадратных оттиска разного цвета и размера.</p>
@@ -343,7 +340,8 @@ stamps = [<i>"S"</i>, <i>"M"</i>, <i>"L"</i>]</code></pre>
         <button class="secondary" id="reset">Пройти заново</button>
       </div>
     </section>
-  </main>
+    </main>
+  </div>
   <template id="stamps">
     <div class="sketch corners">
       <svg viewBox="0 0 720 205" role="img" aria-label="Три квадратных оттиска. Синий S — 2 см, зелёный M — 3 см, красный L — 4 см.">
