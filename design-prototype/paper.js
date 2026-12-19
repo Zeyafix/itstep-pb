@@ -264,7 +264,7 @@ function shuffled(items) {
   return copy;
 }
 
-function correctItem(item, correct, selected = true) {
+function showMark(item, correct, selected = true) {
   const sign = document.createElement('span');
   sign.className = 'correction';
   sign.dataset.correct = correct;
@@ -285,7 +285,7 @@ for (const form of [$('#single'), $('#multiple')]) {
   const correct = options.filter(input => input.hasAttribute('data-correct'));
   question(form, () => {
     for (const input of options) {
-      correctItem(input.parentElement, correct.includes(input), input.checked);
+      showMark(input.parentElement, correct.includes(input), input.checked);
     }
     const hits = correct.filter(input => input.checked).length;
     if (form.id === 'single') return hits === 1;
@@ -351,8 +351,13 @@ const groupItems = all('[data-group]');
 const clearGroup = placements(groups, '[data-group]', '[data-bin]', (item, bin) => bin.append(item));
 question(groups, () => {
   clearGroup();
-  const correct = groupItems.filter(item => item.dataset.group === item.parentElement.dataset.bin);
-  return points(correct.length, groupItems.length);
+  let correct = 0;
+  for (const item of groupItems) {
+    const matches = item.dataset.group === item.parentElement.dataset.bin;
+    showMark(item, matches);
+    if (matches) correct++;
+  }
+  return points(correct, groupItems.length);
 }, () => groups.querySelector('.pool').append(...groupItems));
 
 const pairs = $('#pairs');

@@ -314,15 +314,26 @@ fieldset p{margin-top:8px}
 #open-diagram:disabled svg{display:none}
 .finish h3{font:700 25px/1.35 var(--hand);color:var(--positive)}
 .bins,.matches,.sequence{display:grid;gap:10px}
-.pool{display:flex;flex-wrap:wrap;gap:8px}
+.pool{display:flex;flex-wrap:wrap;gap:10px}
 .pool:empty{display:none}
 .bins{grid-template-columns:repeat(3,minmax(0,1fr))}
 .bins>div{
-  display:flex;flex-direction:column;gap:8px;padding:8px;background:var(--sheet);
-  border:1px dashed var(--quiet);min-height:155px;cursor:pointer
+  display:flex;flex-direction:column;gap:10px;padding:4px;min-height:156px
 }
-[data-bin]>button:first-child{font-weight:700;color:var(--pen);min-height:36px}
-[data-group],.matches button,.sequence li{
+.question:not(.reviewing) [data-bin]{cursor:pointer}
+[data-bin]>button:first-child{
+  font:700 28px/1.2 var(--hand);color:var(--pencil);min-height:44px;
+  border-bottom:2px solid currentColor;border-radius:0 0 52% 18% / 4px
+}
+[data-bin]:hover>button:first-child:enabled{color:var(--pen);border-bottom-width:3px}
+[data-group]{
+  position:relative;min-height:46px;padding:6px 22px;
+  font:650 25px/1.15 var(--hand);color:var(--pencil);
+  border:1px solid var(--line);background:linear-gradient(130deg,#ffffff0f,transparent 75%,var(--falloff)),var(--paper);
+  box-shadow:1px 1px var(--line),2px 3px 4px -2px var(--shadow)
+}
+[data-group] .correction{left:4px}
+.matches button,.sequence li{
   min-height:44px;padding:7px 12px;background:var(--paper);border:1px solid var(--line);border-radius:4px
 }
 [data-pair]{display:grid;align-items:center;grid-template-columns:1fr 34px 1fr}
@@ -331,7 +342,7 @@ fieldset p{margin-top:8px}
 [data-pair]>button:last-child{grid-column:3;grid-row:1}
 button[draggable=true]{cursor:grab}
 .question button[aria-pressed=true]{background:var(--marker);border-color:var(--pen);box-shadow:inset 0 0 0 1px var(--pen)}
-.question :is([data-bin],.matches button,[data-group]):hover{border-color:var(--pen)}
+.question :is(.matches button,[data-group]):enabled:hover{border-color:var(--pen)}
 .sequence{padding:0;list-style:none}
 .sequence li{display:flex;align-items:center;margin:0;padding:2px 6px 2px 14px}
 .sequence .up{margin-left:auto;transform:rotate(-90deg)}
@@ -376,8 +387,10 @@ button[draggable=true]{cursor:grab}
   .terminal{flex-direction:column;gap:6px;padding:12px}
   .terminal pre{max-width:100%}
   .bins,.matches,.sequence{gap:6px}
-  .bins>div{padding:4px}
-  [data-group],.matches button{padding:6px 4px;font-size:15px}
+  .bins>div{padding:0}
+  [data-group]{padding:6px 4px 6px 16px;font-size:20px}
+  [data-group] .correction{font-size:15px;left:1px}
+  .matches button{padding:6px 4px;font-size:15px}
   [data-pair]{grid-template-columns:1fr 18px 1fr}
   .controls{gap:8px;display:grid;grid-template-columns:1fr 1fr}
   .step{grid-row:1;grid-column:1/-1;text-align:center}
@@ -387,6 +400,9 @@ button[draggable=true]{cursor:grab}
 @media(max-width:380px){
   .controls button{font-size:13px}
   .controls svg{display:none}
+  .bins{gap:4px}
+  #groups{padding-inline:8px}
+  [data-group]{font-size:18px;padding-inline:13px 1px}
   section h2{display:block;font-size:28px;text-wrap:pretty}
   section h2 span{float:left;margin:0 9px 2px 0}
   #route button{width:25px}
