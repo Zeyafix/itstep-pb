@@ -5,7 +5,8 @@
 :root {
   color-scheme:light;
   --paper:#fffdf4; --sheet:#f5f8f7; --desk:#936443; --edge:#b6ab96;
-  --lamp:#ffe6b54d; --shade:#2a100657; --glow:#fffef9; --falloff:#8a53132b;
+  --lamp:#ffe6af75; --shade:#210d078c; --glow:#fffef6; --falloff:#9c612223;
+  --spine:#321304a6; --highlight:#fffef599; --bounce:#ffebbe52; --exposure:1;
   --shadow:#301b105e; --slip:#fffdf5;
   --ink:#172f3a; --quiet:#4d6367; --pencil:#596269; --pen:#224f9e;
   --line:#19394333; --grid:#366d8b24; --marker:#ffe368;
@@ -18,7 +19,8 @@
 :root[data-theme=dark] {
   color-scheme:dark;
   --paper:#2b2b32; --sheet:#232329; --desk:#352d2b; --edge:#191820;
-  --lamp:#101424ad; --shade:#070b16dc; --glow:#6261784a; --falloff:#10102142;
+  --lamp:#151c2c99; --shade:#050812d6; --glow:#666b894a; --falloff:#10102150;
+  --spine:#080811d9; --highlight:#d2dcff17; --bounce:#bfcfff13; --exposure:.55;
   --shadow:#030607a8; --slip:#45434b;
   --ink:#f4f1eb; --quiet:#c9c6ce; --pencil:#e2dfe8; --pen:#a3c9ff;
   --line:#dbd9ed3d; --grid:#bbb9df24; --marker:#574c28;
@@ -30,20 +32,10 @@ body,h1,h2,h3,p,figure,pre,ol,ul,fieldset{margin:0}
 body{
   font:18px/1.58 "Segoe UI",Arial,sans-serif;color:var(--ink);overflow:hidden;
   background:
-    radial-gradient(ellipse 85% 95% at 22% 12%,var(--lamp),var(--shade) 114%),
+    radial-gradient(ellipse 75% 88% at 18% 9%,var(--lamp),var(--shade) 125%),
     url("desk.webp") center/cover no-repeat,
     var(--desk);
   overflow-wrap:anywhere;
-}
-@media(min-width:1021px) and (min-height:500px){
-  body:before{
-    content:"";position:fixed;pointer-events:none;top:54%;
-    left:max(6.8vw,calc(50vw - 650px));height:min(54dvh,440px);aspect-ratio:24/490;
-    background:url("pencil.svg") center/contain no-repeat;
-    transform:translate(-50%,-50%) rotate(11deg);
-    filter:brightness(var(--pencil-light,1)) drop-shadow(2px 2px 1px #2b150989) drop-shadow(4px 6px 4px var(--shadow))
-  }
-  [data-theme=dark] body:before{--pencil-light:.5}
 }
 [hidden]{display:none!important}
 button,input{font:inherit;color:inherit}
@@ -106,11 +98,15 @@ header{
 .icon:hover{background:var(--grid)}
 .icon svg{width:24px;height:24px}
 .notebook{
+  /* Extend the left page into the desk margin without shifting the reading column. */
+  --margin:max(var(--tabs),50vw - 528px);
+  --extension:clamp(0px,var(--margin) - 5vw,370px);
   --fold:clamp(64px,7.5vw,118px);--rim:16px;--reach:48px;
+  --leaf:calc(var(--fold) + var(--extension));
   --leather:url("hide.svg"),linear-gradient(145deg,#ffd09420,transparent 40%,#1c050452),var(--cover);
   --lines:linear-gradient(color-mix(in srgb,var(--grid) 54%,transparent) 1px,transparent 1px) 0 0/100% 28px;
-  position:relative;isolation:isolate;margin:var(--gap) auto;
-  width:min(calc(100% - 2 * var(--tabs)),1056px);height:calc(100dvh - var(--bar) - 2 * var(--gap))
+  position:relative;isolation:isolate;height:calc(100dvh - var(--bar) - 2 * var(--gap));
+  margin:var(--gap) var(--margin) var(--gap) calc(var(--margin) - var(--extension))
 }
 /* A single leather cover supports both stacks of pages. */
 .notebook:before,.notebook:after{
@@ -119,31 +115,70 @@ header{
 }
 .notebook:before{
   background:
-    linear-gradient(90deg,transparent calc(var(--fold) - 8px),#1c090594 calc(var(--fold) + var(--rim)),
-      transparent calc(var(--fold) + var(--rim) + 24px)),var(--leather);
-  box-shadow:inset 1px 2px 3px #ffdfa67d,inset -2px -3px 4px #1a0604cc,
-    0 3px 0 #31180e,2px 5px 5px #140e0ac9,8px 15px 18px var(--shadow),24px 30px 46px var(--shadow)
+    linear-gradient(90deg,transparent calc(var(--leaf) - 8px),#1c090594 calc(var(--leaf) + var(--rim)),
+      transparent calc(var(--leaf) + var(--rim) + 24px)),var(--leather);
+  box-shadow:inset 2px 2px 3px var(--bounce),inset -3px -4px 5px #1a0604cc,
+    1px 4px 0 #30130a,2px 6px 5px #170904cc,9px 13px 13px #16090455,
+    17px 23px 24px var(--shadow),34px 39px 55px var(--shadow)
 }
 .notebook:after{
   margin:calc(var(--rim) * .35);border:1px dashed #ffda9e96;border-radius:18px
 }
 .left-leaf{
-  position:absolute;inset:0 auto 0 0;width:var(--fold);border-radius:11px 8px 8px 14px;
+  position:absolute;inset:0 auto 0 0;width:var(--leaf);border-radius:11px 8px 8px 14px;
   background:
-    linear-gradient(90deg,#44281310,transparent 12%,transparent 48%,#42230824 88%,#170d0799),
-    linear-gradient(var(--glow),transparent 55%,var(--falloff)),var(--lines),var(--paper);
+    linear-gradient(90deg,#4428130d,transparent 8%,transparent 55%,var(--highlight) 74%,
+      #47251019 91%,var(--spine) 100%),
+    radial-gradient(ellipse at 24% 12%,var(--glow),transparent 60%,var(--falloff)),var(--lines),var(--paper);
   box-shadow:-1px 1px 2px var(--shadow),-2px 2px var(--edge),-3px 3px var(--sheet),
     -4px 4px var(--edge),-5px 5px var(--paper),-6px 6px var(--edge),-6px 8px 4px #0006
 }
 main{
-  position:relative;height:100%;margin-left:var(--fold);
+  position:relative;height:100%;margin-left:var(--leaf);
   border-radius:8px 11px 14px 8px;
   background:
-    linear-gradient(90deg,#170d078a,#4223082b 10px,#58341a10 30px,transparent 12%,transparent 96%,#4428130f),
-    radial-gradient(ellipse at 16% 6%,var(--glow),transparent 51%,var(--falloff)),
+    linear-gradient(90deg,var(--spine),#42230836 10px,#58341a0f 32px,transparent 9%,
+      transparent 94%,#4428130d 99%,#361c0b20),
+    radial-gradient(ellipse at 4% 4%,var(--glow),transparent 42%,var(--falloff) 94%),
     var(--lines),var(--paper);
   box-shadow:1px 1px 2px var(--shadow),2px 2px var(--edge),3px 3px var(--sheet),
     4px 4px var(--edge),5px 5px var(--paper),6px 6px var(--edge),7px 8px 4px #0007
+}
+.stationery{display:none;pointer-events:none}
+@media(min-width:1021px) and (min-height:500px){
+  .stationery{
+    display:block;position:absolute;inset:0;z-index:1;
+    --tool-shadow:drop-shadow(1px 2px 1px #28150570) drop-shadow(5px 7px 4px var(--shadow))
+  }
+  .stationery span{
+    position:absolute;background-position:center;background-size:contain;background-repeat:no-repeat;
+    filter:brightness(var(--exposure)) var(--tool-shadow)
+  }
+  .binder{
+    top:-17px;left:calc(var(--leaf) * .22);width:min(12vh,clamp(54px,4.6vw,78px));aspect-ratio:78/102;
+    background-image:url("binder.svg");transform:rotate(-6deg)
+  }
+  .desk-pencil{
+    left:calc(var(--leaf) * .54);top:51%;height:min(57%,435px);aspect-ratio:24/490;
+    background-image:url("pencil.svg");transform:translate(-50%,-50%) rotate(15deg)
+  }
+  .eraser{
+    bottom:3%;left:calc(100% + min(var(--margin) * .57,205px));width:clamp(92px,7.5vw,122px);
+    aspect-ratio:126/62;background-image:url("eraser.svg");transform:translateX(-50%) rotate(-23deg)
+  }
+  .paperclip{
+    bottom:5%;left:calc(var(--leaf) * .67);width:22px;
+    aspect-ratio:26/76;background-image:url("paperclip.svg");transform:rotate(33deg);
+    --tool-shadow:drop-shadow(1px 2px 1px #1d0e0587)
+  }
+}
+/* Leave space on the desk for the full stack of section tabs. */
+@media(max-width:1279px) and (max-height:879px),(max-width:1779px) and (max-height:829px){
+  .eraser{left:calc(var(--leaf) * .6);bottom:3%;width:min(92px,13vh)}
+  .stationery .paperclip{display:none}
+}
+@media(min-width:1780px) and (max-height:829px){
+  .eraser{left:calc(100% + 280px)}
 }
 section{
   height:100%;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scroll-padding:16px;
@@ -422,7 +457,7 @@ figure.passed .next:disabled:after{content:"✓"}
 @keyframes unfold{from{opacity:0;transform:perspective(1000px) rotateX(-10deg) translateY(-9px)}to{opacity:1;transform:none}}
 @media(max-width:1020px){
   :root{--tabs:52px}
-  .notebook{--reach:30px;--rim:12px;--fold:38px}
+  .notebook{--reach:30px;--rim:12px;--fold:38px;--extension:24px}
   .tabs{padding-block:4px 10px;padding-right:4px}
   .tabs button{padding:6px 9px;min-height:44px;justify-content:center}
   #expand{display:flex;width:44px;background:var(--cover);color:white;margin-bottom:8px}
@@ -440,7 +475,7 @@ figure.passed .next:disabled:after{content:"✓"}
   #route button{font-size:15px}
   body{font-size:16px}
   :root{--tabs:38px;--gap:18px}
-  .notebook{--fold:14px;--rim:9px;--reach:16px}
+  .notebook{--fold:14px;--rim:9px;--reach:16px;--extension:14px}
   #expand{width:34px;margin-left:auto}
   .tabs button{padding-inline:5px}
   section{padding:24px 20px 32px 12px}
