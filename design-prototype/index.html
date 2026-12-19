@@ -24,6 +24,17 @@
       <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></symbol>
       <symbol id="arrow" viewBox="0 0 24 24"><path d="M2 12h19m-7-7 7 7-7 7"/></symbol>
       <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="14" rx="2"/><path d="M5 16H3V2h12v3"/></symbol>
+      <filter id="paper-bend" x="-15%" y="-25%" width="130%" height="150%" color-interpolation-filters="sRGB">
+        <feImage id="bend-map" preserveAspectRatio="none" result="curve"/>
+        <feDisplacementMap id="bend-depth" in="SourceGraphic" in2="curve" scale="0"
+                           xChannelSelector="R" yChannelSelector="G" result="sheet"/>
+        <feGaussianBlur in="SourceAlpha" stdDeviation="8"/>
+        <feOffset dx="5" dy="9"/>
+        <feComponentTransfer>
+          <feFuncA id="bend-shadow" type="linear" slope="0"/>
+        </feComponentTransfer>
+        <feMerge><feMergeNode/><feMergeNode in="sheet"/></feMerge>
+      </filter>
       <filter id="pencil" x="-10%" y="-10%" width="120%" height="120%">
         <feTurbulence baseFrequency=".077" numOctaves="3" seed="22" result="grain"/>
         <feDisplacementMap in="SourceGraphic" in2="grain" scale="3.6" xChannelSelector="R" yChannelSelector="G"/>

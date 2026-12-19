@@ -38,23 +38,114 @@ tabs.onfocusout = event => {
   if (!tabs.contains(event.relatedTarget)) showTitles(false);
 };
 
-// Start the landing when the sheet comes into view, even if unlocked off screen.
-const sheets = all('section > .note, section > figure');
+// Bend the printed content and the paper together. The map includes the SVG
+// filter margins. Red shortens the raised edge, green lifts it off the page.
+function bendMap(profile) {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 96;
+  const context = canvas.getContext('2d');
+  const map = context.createImageData(canvas.width, canvas.height);
+  for (let row = 0; row < map.height; row++) {
+    const y = 1.5 * (row + .5) / map.height - .25;
+    for (let col = 0; col < map.width; col++) {
+      const x = 1.3 * (col + .5) / map.width - .15;
+      const lift = Math.max(0, profile(x, y));
+      const i = 4 * (row * map.width + col);
+      map.data[i] = 128 + (x - .5) * 60 * lift;
+      map.data[i + 1] = 128 + 108 * lift;
+      map.data[i + 3] = 255;
+    }
+  }
+  context.putImageData(map, 0, 0);
+  return canvas.toDataURL();
+}
+
+const bends = [
+  bendMap((x, y) => x ** 3 * (.56 + .58 * y)),
+  bendMap((x, y) => (1 - x) ** 4 * (.82 - .36 * y)),
+  bendMap((x, y) => Math.sin(x * Math.PI) * (.48 + .48 * y)),
+  bendMap((x, y) => (x - .58) ** 2 * (1.5 + 1.8 * y))
+];
+const sheets = all('section > .note, section > figure, .flow > figure, .flow .editor');
+const visibleSheets = new Set();
+let placing = null;
+
+function settle(sheet) {
+  arrivals.unobserve(sheet);
+  visibleSheets.delete(sheet);
+  sheet.classList.remove('waiting', 'placing', 'bending');
+  if (placing === sheet) placing = null;
+}
+
+function placeNext() {
+  if (placing || reduce.matches) return;
+  // Intersection records can arrive in any order. Read the page top to bottom.
+  const sheet = sheets.find(item => visibleSheets.has(item) && !item.closest('[hidden]'));
+  if (!sheet) return;
+  placing = sheet;
+  $('#bend-map').setAttribute('href', bends[sheets.indexOf(sheet) % bends.length]);
+  sheet.classList.replace('waiting', 'placing');
+  sheet.classList.add('bending');
+
+  // Use the landing's clock so a slow first paint cannot flatten the paper early.
+  const motion = sheet.getAnimations().find(animation => animation.animationName === 'place-sheet');
+  if (!motion) {
+    settle(sheet);
+    placeNext();
+    return;
+  }
+  const depth = $('#bend-depth').scale;
+  const shadow = $('#bend-shadow').slope;
+  const lift = Math.min(130, sheet.offsetWidth * .23, sheet.offsetHeight * .52);
+  function unbend() {
+    if (placing !== sheet) return;
+    const t = Math.min(1, motion.currentTime / 560);
+    const remaining = (1 - t) ** 2 * (1 + 2 * t);
+    depth.baseVal = lift * remaining;
+    shadow.baseVal = .24 * remaining;
+    if (t < 1) requestAnimationFrame(unbend);
+    else sheet.classList.remove('bending');
+  }
+  unbend();
+}
+
 const arrivals = new IntersectionObserver(entries => {
   for (const {target, isIntersecting} of entries) {
-    if (!isIntersecting) continue;
-    arrivals.unobserve(target);
-    if (!reduce.matches) target.classList.add('placing');
+    if (!isIntersecting) {
+      if (placing === target) settle(target);
+      else visibleSheets.delete(target);
+    } else if (target.classList.contains('waiting')) {
+      visibleSheets.add(target);
+    }
   }
+  placeNext();
 });
-for (const sheet of sheets) arrivals.observe(sheet);
 for (const type of ['animationend', 'animationcancel']) {
   document.addEventListener(type, event => {
-    if (event.animationName === 'place-sheet') event.target.classList.remove('placing');
+    if (event.animationName !== 'place-sheet' || event.target !== placing) return;
+    settle(placing);
+    placeNext();
   });
 }
+// Keyboard navigation should never have to wait for a visual effect.
+document.addEventListener('focusin', event => {
+  const sheet = event.target.closest('.waiting, .placing');
+  if (sheet) {
+    settle(sheet);
+    placeNext();
+  }
+});
+function prepareSheets(items) {
+  for (const sheet of items) {
+    settle(sheet);
+    if (reduce.matches) continue;
+    sheet.classList.add('waiting');
+    arrivals.observe(sheet);
+  }
+}
+prepareSheets(sheets);
 reduce.addEventListener('change', () => {
-  if (reduce.matches) for (const sheet of all('.placing')) sheet.classList.remove('placing');
+  if (reduce.matches) for (const sheet of sheets) settle(sheet);
 });
 
 const progressKey = 'paper-checkpoints-v2:' + location.pathname;
@@ -182,7 +273,6 @@ function advance(point) {
   if (!point.parentElement.hasAttribute('data-sequential')) return;
   const target = point.nextElementSibling;
   if (!target) return;
-  if (!reduce.matches && !sheets.includes(target)) target.classList.add('placing');
   if (point.matches('form')) {
     $('#announcement').textContent = 'Открыт следующий вопрос';
     return;
@@ -204,6 +294,7 @@ $('#reset').onclick = () => {
   saveProgress();
   updateProgress();
   for (const {point, reset} of resetSteps) if (demo.includes(point)) reset();
+  prepareSheets(sheets.filter(sheet => sheet.closest('#checkpoints')));
   $('#open-diagram').focus();
 };
 
@@ -216,8 +307,7 @@ $('#confirm-reset').onclick = () => {
   try { localStorage.removeItem(progressKey) } catch { saveProgress() }
   for (const form of all('form.question')) form.reset();
   for (const {reset} of resetSteps) reset();
-  for (const block of all('.placing')) block.classList.remove('placing');
-  for (const sheet of sheets) arrivals.observe(sheet);
+  prepareSheets(sheets);
   for (const section of sections) section.setAttribute('data-restart', '');
   updateProgress();
   openSection(0);
