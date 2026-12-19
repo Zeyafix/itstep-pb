@@ -228,6 +228,7 @@ code,pre{font: .95em/1.5 var(--mono)}
 :not(pre)>code{color:var(--pen);background:var(--grid);padding:.06em .24em;border-radius:3px}
 pre{overflow-x:auto;padding:22px 16px 22px 24px}
 .editor>pre{margin-right:44px}
+:is(.table-wrap,pre):focus-visible{outline-offset:-3px}
 pre code{font-size:inherit}
 pre b{color:var(--pen)}pre em{color:var(--func);font-style:normal}pre i{color:var(--digit);font-style:normal}
 .copy{position:absolute;top:7px;right:5px;color:var(--quiet)}
@@ -288,11 +289,11 @@ fieldset p{margin-top:8px}
   font:700 28px/1.18 var(--hand);color:var(--pencil)
 }
 .answer button{display:grid;min-height:46px;padding:3px 5px;align-items:center;color:var(--pen)}
-.answer button span{grid-area:1/1;border-bottom:2px solid currentColor;border-radius:0 0 48% 12%}
+.answer button span,.answer button:before{grid-area:1/1;border-bottom:2px solid currentColor;border-radius:0 0 48% 12%}
 .answer button:hover{color:var(--ink)}
-.question:not(.reviewing) .answer span+span,.reviewing .answer span:first-child{visibility:hidden}
-.reviewing .answer span:first-child{animation:erase .18s backwards}
-.reviewing .answer span+span{animation:write .3s .18s backwards}
+.answer button:before{content:attr(data-previous) / "";visibility:hidden}
+.reviewing .answer button:before{animation:erase .18s backwards}
+.reviewing .answer button span{animation:write .3s .18s backwards}
 @keyframes erase{from{visibility:visible;clip-path:inset(0)}to{visibility:visible;clip-path:inset(0 100% 0 0)}}
 .reviewing button:disabled{opacity:1}
 .feedback:empty{position:absolute}

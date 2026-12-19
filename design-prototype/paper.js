@@ -3,6 +3,7 @@ const $ = selector => document.querySelector(selector);
 const all = selector => [...document.querySelectorAll(selector)];
 const sections = all('main > section');
 const reduce = matchMedia('(prefers-reduced-motion:reduce)');
+
 function setTheme() {
   const dark = root.dataset.theme === 'dark';
   $('#theme use').setAttribute('href', dark ? '#sun' : '#moon');
@@ -236,7 +237,8 @@ function question(form, check, reset = () => {}) {
   form.onsubmit = event => {
     event.preventDefault();
     const reviewing = form.classList.toggle('reviewing');
-    action.setAttribute('aria-label', reviewing ? 'Сбросить' : 'Ответить');
+    action.dataset.previous = action.textContent;
+    action.firstElementChild.textContent = reviewing ? 'Сбросить' : 'Ответить';
     for (const control of controls) control.disabled = reviewing;
     for (const slip of slips) slip.draggable = !reviewing;
     if (reviewing) {
@@ -420,6 +422,15 @@ function shuffleSequence() {
 shuffleSequence();
 question(order, () => gradeItems([...sequence.children],
   (row, index) => Number(row.dataset.position) === index + 1), shuffleSequence);
+
+// Only add a tab stop when a table or code block actually scrolls sideways.
+const overflow = new ResizeObserver(entries => {
+  for (const {target} of entries) {
+    if (target.scrollWidth > target.clientWidth) target.tabIndex = 0;
+    else target.removeAttribute('tabindex');
+  }
+});
+for (const block of all('.table-wrap, pre')) overflow.observe(block);
 
 let timer;
 for (const editor of all('.editor')) {
