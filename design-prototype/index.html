@@ -44,6 +44,7 @@
   </svg>
   <a href="#lesson" class="skip">Перейти к материалу</a>
   <header>
+    <div class="sr" role="status" id="announcement"></div>
     <h1 class="sr">Образцы блоков</h1>
     <nav id="route" aria-label="Ход урока"></nav>
     <button class="icon" id="theme" aria-label="Сменить тему"><svg><use href="#moon"/></svg></button>
@@ -61,6 +62,7 @@
       <p>Издалека лучше всего виден <strong>крупный квадрат</strong>. Вблизи заметен даже <strong>самый тонкий штрих</strong> у его края.</p>
       <p>Внизу оставили две строки для подписи. На одной указали <u>номер тиража</u>, на другой — <u>дату печати</u>.</p>
       <p>На обороте листа стоит короткая метка <code>S</code>. Такой же знак есть в имени файла <code>stamp_S.svg</code> и в строке <code>size = "S"</code>.</p>
+      <button class="complete primary" data-checkpoint id="text-done">Завершить раздел <svg><use href="#arrow"/></svg></button>
     </section>
 
     <section id="lists">
@@ -108,6 +110,7 @@
           </tbody>
         </table>
       </div>
+      <button class="complete primary" data-checkpoint id="lists-done">Завершить раздел <svg><use href="#arrow"/></svg></button>
     </section>
 
     <section id="diagrams">
@@ -118,7 +121,7 @@
       <figure data-diagram="loop">
         <figcaption>Рис. 2. Подсветка переходит от маленького оттиска к большому и возвращается в начало.</figcaption>
       </figure>
-      <figure data-diagram="manual">
+      <figure data-diagram="manual" id="diagram-done" data-checkpoint>
         <figcaption>Рис. 3. Переключайте оттиски кнопками «Назад» и «Далее».</figcaption>
       </figure>
     </section>
@@ -138,7 +141,7 @@
 3 см
 4 см</pre></div>
       </div>
-      <div class="walk">
+      <div class="walk" id="code-done" data-checkpoint>
         <div class="editor">
           <pre><code><span data-output="S 20 мм"><em>print</em>(<i>"S"</i>, <i>2</i> * <i>10</i>, <i>"мм"</i>)</span>
 <span data-output="M 30 мм"><em>print</em>(<i>"M"</i>, <i>3</i> * <i>10</i>, <i>"мм"</i>)</span>
@@ -202,11 +205,12 @@ stamps = [<i>"S"</i>, <i>"M"</i>, <i>"L"</i>]</code></pre>
           <div class="terminal"><strong>Терминал</strong><pre>L 2 см</pre></div>
         </div>
       </aside>
+      <button class="complete primary" data-checkpoint id="notes-done">Завершить раздел <svg><use href="#arrow"/></svg></button>
     </section>
 
     <section id="questions">
       <h2>Вопросы</h2>
-      <form class="note question" id="single">
+      <form data-checkpoint class="note question" id="single">
         <h3><span>Вопрос</span> <b>Штамп <code>M</code></b></h3>
         <figure data-diagram="static"><figcaption>Три оттиска в порядке увеличения размера.</figcaption></figure>
         <fieldset>
@@ -223,7 +227,7 @@ stamps = [<i>"S"</i>, <i>"M"</i>, <i>"L"</i>]</code></pre>
           <p class="feedback" role="status"></p>
         </div>
       </form>
-      <form class="note question" id="multiple">
+      <form data-checkpoint class="note question" id="multiple">
         <h3><span>Вопрос</span> <b>Набор <code>AZ-026</code></b></h3>
         <p>Для пробной печати подготовили три штампа.</p>
         <ul>
@@ -249,7 +253,7 @@ stamps = [<i>"S"</i>, <i>"M"</i>, <i>"L"</i>]</code></pre>
           <p class="feedback" role="status"></p>
         </div>
       </form>
-      <form class="note question" id="entry">
+      <form data-checkpoint class="note question" id="entry">
         <h3><span>Вопрос</span> <b>Вывод <code>print()</code></b></h3>
         <div class="editor">
           <pre><code><em>print</em>(<i>"AZ-026"</i>)</code></pre>
@@ -261,7 +265,7 @@ stamps = [<i>"S"</i>, <i>"M"</i>, <i>"L"</i>]</code></pre>
           <p class="feedback" role="status" id="result"></p>
         </div>
       </form>
-      <form class="note question" id="groups">
+      <form data-checkpoint class="note question" id="groups">
         <h3><span>Вопрос</span> <b>Размеры <code>S</code>, <code>M</code>, <code>L</code></b></h3>
         <p class="prompt">Разложите карточки по размерам штампов.</p>
         <div class="table-wrap">
@@ -270,7 +274,7 @@ stamps = [<i>"S"</i>, <i>"M"</i>, <i>"L"</i>]</code></pre>
             <tbody><tr><td>2 см</td><td>3 см</td><td>4 см</td></tr></tbody>
           </table>
         </div>
-        <p>Перетащите карточку в колонку или выберите карточку и нажмите на заголовок колонки.</p>
+        <p>Перетащите каждую карточку в подходящую колонку.</p>
         <div class="pool">
           <button type="button" data-group="M">30 мм</button>
           <button type="button" data-group="S">2 см</button>
@@ -280,33 +284,30 @@ stamps = [<i>"S"</i>, <i>"M"</i>, <i>"L"</i>]</code></pre>
           <button type="button" data-group="S">20 мм</button>
         </div>
         <div class="bins">
-          <div data-bin="S"><button type="button">S</button></div>
-          <div data-bin="M"><button type="button">M</button></div>
-          <div data-bin="L"><button type="button">L</button></div>
+          <div data-bin="S"><span>S</span></div>
+          <div data-bin="M"><span>M</span></div>
+          <div data-bin="L"><span>L</span></div>
         </div>
         <div class="answer">
           <button type="submit"><span>Ответить</span></button>
           <p class="feedback" role="status"></p>
         </div>
       </form>
-      <form class="note question" id="pairs">
+      <form data-checkpoint class="note question" id="pairs">
         <h3><span>Вопрос</span> <b>Цвета серии <code>AZ-026</code></b></h3>
         <p class="prompt">Сопоставьте каждый штамп с его цветом.</p>
-        <ol>
-          <li>Выберите цвет справа.</li>
-          <li>Нажмите на штамп слева. Выбранный цвет поменяется местами с цветом в этой строке.</li>
-        </ol>
+        <p>Перетащите цвет в нужную строку. Две карточки поменяются местами.</p>
         <div class="matches">
-          <div data-pair="S"><button type="button">S · 2 см</button><button type="button" data-color="M">Зелёный</button></div>
-          <div data-pair="M"><button type="button">M · 3 см</button><button type="button" data-color="L">Красный</button></div>
-          <div data-pair="L"><button type="button">L · 4 см</button><button type="button" data-color="S">Синий</button></div>
+          <div data-pair="S"><span>S · 2 см</span><button type="button" data-color="M">Зелёный</button></div>
+          <div data-pair="M"><span>M · 3 см</span><button type="button" data-color="L">Красный</button></div>
+          <div data-pair="L"><span>L · 4 см</span><button type="button" data-color="S">Синий</button></div>
         </div>
         <div class="answer">
           <button type="submit"><span>Ответить</span></button>
           <p class="feedback" role="status"></p>
         </div>
       </form>
-      <form class="note question" id="order">
+      <form data-checkpoint class="note question" id="order">
         <h3><span>Вопрос</span> <b>Тираж <code>01–04</code></b></h3>
         <p class="prompt">Расставьте листы по возрастанию номера.</p>
         <p>Перемещайте строки кнопками со стрелками.</p>
@@ -325,7 +326,7 @@ stamps = [<i>"S"</i>, <i>"M"</i>, <i>"L"</i>]</code></pre>
 
     <section id="checkpoints">
       <h2>Контрольные точки</h2>
-      <div class="flow" data-checkpoint>
+      <div class="flow" id="start-demo" data-checkpoint>
         <h3>1. Кнопка</h3>
         <button type="button" class="primary" id="open-diagram" aria-controls="last-diagram" aria-expanded="false"><span>Открыть схему</span><svg class="down"><use href="#arrow"/></svg></button>
       </div>
@@ -360,6 +361,7 @@ stamps = [<i>"S"</i>, <i>"M"</i>, <i>"L"</i>]</code></pre>
     </section>
     </main>
   </div>
+  <p class="sr" id="drag-help">Пробел поднимает карточку. Выберите место стрелками, затем нажмите пробел, чтобы отпустить. Escape отменяет перенос.</p>
   <template id="oval">
     <svg aria-hidden="true" viewBox="0 0 110 52" preserveAspectRatio="none">
       <path pathLength="1" d="M85 7C48 -3 2 10 4 29S68 54 96 40C121 24 94 0 46 6"/>

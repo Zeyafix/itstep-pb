@@ -38,14 +38,27 @@ tabs.onfocusout = event => {
   if (!tabs.contains(event.relatedTarget)) showTitles(false);
 };
 
-const checkpoints = all('[data-checkpoint]');
-const gated = $('#checkpoints').nextElementSibling;
+const progressKey = 'paper-checkpoints-v2:' + location.pathname;
+const demo = all('#checkpoints .flow');
+const resetSteps = [];
+const completed = new Set();
+let saved = [];
+try {
+  const data = JSON.parse(localStorage.getItem(progressKey));
+  if (Array.isArray(data)) saved = data;
+} catch {}
+
 const links = sections.map((section, index) => {
   const heading = section.querySelector('h2');
+  const points = [...section.querySelectorAll('[data-checkpoint]')];
+  for (const point of points) {
+    if (saved.includes(point.id)) completed.add(point.id);
+  }
   section.tabIndex = 0;
   section.setAttribute('aria-label', heading.textContent);
   const link = document.createElement('button');
   link.setAttribute('aria-controls', section.id);
+  link.style.setProperty('--depth', index);
   const badge = document.createElement('span');
   badge.textContent = index + 1;
   const title = document.createElement('span');
@@ -63,8 +76,8 @@ const links = sections.map((section, index) => {
   const route = $('#route');
   if (index) route.append(document.createElement('span'));
   route.append(circle);
-  if (section === gated) circle.append($('#lock').content.cloneNode(true));
-  return {link, circle};
+  if (index) circle.append($('#lock').content.cloneNode(true));
+  return {link, circle, points};
 });
 
 function openSection(index, focus = true) {
@@ -77,60 +90,84 @@ function openSection(index, focus = true) {
     }
   });
   showTitles(false);
+  for (const block of sections[index].querySelectorAll('.table-wrap, pre')) updateTabStop(block);
   links[index].link.scrollIntoView({block:'nearest'});
   if (focus) sections[index].focus({preventScroll:true});
 }
-openSection(0, false);
+
 $('.skip').onclick = event => {
   event.preventDefault();
   $('section:not([hidden])').focus({preventScroll:true});
 };
 
-const resetSteps = [];
-const progressKey = 'paper-checkpoints-v1:' + location.pathname;
-let passed = 0;
-try {
-  const saved = Number(localStorage.getItem(progressKey));
-  if (Number.isInteger(saved) && saved >= 0 && saved <= checkpoints.length) passed = saved;
-} catch {}
-
 function updateProgress(animate = false) {
-  checkpoints.forEach((point, index) => {
-    point.hidden = index > passed;
-    point.classList.toggle('passed', index < passed);
+  let available = true;
+  links.forEach(({link, circle, points}, index) => {
+    const unlock = animate && link.hidden && available;
+    link.hidden = circle.disabled = !available;
+    link.classList.toggle('unlock', unlock);
+    circle.classList.toggle('unlock', unlock);
+    if (unlock) {
+      link.scrollIntoView({block:'nearest'});
+      $('#announcement').textContent = 'Открыт раздел ' + circle.title;
+    }
+    const count = points.filter(point => completed.has(point.id)).length;
+    const next = links[index + 1];
+    if (!next) return;
+    for (const point of points) {
+      const done = completed.has(point.id);
+      point.classList.toggle('passed', done);
+      if (done && point.matches('.complete')) {
+        point.textContent = 'Раздел пройден ✓';
+        point.disabled = true;
+      }
+    }
+    available = available && count === points.length;
+    next.circle.previousElementSibling.style.setProperty('--progress', (100 * count / points.length) + '%');
+    next.circle.setAttribute('aria-label', available ? next.circle.title :
+      next.circle.title + '. Закрыто. Пройдено точек ' + count + ' из ' + points.length);
   });
-  $('#open-diagram').disabled = passed > 0;
-  $('#open-diagram span').textContent = passed > 0 ? 'Схема открыта' : 'Открыть схему';
-  $('#open-diagram').setAttribute('aria-expanded', String(passed > 0));
-  const complete = passed === checkpoints.length;
-  $('.finish').hidden = !complete;
-  const {link, circle} = links[sections.indexOf(gated)];
-  const line = circle.previousElementSibling;
-  line.style.setProperty('--progress', (100 * passed / checkpoints.length) + '%');
-  circle.disabled = link.hidden = !complete;
-  circle.setAttribute('aria-label', complete ? circle.title :
-    circle.title + '. Закрыто. Пройдено точек ' + passed + ' из ' + checkpoints.length);
-  circle.classList.toggle('unlock', animate && complete);
-  link.classList.toggle('unlock', animate && complete);
-  if (animate && complete) link.scrollIntoView({block:'nearest'});
+
+  // Only the final demonstration reveals its steps in sequence.
+  demo.forEach((point, i) => {
+    point.hidden = i > 0 && !completed.has(demo[i - 1].id);
+  });
+  const started = completed.has(demo[0].id);
+  $('#open-diagram').disabled = started;
+  $('#open-diagram span').textContent = started ? 'Схема открыта' : 'Открыть схему';
+  $('#open-diagram').setAttribute('aria-expanded', String(started));
+  $('.finish').hidden = !completed.has(demo.at(-1).id);
 }
 updateProgress();
+openSection(0, false);
+
+function saveProgress() {
+  try { localStorage.setItem(progressKey, JSON.stringify([...completed])) } catch {}
+}
 
 function advance(point) {
-  if (!point || checkpoints[passed] !== point) return;
-  passed++;
-  try { localStorage.setItem(progressKey, String(passed)) } catch {}
+  if (!point || completed.has(point.id) || point.closest('section').hidden) return;
+  completed.add(point.id);
+  saveProgress();
   updateProgress(true);
-  const target = checkpoints[passed] || $('.finish');
+  if (!demo.includes(point)) return;
+  const target = point.nextElementSibling;
   target.classList.add('reveal');
   target.tabIndex = -1;
   target.focus({preventScroll:true});
   target.scrollIntoView({block:'nearest', behavior:reduce.matches ? 'instant' : 'smooth'});
 }
-$('#open-diagram').onclick = () => advance(checkpoints[0]);
+for (const button of all('.complete')) {
+  button.onclick = () => {
+    advance(button);
+    const index = sections.indexOf(button.closest('section'));
+    links[index + 1].circle.focus({preventScroll:true});
+  };
+}
+$('#open-diagram').onclick = () => advance(demo[0]);
 $('#reset').onclick = () => {
-  try { localStorage.removeItem(progressKey) } catch {}
-  passed = 0;
+  for (const point of demo) completed.delete(point.id);
+  saveProgress();
   updateProgress();
   for (const reset of resetSteps) reset();
   $('#open-diagram').focus();
@@ -163,7 +200,7 @@ function addSteps(block, first, last, render) {
       advance(point);
     }
   };
-  if (point) resetSteps.push(() => show(first));
+  if (demo.includes(point)) resetSteps.push(() => show(first));
   show(point?.classList.contains('passed') ? last : first);
 }
 
@@ -232,7 +269,6 @@ function question(form, check, reset = () => {}) {
   const action = form.querySelector('.answer button');
   const status = form.querySelector('.feedback');
   const controls = form.querySelectorAll('input, button[type=button]');
-  const slips = form.querySelectorAll('[draggable]');
   form.autocomplete = 'off';
   form.onsubmit = event => {
     event.preventDefault();
@@ -240,9 +276,9 @@ function question(form, check, reset = () => {}) {
     action.dataset.previous = action.textContent;
     action.firstElementChild.textContent = reviewing ? 'Сбросить' : 'Ответить';
     for (const control of controls) control.disabled = reviewing;
-    for (const slip of slips) slip.draggable = !reviewing;
     if (reviewing) {
       result(form, check());
+      advance(form);
       action.focus({preventScroll:true});
       action.parentElement.scrollIntoView({block:'nearest'});
     } else {
@@ -303,49 +339,142 @@ question($('#entry'), () => {
   return correct;
 });
 
-// The same placement action works by click, keyboard or dragging.
+// Preview the drop without moving the actual answers until release.
 function placements(form, source, target, move) {
-  let selected;
-  function select(item) {
-    selected?.setAttribute('aria-pressed', 'false');
-    selected = item;
-    selected?.setAttribute('aria-pressed', 'true');
-    form.querySelector('.feedback').textContent = '';
+  const destinations = () => [...form.querySelectorAll(target)];
+  const status = form.querySelector('.feedback');
+  const section = form.closest('section');
+  let drag;
+
+  function copy(item, name) {
+    const slip = document.createElement('span');
+    slip.className = name;
+    slip.setAttribute('aria-hidden', 'true');
+    slip.textContent = item.textContent;
+    return slip;
   }
-  function place(destination) {
-    if (form.classList.contains('reviewing')) return;
-    if (!selected) {
-      form.querySelector('.feedback').textContent = 'Сначала выберите карточку.';
+
+  function clearPreview() {
+    form.querySelectorAll('.ghost').forEach(ghost => ghost.remove());
+    drag.destination?.classList.remove('receiving');
+    drag.destination = null;
+  }
+
+  function preview(destination) {
+    const {item} = drag;
+    if (destination === item.parentElement) destination = null;
+    if (destination === drag.destination) return;
+    clearPreview();
+    if (!destination) {
+      if (drag.keyboard) status.textContent = 'Исходная позиция';
       return;
     }
-    const item = selected;
-    select(null);
-    move(item, destination);
-    item.focus({preventScroll:true});
+    drag.destination = destination;
+    destination.classList.add('receiving');
+    const swap = destination.querySelector('[data-color]');
+    if (swap) item.parentElement.append(copy(swap, 'ghost'));
+    destination.append(copy(item, 'ghost'));
+    if (drag.keyboard) {
+      status.textContent = 'Переместить к ' + destination.firstElementChild.textContent;
+      destination.scrollIntoView({block:'nearest'});
+    }
   }
+
+  function finish(drop) {
+    if (!drag) return;
+    const {item, destination, floating, frame, keyboard} = drag;
+    cancelAnimationFrame(frame);
+    clearPreview();
+    floating?.remove();
+    item.classList.remove('lifted');
+    drag = null;
+    status.textContent = '';
+    if (drop && destination) {
+      move(item, destination);
+      if (keyboard) status.textContent = 'Карточка перемещена к ' + destination.firstElementChild.textContent;
+    }
+    if (drop) item.focus({preventScroll:!keyboard});
+  }
+
+  function locate() {
+    const {x, y} = drag;
+    const zone = document.elementFromPoint(x, y)?.closest(target);
+    preview(form.contains(zone) ? zone : null);
+  }
+
+  function scroll() {
+    const {top, bottom} = section.getBoundingClientRect();
+    const step = drag.y < top + 36 ? -9 : drag.y > bottom - 36 ? 9 : 0;
+    if (!step) return;
+    const previous = section.scrollTop;
+    section.scrollTop += step;
+    if (section.scrollTop === previous) return;
+    locate();
+    drag.frame = requestAnimationFrame(scroll);
+  }
+
   for (const item of form.querySelectorAll(source)) {
-    item.setAttribute('aria-pressed', 'false');
-    item.onclick = () => select(selected === item ? null : item);
-    item.draggable = true;
-    item.ondragend = () => { if (selected) select(null) };
-    item.ondragstart = event => {
-      select(item);
-      event.dataTransfer.setData('text/plain', item.textContent);
+    item.setAttribute('aria-describedby', 'drag-help');
+    item.onpointerdown = event => {
+      if (!event.isPrimary || event.button !== 0 || drag || item.disabled) return;
+      item.focus({preventScroll:true});
+      item.setPointerCapture(event.pointerId);
+      drag = {item, id:event.pointerId, x:event.clientX, y:event.clientY};
     };
+    item.onpointermove = event => {
+      if (drag?.id !== event.pointerId) return;
+      const {clientX:x, clientY:y} = event;
+      if (!drag.floating) {
+        if (Math.hypot(x - drag.x, y - drag.y) < 5) return;
+        drag.floating = copy(item, 'floating');
+        drag.floating.style.width = item.offsetWidth + 'px';
+        document.body.append(drag.floating);
+        item.classList.add('lifted');
+      }
+      drag.x = x;
+      drag.y = y;
+      drag.floating.style.left = x + 'px';
+      drag.floating.style.top = y + 'px';
+      locate();
+      cancelAnimationFrame(drag.frame);
+      scroll();
+    };
+    item.onpointerup = event => {
+      if (drag?.id !== event.pointerId) return;
+      if (drag.floating) {
+        drag.x = event.clientX;
+        drag.y = event.clientY;
+        locate();
+      }
+      finish(Boolean(drag.floating));
+    };
+    item.onpointercancel = item.onlostpointercapture = event => {
+      if (drag?.id === event.pointerId) finish(false);
+    };
+    item.onkeydown = event => {
+      if (event.key === 'Escape') return finish(false);
+      if (drag && !drag.keyboard) return;
+      if (event.key === ' ' || event.key === 'Enter') {
+        event.preventDefault();
+        if (event.repeat) return;
+        if (drag) return finish(true);
+        drag = {item, keyboard:true, index:destinations().indexOf(item.parentElement)};
+        item.classList.add('lifted');
+        status.textContent = 'Выберите место стрелками. Пробел — отпустить.';
+      } else if (drag && event.key.startsWith('Arrow')) {
+        event.preventDefault();
+        const step = ['ArrowLeft', 'ArrowUp'].includes(event.key) ? -1 : 1;
+        const zones = destinations();
+        const count = zones.length;
+        if (drag.index < 0 && step < 0) drag.index = 0;
+        drag.index = (drag.index + count + step) % count;
+        preview(zones[drag.index]);
+      }
+    };
+    item.onblur = () => { if (drag?.keyboard) finish(false) };
   }
-  for (const destination of form.querySelectorAll(target)) {
-    destination.onclick = event => {
-      if (!event.target.closest(source)) place(destination);
-    };
-    destination.ondragover = event => {
-      if (selected) event.preventDefault();
-    };
-    destination.ondrop = event => {
-      event.preventDefault();
-      if (selected) place(destination);
-    };
-  }
-  return () => select(null);
+  window.addEventListener('blur', () => finish(false));
+  return () => finish(false);
 }
 
 function gradeItems(items, matches, markTarget = item => item) {
@@ -424,11 +553,12 @@ question(order, () => gradeItems([...sequence.children],
   (row, index) => Number(row.dataset.position) === index + 1), shuffleSequence);
 
 // Only add a tab stop when a table or code block actually scrolls sideways.
+function updateTabStop(block) {
+  if (block.scrollWidth > block.clientWidth) block.tabIndex = 0;
+  else block.removeAttribute('tabindex');
+}
 const overflow = new ResizeObserver(entries => {
-  for (const {target} of entries) {
-    if (target.scrollWidth > target.clientWidth) target.tabIndex = 0;
-    else target.removeAttribute('tabindex');
-  }
+  for (const entry of entries) updateTabStop(entry.target);
 });
 for (const block of all('.table-wrap, pre')) overflow.observe(block);
 
