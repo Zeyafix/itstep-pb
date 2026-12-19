@@ -1,9 +1,11 @@
 :root {
   color-scheme:light;
-  --paper:#fffef8; --sheet:#f5f8f7; --desk:#d7dfd9; --edge:#b1c4ba;
+  --paper:#fffdf4; --sheet:#f5f8f7; --desk:#936443; --edge:#b6ab96;
+  --lamp:#ffedbcbd; --shade:#461e0b80; --glow:#fffef9; --falloff:#8a53132b;
+  --shadow:#301b105e; --wire:#e6e7dc;
   --ink:#172f3a; --quiet:#4d6367; --pencil:#596269; --pen:#224f9e;
   --line:#19394333; --grid:#366d8b24; --rule:#e3746c80; --marker:#ffe368;
-  --cover:#163f3b; --accent:#2558a8; --button:#fff; --ribbon:#cb5242;
+  --cover:#163f3b; --accent:#2558a8; --button:#fff;
   --positive:#177046; --negative:#b62e38; --func:#835229; --digit:#8d3261;
   --hand:"Segoe Print","Comic Sans MS","Bradley Hand",cursive;
   --mono:Consolas,"Liberation Mono",monospace;
@@ -11,17 +13,24 @@
 }
 :root[data-theme=dark] {
   color-scheme:dark;
-  --paper:#202f35; --sheet:#1c282e; --desk:#172325; --edge:#0a1619;
+  --paper:#202f35; --sheet:#1c282e; --desk:#392e29; --edge:#10181c;
+  --lamp:#96b7cc16; --shade:#080e18a1; --glow:#43556052; --falloff:#06131c38;
+  --shadow:#030607a8; --wire:#94a7ab;
   --ink:#edf2e9; --quiet:#b1c6c6; --pencil:#b6bfba; --pen:#a3c9ff;
   --line:#b6dde03d; --grid:#8bbed126; --rule:#e3746c91; --marker:#574c28;
-  --cover:#112e2c; --accent:#acccff; --button:#192f42; --ribbon:#e56e5d;
+  --cover:#112e2c; --accent:#acccff; --button:#192f42;
   --positive:#89dcad; --negative:#ffacac; --func:#f3c789; --digit:#f2abd0;
 }
 *{box-sizing:border-box}
 body,h1,h2,h3,p,figure,pre,ol,ul,fieldset{margin:0}
 body{
   font:18px/1.58 "Segoe UI",Arial,sans-serif;color:var(--ink);overflow:hidden;
-  background:radial-gradient(ellipse at 58% 38%,var(--sheet),var(--desk) 64%,var(--edge)) fixed;
+  background:
+    radial-gradient(ellipse 75% 95% at 22% 9%,var(--lamp),transparent 74%,var(--shade) 124%),
+    url("grain.svg"),
+    repeating-linear-gradient(2deg,#160f0c0a 0px,transparent 4px 9px,#ffe4be08 11px 12px),
+    repeating-linear-gradient(0deg,#24190f40 0,#ffd69f24 2px,transparent 4px 157px,#50351b33 159px),
+    var(--desk);
   overflow-wrap:anywhere;
 }
 [hidden]{display:none!important}
@@ -50,7 +59,7 @@ h1{font:700 23px/1.2 Georgia,serif}
 .icon:hover{background:var(--grid)}
 .icon svg{width:24px;height:24px}
 .notebook{
-  position:relative;margin:var(--gap) auto;width:min(calc(100% - 76px),1220px);
+  position:relative;isolation:isolate;margin:var(--gap) auto;width:min(calc(100% - 76px),1220px);
   height:calc(100dvh - var(--bar) - 2 * var(--gap));padding-right:var(--tabs)
 }
 .tabs{
@@ -76,8 +85,30 @@ h1{font:700 23px/1.2 Georgia,serif}
 }
 .tabs [aria-current] span:first-child{background:#234d96;color:white}
 #expand{display:none}
+[data-theme=dark] #titles button{filter:brightness(.78) saturate(.75)}
+.notebook:before{
+  content:"";position:absolute;inset:-7px calc(var(--tabs) - 9px) -13px -17px;
+  border-radius:12px 14px 16px 12px;
+  background:linear-gradient(90deg,#ffffff29,transparent 8px,#041e216b 14px,transparent 27px),var(--cover);
+  box-shadow:inset 1px 2px 2px #ffffff45,inset -2px -3px 2px #001d22b8,
+    2px 3px 3px #140e0a99,6px 10px 14px var(--shadow),20px 26px 42px var(--shadow)
+}
 main{
-  position:relative;height:100%;background:var(--paper);box-shadow:2px 5px 12px #111d2140
+  position:relative;height:100%;border-radius:3px 9px 10px 3px;
+  background:
+    linear-gradient(90deg,#1e241e30,transparent 32px),
+    radial-gradient(ellipse at 16% 6%,var(--glow),transparent 51%,var(--falloff)),
+    linear-gradient(color-mix(in srgb,var(--grid) 54%,transparent) 1px,transparent 1px) 0 0/100% 28px,var(--paper);
+  box-shadow:1px 1px 2px var(--shadow),1px 2px var(--edge),2px 3px var(--sheet),
+    3px 4px var(--edge),3px 5px var(--paper),4px 6px var(--edge),4px 8px 4px #0006
+}
+main:before{
+  content:"";pointer-events:none;position:absolute;inset:10px auto 10px -24px;width:58px;
+  background:
+    linear-gradient(transparent 12px,#282c30 12px,var(--wire) 14px,#808586 16px,#20262b 17px,transparent 18px,
+      transparent 21px,#282c30 21px,var(--wire) 23px,#808586 25px,#20262b 26px,transparent 27px) left center/46px 44px repeat-y,
+    radial-gradient(ellipse 7px 11px at 44px 19px,#0c1a1d 72%,#1b2526 80%,var(--edge) 88%,transparent) left center/100% 44px repeat-y;
+  filter:drop-shadow(2px 3px 1px var(--shadow))
 }
 section{
   --gutter:clamp(64px,7vw,96px);height:100%;overflow:auto;overscroll-behavior:contain;
@@ -235,6 +266,7 @@ button[draggable=true]{cursor:grab}
   .notebook{width:calc(100% - 48px)}
   .tabs{z-index:2;padding:5px 2px 10px 0;scrollbar-width:none}
   .tabs button{width:100%;padding:7px 8px;min-height:44px}
+  #titles button{background:var(--tab,#f6d383)}
   #expand{display:flex;justify-content:center;background:var(--cover);color:white;margin-bottom:8px}
   #expand[aria-expanded=false] svg{transform:rotate(180deg)}
   .tabs:has([aria-expanded=true]){width:min(248px,90%);filter:drop-shadow(-4px 4px 10px #12171555)}
@@ -246,6 +278,8 @@ button[draggable=true]{cursor:grab}
   h1{font-size:19px}
   body{font-size:16px}
   .notebook{width:calc(100% - 23px);margin-left:18px}
+  .notebook:before{left:-10px;right:calc(var(--tabs) - 5px)}
+  main:before{left:-14px;transform:scaleX(.56);transform-origin:left}
   section{--gutter:25px;padding:24px 12px 32px var(--gutter);background:none;scrollbar-gutter:auto}
   section h2{gap:9px;font-size:26px;align-items:flex-start;padding-right:4px}
   .note{padding:17px 15px;font-size:16px}
