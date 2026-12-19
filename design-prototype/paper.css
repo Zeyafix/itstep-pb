@@ -98,25 +98,23 @@ header{
 .icon:hover{background:var(--grid)}
 .icon svg{width:24px;height:24px}
 .notebook{
-  /* Extend the left page into the desk margin without shifting the reading column. */
+  /* The reading page sets the size. Its twin can extend past the viewport. */
   --margin:max(var(--tabs),50vw - 528px);
-  --extension:clamp(0px,var(--margin) - 5vw,370px);
   --fold:clamp(64px,7.5vw,118px);--rim:16px;--reach:48px;
-  --leaf:calc(var(--fold) + var(--extension));
+  --spine-x:calc(var(--margin) + var(--fold));
   --leather:url("hide.svg"),linear-gradient(145deg,#ffd09420,transparent 40%,#1c050452),var(--cover);
   --lines:linear-gradient(color-mix(in srgb,var(--grid) 54%,transparent) 1px,transparent 1px) 0 0/100% 28px;
   position:relative;isolation:isolate;height:calc(100dvh - var(--bar) - 2 * var(--gap));
-  margin:var(--gap) var(--margin) var(--gap) calc(var(--margin) - var(--extension))
+  margin:var(--gap) var(--margin) var(--gap) var(--spine-x)
 }
 /* A single leather cover supports both stacks of pages. */
 .notebook:before,.notebook:after{
   content:"";position:absolute;pointer-events:none;
-  inset:calc(-1 * var(--rim));border-radius:24px
+  inset:calc(-1 * var(--rim));left:calc(-100% - var(--rim));border-radius:24px
 }
 .notebook:before{
   background:
-    linear-gradient(90deg,transparent calc(var(--leaf) - 8px),#1c090594 calc(var(--leaf) + var(--rim)),
-      transparent calc(var(--leaf) + var(--rim) + 24px)),var(--leather);
+    linear-gradient(90deg,transparent calc(50% - 24px),#1c090594 50%,transparent calc(50% + 24px)),var(--leather);
   box-shadow:inset 2px 2px 3px var(--bounce),inset -3px -4px 5px #1a0604cc,
     1px 4px 0 #30130a,2px 6px 5px #170904cc,9px 13px 13px #16090455,
     17px 23px 24px var(--shadow),34px 39px 55px var(--shadow)
@@ -125,16 +123,16 @@ header{
   margin:calc(var(--rim) * .35);border:1px dashed #ffda9e96;border-radius:18px
 }
 .left-leaf{
-  position:absolute;inset:0 auto 0 0;width:var(--leaf);border-radius:11px 8px 8px 14px;
+  position:absolute;inset:0 100% 0 auto;width:100%;border-radius:11px 8px 8px 14px;
   background:
-    linear-gradient(90deg,#4428130d,transparent 8%,transparent 55%,var(--highlight) 74%,
-      #47251019 91%,var(--spine) 100%),
+    linear-gradient(270deg,var(--spine),#47251026 14px,var(--highlight) 12%,transparent 30%,
+      transparent 92%,#4428130d),
     radial-gradient(ellipse at 24% 12%,var(--glow),transparent 60%,var(--falloff)),var(--lines),var(--paper);
   box-shadow:-1px 1px 2px var(--shadow),-2px 2px var(--edge),-3px 3px var(--sheet),
     -4px 4px var(--edge),-5px 5px var(--paper),-6px 6px var(--edge),-6px 8px 4px #0006
 }
 main{
-  position:relative;height:100%;margin-left:var(--leaf);
+  position:relative;height:100%;
   border-radius:8px 11px 14px 8px;
   background:
     linear-gradient(90deg,var(--spine),#42230836 10px,#58341a0f 32px,transparent 9%,
@@ -148,6 +146,7 @@ main{
 @media(min-width:1021px) and (min-height:500px){
   .stationery{
     display:block;position:absolute;inset:0;z-index:1;
+    --visible-leaf:min(100%,var(--spine-x));
     --tool-shadow:drop-shadow(1px 2px 1px #28150570) drop-shadow(5px 7px 4px var(--shadow))
   }
   .stationery span{
@@ -155,11 +154,11 @@ main{
     filter:brightness(var(--exposure)) var(--tool-shadow)
   }
   .binder{
-    top:-17px;left:calc(var(--leaf) * .22);width:min(12vh,clamp(54px,4.6vw,78px));aspect-ratio:78/102;
+    top:-17px;left:calc(var(--visible-leaf) * -.78);width:min(12vh,clamp(54px,4.6vw,78px));aspect-ratio:78/102;
     background-image:url("binder.svg");transform:rotate(-6deg)
   }
   .desk-pencil{
-    left:calc(var(--leaf) * .54);top:51%;height:min(57%,435px);aspect-ratio:24/490;
+    left:calc(var(--visible-leaf) * -.46);top:51%;height:min(57%,435px);aspect-ratio:24/490;
     background-image:url("pencil.svg");transform:translate(-50%,-50%) rotate(15deg)
   }
   .eraser{
@@ -167,14 +166,14 @@ main{
     aspect-ratio:126/62;background-image:url("eraser.svg");transform:translateX(-50%) rotate(-23deg)
   }
   .paperclip{
-    bottom:5%;left:calc(var(--leaf) * .67);width:22px;
+    bottom:5%;left:calc(var(--visible-leaf) * -.33);width:22px;
     aspect-ratio:26/76;background-image:url("paperclip.svg");transform:rotate(33deg);
     --tool-shadow:drop-shadow(1px 2px 1px #1d0e0587)
   }
 }
 /* Leave space on the desk for the full stack of section tabs. */
 @media(max-width:1279px) and (max-height:879px),(max-width:1779px) and (max-height:829px){
-  .eraser{left:calc(var(--leaf) * .6);bottom:3%;width:min(92px,13vh)}
+  .eraser{left:calc(var(--visible-leaf) * -.4);bottom:3%;width:min(92px,13vh)}
   .stationery .paperclip{display:none}
 }
 @media(min-width:1780px) and (max-height:829px){
@@ -457,12 +456,12 @@ figure.passed .next:disabled:after{content:"✓"}
 @keyframes unfold{from{opacity:0;transform:perspective(1000px) rotateX(-10deg) translateY(-9px)}to{opacity:1;transform:none}}
 @media(max-width:1020px){
   :root{--tabs:52px}
-  .notebook{--reach:30px;--rim:12px;--fold:38px;--extension:24px}
+  .notebook{--reach:30px;--rim:12px;--fold:38px}
   .tabs{padding-block:4px 10px;padding-right:4px}
   .tabs button{padding:6px 9px;min-height:44px;justify-content:center}
   #expand{display:flex;width:44px;background:var(--cover);color:white;margin-bottom:8px}
   #expand[aria-expanded=false] svg{transform:rotate(180deg)}
-  .tabs:has([aria-expanded=true]){width:min(248px,100%);left:auto;right:calc(-1 * var(--tabs));filter:drop-shadow(-4px 4px 10px #12171555)}
+  .tabs:has([aria-expanded=true]){width:min(248px,100vw);left:auto;right:calc(-1 * var(--tabs));filter:drop-shadow(-4px 4px 10px #12171555)}
   [aria-expanded=false]+#titles span+span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
   [aria-expanded=false]+#titles button{width:100%;max-width:100%}
   #titles button{--lip:calc(var(--depth) * .5px)}
@@ -475,7 +474,7 @@ figure.passed .next:disabled:after{content:"✓"}
   #route button{font-size:15px}
   body{font-size:16px}
   :root{--tabs:38px;--gap:18px}
-  .notebook{--fold:14px;--rim:9px;--reach:16px;--extension:14px}
+  .notebook{--fold:14px;--rim:9px;--reach:16px}
   #expand{width:34px;margin-left:auto}
   .tabs button{padding-inline:5px}
   section{padding:24px 20px 32px 12px}
