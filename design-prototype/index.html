@@ -149,7 +149,7 @@
 
     <section id="notes">
       <h2>Выделенные блоки</h2>
-      <aside class="note corners definition">
+      <aside class="note definition">
         <h3><span>Определение</span></h3>
         <p>«Три квадрата» — серия пробных оттисков на одном листе.</p>
         <p>У каждого штампа свой цвет и своя буквенная метка.</p>
@@ -159,7 +159,7 @@ stamps = [<i>"S"</i>, <i>"M"</i>, <i>"L"</i>]</code></pre>
         </div>
         <figure data-diagram="static"><figcaption>Образец серии для каталога.</figcaption></figure>
       </aside>
-      <aside class="note corners important">
+      <aside class="note important">
         <h3><span>Важно</span></h3>
         <ol>
           <li>Начните с <strong>синего</strong> штампа.</li>
@@ -168,7 +168,7 @@ stamps = [<i>"S"</i>, <i>"M"</i>, <i>"L"</i>]</code></pre>
         </ol>
         <figure data-diagram="loop"><figcaption>Один проход по листу.</figcaption></figure>
       </aside>
-      <aside class="note corners hint">
+      <aside class="note hint">
         <h3><span>Подсказка</span></h3>
         <ul>
           <li>Сравните средний оттиск с соседними.</li>
@@ -176,7 +176,7 @@ stamps = [<i>"S"</i>, <i>"M"</i>, <i>"L"</i>]</code></pre>
         </ul>
         <figure data-diagram="manual"><figcaption>Просмотр оттисков по одному.</figcaption></figure>
       </aside>
-      <aside class="note corners right">
+      <aside class="note right">
         <h3><span>Верно</span></h3>
         <div class="table-wrap">
           <table aria-label="Проверенная подпись">
@@ -193,7 +193,7 @@ stamps = [<i>"S"</i>, <i>"M"</i>, <i>"L"</i>]</code></pre>
           </div>
         </div>
       </aside>
-      <aside class="note corners wrong">
+      <aside class="note wrong">
         <h3><span>Неверно</span></h3>
         <p>На этикетке большого штампа остался размер маленького.</p>
         <div class="editor">
@@ -205,7 +205,7 @@ stamps = [<i>"S"</i>, <i>"M"</i>, <i>"L"</i>]</code></pre>
 
     <section id="questions">
       <h2>Вопросы</h2>
-      <form class="note corners question" id="single">
+      <form class="note question" id="single">
         <h3><span>Вопрос</span> <b>Штамп <code>M</code></b></h3>
         <figure data-diagram="static"><figcaption>Три оттиска в порядке увеличения размера.</figcaption></figure>
         <fieldset>
@@ -220,7 +220,7 @@ stamps = [<i>"S"</i>, <i>"M"</i>, <i>"L"</i>]</code></pre>
         <button class="primary">Ответить</button>
         <p class="feedback" role="status"></p>
       </form>
-      <form class="note corners question" id="multiple">
+      <form class="note question" id="multiple">
         <h3><span>Вопрос</span> <b>Набор <code>AZ-026</code></b></h3>
         <p>Для пробной печати подготовили три штампа.</p>
         <ul>
@@ -244,7 +244,7 @@ stamps = [<i>"S"</i>, <i>"M"</i>, <i>"L"</i>]</code></pre>
         <button class="primary">Ответить</button>
         <p class="feedback" role="status"></p>
       </form>
-      <form class="note corners question" id="entry">
+      <form class="note question" id="entry">
         <h3><span>Вопрос</span> <b>Вывод <code>print()</code></b></h3>
         <div class="editor">
           <pre><code><em>print</em>(<i>"AZ-026"</i>)</code></pre>
@@ -256,7 +256,7 @@ stamps = [<i>"S"</i>, <i>"M"</i>, <i>"L"</i>]</code></pre>
         </div>
         <p class="feedback" role="status" id="result"></p>
       </form>
-      <form class="note corners question" id="groups">
+      <form class="note question" id="groups">
         <h3><span>Вопрос</span> <b>Размеры <code>S</code>, <code>M</code>, <code>L</code></b></h3>
         <p class="prompt">Разложите карточки по размерам штампов.</p>
         <div class="table-wrap">
@@ -282,7 +282,7 @@ stamps = [<i>"S"</i>, <i>"M"</i>, <i>"L"</i>]</code></pre>
         <button class="primary">Ответить</button>
         <p class="feedback" role="status"></p>
       </form>
-      <form class="note corners question" id="pairs">
+      <form class="note question" id="pairs">
         <h3><span>Вопрос</span> <b>Цвета серии <code>AZ-026</code></b></h3>
         <p class="prompt">Сопоставьте каждый штамп с его цветом.</p>
         <ol>
@@ -297,7 +297,7 @@ stamps = [<i>"S"</i>, <i>"M"</i>, <i>"L"</i>]</code></pre>
         <button class="primary">Ответить</button>
         <p class="feedback" role="status"></p>
       </form>
-      <form class="note corners question" id="order">
+      <form class="note question" id="order">
         <h3><span>Вопрос</span> <b>Тираж <code>01–04</code></b></h3>
         <p class="prompt">Расставьте листы по возрастанию номера.</p>
         <p>Перемещайте строки кнопками со стрелками.</p>
@@ -343,7 +343,7 @@ stamps = [<i>"S"</i>, <i>"M"</i>, <i>"L"</i>]</code></pre>
     </main>
   </div>
   <template id="stamps">
-    <div class="sketch corners">
+    <div class="sketch">
       <svg viewBox="0 0 720 205" role="img" aria-label="Три квадратных оттиска. Синий S — 2 см, зелёный M — 3 см, красный L — 4 см.">
         <g class="pen" transform="rotate(-5 106 100)">
           <path d="M30 120Q82 117 172 122L169 97 29 101 26 119" class="marker" filter="url(#pencil)"/>
