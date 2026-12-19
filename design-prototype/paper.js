@@ -242,6 +242,7 @@ function question(form, check, reset = () => {}) {
     if (reviewing) {
       result(form, check());
       action.focus({preventScroll:true});
+      action.parentElement.scrollIntoView({block:'nearest'});
     } else {
       form.reset();
       form.querySelector('[aria-invalid]')?.removeAttribute('aria-invalid');
@@ -254,15 +255,43 @@ function question(form, check, reset = () => {}) {
   };
 }
 
+function shuffled(items) {
+  const copy = [...items];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function correctItem(item, correct, selected = true) {
+  const sign = document.createElement('span');
+  sign.className = 'correction';
+  sign.dataset.correct = correct;
+  sign.setAttribute('role', 'img');
+  sign.setAttribute('aria-label', correct ? 'Правильно' : 'Неправильно');
+  sign.textContent = selected ? (correct ? '✓' : '✗') : (correct ? '+' : '−');
+  item.prepend(sign);
+}
+
 for (const form of [$('#single'), $('#multiple')]) {
-  const options = [...form.querySelectorAll('input')];
+  const list = form.querySelector('.options');
+  const options = [...list.querySelectorAll('input')];
+  for (const label of list.children) label.append($('#oval').content.cloneNode(true));
+  function shuffleOptions() {
+    list.append(...shuffled(list.children));
+  }
+  shuffleOptions();
   const correct = options.filter(input => input.hasAttribute('data-correct'));
   question(form, () => {
+    for (const input of options) {
+      correctItem(input.parentElement, correct.includes(input), input.checked);
+    }
     const hits = correct.filter(input => input.checked).length;
     if (form.id === 'single') return hits === 1;
     const mistakes = options.filter(input => input.checked).length - hits;
     return points(hits, correct.length, mistakes, options.length - correct.length);
-  });
+  }, shuffleOptions);
 }
 
 const mark = $('#mark');

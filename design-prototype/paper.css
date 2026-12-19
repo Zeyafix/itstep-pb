@@ -248,12 +248,32 @@ legend,.question>label,.prompt{font-weight:650;padding:0;line-height:1.4;font-si
 fieldset p{margin-top:8px}
 .options,.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .options,.controls{margin-top:18px}
+.options{gap:12px 10px}
 .options label{
-  display:flex;align-items:center;gap:9px;justify-content:center;padding:8px 12px;min-width:68px;
-  border-radius:4px;background:var(--paper);border:1px solid var(--line);cursor:pointer
+  position:relative;display:grid;place-items:center;min-width:52px;min-height:48px;
+  padding:3px 15px;margin-left:24px;color:var(--pencil);font:650 27px/1.2 var(--hand)
 }
-.options label:has(:checked){border-color:var(--pen);box-shadow:inset 0 0 0 1px var(--pen)}
-.options input{margin:0;width:18px;height:18px;accent-color:var(--accent);cursor:pointer}
+.options input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0}
+.options input:enabled{cursor:pointer}
+.options label:has(:focus-visible){outline:2px dashed var(--pen);outline-offset:3px}
+.options svg{
+  position:absolute;inset:0;width:100%;height:100%;pointer-events:none;
+  fill:none;stroke:var(--pen);stroke-linecap:round;stroke-width:2;
+  opacity:0;transition:opacity .2s
+}
+.options path{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .3s ease-out}
+.options label:has(input:enabled:not(:checked)):is(:hover,:focus-within):before{
+  content:"";position:absolute;inset:3px;border:2px solid var(--pen);opacity:.3;
+  border-radius:55% 50% 60% 52%;transform:rotate(-3deg);pointer-events:none
+}
+.options label:has(input:checked) svg{opacity:1}
+.options label:has(input:checked) path{stroke-dashoffset:0}
+.correction{
+  position:absolute;left:0;top:50%;transform:translateY(-50%);color:var(--negative);
+  font:700 21px/1 "Segoe UI Symbol",sans-serif;animation:write .3s ease-out;pointer-events:none
+}
+.options .correction{left:-23px}
+.correction[data-correct=true]{color:var(--positive)}
 #mark{padding:8px 12px;width:215px;max-width:100%;min-width:0;min-height:48px;background:var(--paper);border:1px solid var(--quiet);border-radius:4px}
 .answer{
   display:flex;flex-wrap:wrap;gap:6px 20px;align-items:center;
@@ -266,7 +286,7 @@ fieldset p{margin-top:8px}
 .reviewing .answer span:first-child{animation:erase .18s backwards}
 .reviewing .answer span+span{animation:write .3s .18s backwards}
 @keyframes erase{from{visibility:visible;clip-path:inset(0)}to{visibility:visible;clip-path:inset(0 100% 0 0)}}
-.reviewing :disabled{opacity:1;-webkit-text-fill-color:currentColor}
+.reviewing button:disabled{opacity:1}
 .feedback:empty{position:absolute}
 .feedback[data-verdict=right]{color:var(--positive)}
 .feedback[data-verdict=wrong]{color:var(--negative)}
