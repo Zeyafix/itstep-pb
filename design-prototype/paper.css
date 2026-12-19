@@ -4,7 +4,7 @@
 }
 :root {
   color-scheme:light;
-  --paper:#fffdf4; --sheet:#f5f8f7; --desk:#936443; --edge:#b6ab96;
+  --paper:#fffdf4; --sheet:#f5f8f7; --desk:#936443; --grain:url("grain.svg"); --edge:#b6ab96;
   --lamp:#ffedbcbd; --shade:#461e0b80; --glow:#fffef9; --falloff:#8a53132b;
   --shadow:#301b105e; --slip:#fffdf5;
   --ink:#172f3a; --quiet:#4d6367; --pencil:#596269; --pen:#224f9e;
@@ -13,11 +13,11 @@
   --positive:#177046; --negative:#b62e38; --func:#835229; --digit:#8d3261;
   --hand:Caveat,"Segoe Print","Comic Sans MS","Bradley Hand",cursive;
   --mono:Consolas,"Liberation Mono",monospace;
-  --bar:66px; --tabs:clamp(164px,15vw,216px); --gap:clamp(26px,4vh,38px); --space:clamp(26px,3vw,34px);
+  --bar:66px; --tabs:clamp(164px,15vw,216px); --gap:clamp(34px,4.8vh,48px); --space:clamp(26px,3vw,34px);
 }
 :root[data-theme=dark] {
   color-scheme:dark;
-  --paper:#2b2b32; --sheet:#232329; --desk:#392e29; --edge:#191820;
+  --paper:#2b2b32; --sheet:#232329; --desk:#352d2b; --grain:none; --edge:#191820;
   --lamp:#96b7cc16; --shade:#080e18a1; --glow:#6261784a; --falloff:#10102142;
   --shadow:#030607a8; --slip:#45434b;
   --ink:#f4f1eb; --quiet:#c9c6ce; --pencil:#e2dfe8; --pen:#a3c9ff;
@@ -31,7 +31,7 @@ body{
   font:18px/1.58 "Segoe UI",Arial,sans-serif;color:var(--ink);overflow:hidden;
   background:
     radial-gradient(ellipse 75% 95% at 22% 9%,var(--lamp),transparent 74%,var(--shade) 124%),
-    url("grain.svg") center/cover no-repeat,
+    var(--grain) center/cover no-repeat,
     var(--desk);
   overflow-wrap:anywhere;
 }
@@ -85,50 +85,63 @@ header{
   70%{opacity:1;transform:translateY(5%)}
   100%{opacity:0;transform:translateY(-40%) rotate(-35deg)}
 }
-@keyframes slide{from{transform:translateX(-100%)}}
+/* The moving tab is clipped at the fixed edge of the page. */
+@keyframes slide{
+  from{translate:calc(var(--lip) - 100%) 0;clip-path:inset(0 0 0 100%)}
+  to{translate:0 0;clip-path:inset(-12px -12px -12px var(--lip))}
+}
 @keyframes write{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
 
 .icon{width:44px;height:44px;display:grid;place-items:center;border-radius:50%}
 .icon:hover{background:var(--grid)}
 .icon svg{width:24px;height:24px}
 .notebook{
-  --fold:clamp(48px,5.4vw,84px);--rim:17px;--reach:48px;
+  --fold:clamp(64px,7.5vw,118px);--rim:16px;--reach:48px;
+  --leather:url("hide.svg"),linear-gradient(145deg,#ffd09420,transparent 40%,#1c050452),var(--cover);
+  --lines:linear-gradient(color-mix(in srgb,var(--grid) 54%,transparent) 1px,transparent 1px) 0 0/100% 28px;
   position:relative;isolation:isolate;margin:var(--gap) auto;
   width:min(calc(100% - 2 * var(--tabs)),1056px);height:calc(100dvh - var(--bar) - 2 * var(--gap))
 }
-/* The leather and stitching sit under both stacks of pages. */
+/* The right cover rests on the desk. The left cover and pages pivot together. */
+.notebook:before,.notebook:after,.left-leaf,.left-leaf:before,.left-leaf:after{
+  content:"";position:absolute;pointer-events:none
+}
 .notebook:before,.notebook:after{
-  content:"";position:absolute;inset:calc(-1 * var(--rim));pointer-events:none;
-  border-radius:20px 25px 26px 20px
+  inset:calc(-1 * var(--rim));left:var(--fold);border-radius:0 24px 24px 0
 }
 .notebook:before{
-  background:
-    linear-gradient(90deg,#fff2,transparent 10px,#260e0640 18px,transparent 40px,
-      #19080595 calc(var(--fold) + var(--rim)),transparent calc(var(--fold) + 2 * var(--rim))),
-    url("hide.svg"),linear-gradient(145deg,#ffd09420,transparent 40%,#1c050452),var(--cover);
+  background:linear-gradient(90deg,#1c0905a1,transparent 38px),var(--leather);
   box-shadow:inset 1px 2px 3px #ffdfa67d,inset -2px -3px 4px #1a0604cc,
     0 3px 0 #31180e,2px 5px 5px #140e0ac9,8px 15px 18px var(--shadow),24px 30px 46px var(--shadow)
 }
-.notebook:after{
-  margin:6px;border-radius:16px;border:1px dashed #ffda9e96;box-shadow:0 1px 1px #1e0c0670
+.notebook:after,.left-leaf:after{
+  margin:calc(var(--rim) * .35);border:1px dashed #ffda9e96;border-left:none;
+  border-radius:0 17px 17px 0
+}
+.left-leaf{
+  inset-block:calc(-1 * var(--rim));right:calc(100% - var(--fold));
+  width:calc((var(--fold) + var(--rim)) / cos(45deg));
+  transform-origin:right center;transform:perspective(max(2350px,240dvh)) rotateY(45deg);
+  border-radius:22px 0 0 22px;background:linear-gradient(90deg,#33130729,#1c090593),var(--leather);
+  box-shadow:inset 2px 1px 4px #ffe9b470,-3px 3px 1px #2e160e,12px 18px 26px -6px var(--shadow)
+}
+.left-leaf:after{
+  inset:0;border-left:1px dashed #ffda9e96;border-right:none;border-radius:16px 0 0 16px
+}
+.left-leaf:before{
+  inset:var(--rim) 0 var(--rim) var(--rim);border-radius:11px 6px 5px 12px;
+  background:linear-gradient(90deg,#37210c26,#38221139 70%,#24150b5e 94%,#170d07ad),var(--lines),var(--paper);
+  box-shadow:-2px 1px var(--edge),-3px 2px var(--sheet),-5px 3px var(--edge),-6px 5px 4px #0006
 }
 main{
   position:relative;height:100%;margin-left:var(--fold);
-  border-radius:48px 11px 14px 48px / 12px 10px 14px 13px;
+  border-radius:8px 11px 14px 8px;
   background:
-    linear-gradient(90deg,#170d07a8,#4d321f42 9px,#4a35261c 22px,transparent 5%,transparent 96%,#4428130f),
+    linear-gradient(90deg,#170d078a,#4223082b 10px,#58341a10 30px,transparent 12%,transparent 96%,#4428130f),
     radial-gradient(ellipse at 16% 6%,var(--glow),transparent 51%,var(--falloff)),
-    linear-gradient(color-mix(in srgb,var(--grid) 54%,transparent) 1px,transparent 1px) 0 0/100% 28px,var(--paper);
+    var(--lines),var(--paper);
   box-shadow:1px 1px 2px var(--shadow),2px 2px var(--edge),3px 3px var(--sheet),
     4px 4px var(--edge),5px 5px var(--paper),6px 6px var(--edge),7px 8px 4px #0007
-}
-main:before{
-  content:"";position:absolute;right:100%;inset-block:0;width:var(--fold);
-  border-radius:10px 85% 85% 10px / 12px 16px 16px 12px;
-  background:
-    linear-gradient(90deg,#452e2021,transparent 16%,#fff2 34%,transparent 50%,#2815094d 88%,#1c0e07b8),
-    linear-gradient(var(--grid) 1px,transparent 1px) 0 0/100% 28px,var(--paper);
-  box-shadow:-1px 2px var(--edge),-3px 3px var(--sheet),-4px 5px var(--edge),-5px 7px 4px #0007
 }
 section{
   height:100%;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scroll-padding:16px;
@@ -141,7 +154,7 @@ section{
 }
 #titles{display:flex;flex-direction:column;align-items:start;gap:10px}
 .tabs button{
-  --tab:#f6d383;--depth:0;
+  --tab:#f6d383;--depth:0;--lip:calc(var(--depth) * 1px);
   position:relative;pointer-events:auto;display:flex;align-items:center;gap:8px;
   width:max-content;max-width:calc(100% - var(--depth) * 1px);min-height:46px;
   padding:9px 13px 9px calc(14px + var(--depth) * .7px);text-align:left;
@@ -152,7 +165,7 @@ section{
   z-index:calc(10 - var(--depth))
 }
 #titles button:not([aria-current]):after{
-  content:"";position:absolute;inset:0 auto 0 0;width:calc(var(--depth) * 1px);
+  content:"";position:absolute;inset:0 auto 0 0;width:var(--lip);
   background:repeating-linear-gradient(90deg,var(--sheet) 0 1px,var(--edge) 1px 2px);
   box-shadow:2px 0 calc(2px + var(--depth) * .5px) #25160973;
   pointer-events:none
@@ -317,6 +330,8 @@ fieldset p{margin-top:8px}
   display:flex;flex-wrap:wrap;gap:6px 20px;align-items:center;
   font:700 28px/1.18 var(--hand);color:var(--pencil)
 }
+/* Leave room below the result for the start of the newly opened block. */
+.reviewing:has(+ :not([hidden])) .answer{scroll-margin-bottom:min(22dvh,160px)}
 .answer button{display:grid;min-height:46px;padding:3px 5px;align-items:center;color:var(--pen)}
 .answer button span,.answer button:before{grid-area:1/1;border-bottom:2px solid currentColor;border-radius:0 0 48% 12%}
 .answer button:hover{color:var(--ink)}
@@ -413,7 +428,7 @@ figure.passed .next:disabled:after{content:"✓"}
   .tabs:has([aria-expanded=true]){width:min(248px,100%);left:auto;right:calc(-1 * var(--tabs));filter:drop-shadow(-4px 4px 10px #12171555)}
   [aria-expanded=false]+#titles span+span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
   [aria-expanded=false]+#titles button{width:100%;max-width:100%}
-  #titles button:not([aria-current]):after{width:calc(var(--depth) * .5px)}
+  #titles button{--lip:calc(var(--depth) * .5px)}
 }
 @media(max-width:700px){
   :root{--bar:58px;--space:25px}
@@ -424,7 +439,6 @@ figure.passed .next:disabled:after{content:"✓"}
   body{font-size:16px}
   :root{--tabs:38px;--gap:18px}
   .notebook{--fold:14px;--rim:9px;--reach:16px}
-  .notebook:after{margin:3px}
   #expand{width:34px;margin-left:auto}
   .tabs button{padding-inline:5px}
   section{padding:24px 20px 32px 12px}

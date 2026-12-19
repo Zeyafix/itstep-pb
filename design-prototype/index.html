@@ -50,6 +50,7 @@
     <button class="icon" id="theme" aria-label="Сменить тему"><svg><use href="#moon"/></svg></button>
   </header>
   <div class="notebook">
+    <div class="left-leaf" aria-hidden="true"></div>
     <nav class="tabs" aria-label="Разделы урока">
       <button id="expand" aria-expanded="false" aria-controls="titles" aria-label="Названия разделов"><svg><use href="#arrow"/></svg></button>
       <div id="titles"></div>
@@ -208,7 +209,7 @@ stamps = [<i>"S"</i>, <i>"M"</i>, <i>"L"</i>]</code></pre>
       <button class="complete primary" data-checkpoint id="notes-done">Завершить раздел <svg><use href="#arrow"/></svg></button>
     </section>
 
-    <section id="questions">
+    <section id="questions" data-sequential>
       <h2>Вопросы</h2>
       <form data-checkpoint class="note question" id="single">
         <h3><span>Вопрос</span> <b>Штамп <code>M</code></b></h3>
@@ -324,7 +325,7 @@ stamps = [<i>"S"</i>, <i>"M"</i>, <i>"L"</i>]</code></pre>
       </form>
     </section>
 
-    <section id="checkpoints">
+    <section id="checkpoints" data-sequential>
       <h2>Контрольные точки</h2>
       <div class="flow" id="start-demo" data-checkpoint>
         <h3>1. Кнопка</h3>

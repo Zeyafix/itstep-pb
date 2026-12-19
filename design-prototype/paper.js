@@ -39,6 +39,7 @@ tabs.onfocusout = event => {
 };
 
 const progressKey = 'paper-checkpoints-v2:' + location.pathname;
+const sequential = all('section[data-sequential]');
 const demo = all('#checkpoints .flow');
 const resetSteps = [];
 const completed = new Set();
@@ -90,6 +91,7 @@ function openSection(index, focus = true) {
     }
   });
   showTitles(false);
+  links[index].link.classList.remove('unlock');
   for (const block of sections[index].querySelectorAll('.table-wrap, pre')) updateTabStop(block);
   links[index].link.scrollIntoView({block:'nearest'});
   if (focus) sections[index].focus({preventScroll:true});
@@ -128,15 +130,18 @@ function updateProgress(animate = false) {
       next.circle.title + '. Закрыто. Пройдено точек ' + count + ' из ' + points.length);
   });
 
-  // Only the final demonstration reveals its steps in sequence.
-  demo.forEach((point, i) => {
-    point.hidden = i > 0 && !completed.has(demo[i - 1].id);
-  });
+  // Keep the first unanswered checkpoint and all preceding material visible.
+  for (const section of sequential) {
+    let blocked = false;
+    for (const block of section.children) {
+      block.hidden = blocked;
+      if (block.hasAttribute('data-checkpoint') && !completed.has(block.id)) blocked = true;
+    }
+  }
   const started = completed.has(demo[0].id);
   $('#open-diagram').disabled = started;
   $('#open-diagram span').textContent = started ? 'Схема открыта' : 'Открыть схему';
   $('#open-diagram').setAttribute('aria-expanded', String(started));
-  $('.finish').hidden = !completed.has(demo.at(-1).id);
 }
 updateProgress();
 openSection(0, false);
@@ -146,13 +151,18 @@ function saveProgress() {
 }
 
 function advance(point) {
-  if (!point || completed.has(point.id) || point.closest('section').hidden) return;
+  if (!point || completed.has(point.id) || point.closest('[hidden]')) return;
   completed.add(point.id);
   saveProgress();
   updateProgress(true);
-  if (!demo.includes(point)) return;
+  if (!point.parentElement.hasAttribute('data-sequential')) return;
   const target = point.nextElementSibling;
+  if (!target) return;
   target.classList.add('reveal');
+  if (point.matches('form')) {
+    $('#announcement').textContent = 'Открыт следующий вопрос';
+    return;
+  }
   target.tabIndex = -1;
   target.focus({preventScroll:true});
   target.scrollIntoView({block:'nearest', behavior:reduce.matches ? 'instant' : 'smooth'});
@@ -272,15 +282,19 @@ function question(form, check, reset = () => {}) {
   form.autocomplete = 'off';
   form.onsubmit = event => {
     event.preventDefault();
+    if (form.closest('[hidden]')) return;
     const reviewing = form.classList.toggle('reviewing');
     action.dataset.previous = action.textContent;
     action.firstElementChild.textContent = reviewing ? 'Сбросить' : 'Ответить';
     for (const control of controls) control.disabled = reviewing;
     if (reviewing) {
       result(form, check());
+      const reveal = form.nextElementSibling?.hidden;
       advance(form);
       action.focus({preventScroll:true});
-      action.parentElement.scrollIntoView({block:'nearest'});
+      action.parentElement.scrollIntoView({
+        block:'nearest', behavior:reveal && !reduce.matches ? 'smooth' : 'instant'
+      });
     } else {
       form.reset();
       form.querySelector('[aria-invalid]')?.removeAttribute('aria-invalid');
