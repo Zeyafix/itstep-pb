@@ -38,6 +38,25 @@ tabs.onfocusout = event => {
   if (!tabs.contains(event.relatedTarget)) showTitles(false);
 };
 
+// Start the landing when the sheet comes into view, even if unlocked off screen.
+const sheets = all('section > .note, section > figure');
+const arrivals = new IntersectionObserver(entries => {
+  for (const {target, isIntersecting} of entries) {
+    if (!isIntersecting) continue;
+    arrivals.unobserve(target);
+    if (!reduce.matches) target.classList.add('placing');
+  }
+});
+for (const sheet of sheets) arrivals.observe(sheet);
+for (const type of ['animationend', 'animationcancel']) {
+  document.addEventListener(type, event => {
+    if (event.animationName === 'place-sheet') event.target.classList.remove('placing');
+  });
+}
+reduce.addEventListener('change', () => {
+  if (reduce.matches) for (const sheet of all('.placing')) sheet.classList.remove('placing');
+});
+
 const progressKey = 'paper-checkpoints-v2:' + location.pathname;
 const sequential = all('section[data-sequential]');
 const demo = all('#checkpoints .flow');
@@ -163,7 +182,7 @@ function advance(point) {
   if (!point.parentElement.hasAttribute('data-sequential')) return;
   const target = point.nextElementSibling;
   if (!target) return;
-  target.classList.add('reveal');
+  if (!reduce.matches && !sheets.includes(target)) target.classList.add('placing');
   if (point.matches('form')) {
     $('#announcement').textContent = 'Открыт следующий вопрос';
     return;
@@ -197,7 +216,8 @@ $('#confirm-reset').onclick = () => {
   try { localStorage.removeItem(progressKey) } catch { saveProgress() }
   for (const form of all('form.question')) form.reset();
   for (const {reset} of resetSteps) reset();
-  for (const block of all('.reveal')) block.classList.remove('reveal');
+  for (const block of all('.placing')) block.classList.remove('placing');
+  for (const sheet of sheets) arrivals.observe(sheet);
   for (const section of sections) section.setAttribute('data-restart', '');
   updateProgress();
   openSection(0);
