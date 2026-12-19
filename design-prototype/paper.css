@@ -73,7 +73,17 @@ header{
   box-shadow:0 2px 8px #081d231f;border-bottom:1px solid var(--line)
 }
 #theme{position:absolute;right:16px}
-#route{display:flex;align-items:center;width:min(560px,100% - 100px)}
+#reset-progress{position:absolute;right:64px}
+#reset-dialog{
+  color:var(--ink);background:var(--paper);border:1px solid var(--edge);border-radius:9px;
+  padding:clamp(16px,5vw,28px);width:min(430px,100% - 28px);box-shadow:var(--book-shadow)
+}
+#reset-dialog::backdrop{background:#100c19a1}
+#reset-title{font:700 32px/1.1 var(--hand);color:var(--pen)}
+#reset-description{font-size:16px;margin:14px 0 22px}
+#reset-dialog>div{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px}
+#confirm-reset{background:var(--negative);border-color:var(--negative)}
+#route{display:flex;align-items:center;width:min(560px,100% - 188px)}
 #route>span{
   height:3px;flex:1;background:var(--line);position:relative
 }
@@ -438,6 +448,7 @@ fieldset p{margin-top:8px}
 .flow{gap:16px}
 .complete:disabled{color:var(--positive);border-color:currentColor;background:none}
 button.complete:disabled{opacity:1}
+.complete:disabled svg{display:none}
 .flow.passed h3:after,.walk.passed .step:after{content:" ✓";color:var(--positive)}
 figure.passed .next:disabled{opacity:1;background:var(--positive);border-color:var(--positive)}
 figure.passed .next:disabled svg{display:none}
@@ -515,8 +526,11 @@ figure.passed .next:disabled:after{content:"✓"}
 @media(max-width:700px){
   :root{--bar:58px;--space:25px}
   header{padding:0 8px}
-  #theme{right:3px}
-  #route{width:calc(100% - 48px);max-width:440px;margin-right:36px}
+  header .icon{width:40px;height:40px}
+  header .icon svg{width:21px;height:21px}
+  #theme{right:2px}
+  #reset-progress{right:42px}
+  #route{width:calc(100% - 82px);max-width:440px;margin-right:80px}
   #route button{font-size:15px}
   body{font-size:16px}
   :root{--tabs:38px;--gap:18px}
@@ -554,6 +568,7 @@ figure.passed .next:disabled:after{content:"✓"}
   .controls svg{width:16px}
 }
 @media(max-width:380px){
+  #reset-dialog button{padding-inline:12px}
   .controls button{font-size:13px}
   .controls svg{display:none}
   #pairs{padding-inline:8px}

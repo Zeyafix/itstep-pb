@@ -47,8 +47,19 @@
     <div class="sr" role="status" id="announcement"></div>
     <h1 class="sr">Образцы блоков</h1>
     <nav id="route" aria-label="Ход урока"></nav>
+    <button class="icon" id="reset-progress" title="Сбросить прогресс урока" aria-label="Сбросить прогресс урока" aria-haspopup="dialog">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M3.3 10a9 9 0 1 1 .7 6"/></svg>
+    </button>
     <button class="icon" id="theme" aria-label="Сменить тему"><svg><use href="#moon"/></svg></button>
   </header>
+  <dialog id="reset-dialog" aria-labelledby="reset-title" aria-describedby="reset-description">
+    <h2 id="reset-title">Сбросить прогресс урока?</h2>
+    <p id="reset-description">Все ответы и пройденные контрольные точки будут удалены. Урок начнётся с первого раздела.</p>
+    <div>
+      <button class="secondary" id="cancel-reset" autofocus>Отмена</button>
+      <button class="primary" id="confirm-reset">Сбросить</button>
+    </div>
+  </dialog>
   <div class="notebook">
     <div class="left-leaf" aria-hidden="true"></div>
     <div class="page-bend" aria-hidden="true">

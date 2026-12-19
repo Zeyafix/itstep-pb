@@ -91,6 +91,11 @@ function openSection(index, focus = true) {
     }
   });
   showTitles(false);
+  // Hidden sections only accept a scroll position once they have a layout.
+  if (sections[index].hasAttribute('data-restart')) {
+    sections[index].scrollTop = 0;
+    sections[index].removeAttribute('data-restart');
+  }
   links[index].link.classList.remove('unlock');
   for (const block of sections[index].querySelectorAll('.table-wrap, pre')) updateTabStop(block);
   links[index].link.scrollIntoView({block:'nearest'});
@@ -119,9 +124,9 @@ function updateProgress(animate = false) {
     for (const point of points) {
       const done = completed.has(point.id);
       point.classList.toggle('passed', done);
-      if (done && point.matches('.complete')) {
-        point.textContent = 'Раздел пройден ✓';
-        point.disabled = true;
+      if (point.matches('.complete')) {
+        point.firstChild.textContent = done ? 'Раздел пройден ✓' : 'Завершить раздел';
+        point.disabled = done;
       }
     }
     available = available && count === points.length;
@@ -179,8 +184,24 @@ $('#reset').onclick = () => {
   for (const point of demo) completed.delete(point.id);
   saveProgress();
   updateProgress();
-  for (const reset of resetSteps) reset();
+  for (const {point, reset} of resetSteps) if (demo.includes(point)) reset();
   $('#open-diagram').focus();
+};
+
+const resetDialog = $('#reset-dialog');
+$('#reset-progress').onclick = () => resetDialog.showModal();
+$('#cancel-reset').onclick = () => resetDialog.close();
+$('#confirm-reset').onclick = () => {
+  resetDialog.close();
+  completed.clear();
+  try { localStorage.removeItem(progressKey) } catch { saveProgress() }
+  for (const form of all('form.question')) form.reset();
+  for (const {reset} of resetSteps) reset();
+  for (const block of all('.reveal')) block.classList.remove('reveal');
+  for (const section of sections) section.setAttribute('data-restart', '');
+  updateProgress();
+  openSection(0);
+  $('#announcement').textContent = 'Прогресс урока сброшен';
 };
 
 function addSteps(block, first, last, render) {
@@ -210,7 +231,7 @@ function addSteps(block, first, last, render) {
       advance(point);
     }
   };
-  if (demo.includes(point)) resetSteps.push(() => show(first));
+  resetSteps.push({point, reset:() => show(first)});
   show(point?.classList.contains('passed') ? last : first);
 }
 
@@ -280,14 +301,24 @@ function question(form, check, reset = () => {}) {
   const status = form.querySelector('.feedback');
   const controls = form.querySelectorAll('input, button[type=button]');
   form.autocomplete = 'off';
+  form.onreset = () => {
+    form.classList.remove('reviewing');
+    action.firstElementChild.textContent = 'Ответить';
+    for (const control of controls) control.disabled = false;
+    form.querySelector('[aria-invalid]')?.removeAttribute('aria-invalid');
+    form.querySelectorAll('.correction').forEach(mark => mark.remove());
+    status.textContent = '';
+    delete status.dataset.verdict;
+    reset();
+  };
   form.onsubmit = event => {
     event.preventDefault();
     if (form.closest('[hidden]')) return;
-    const reviewing = form.classList.toggle('reviewing');
     action.dataset.previous = action.textContent;
-    action.firstElementChild.textContent = reviewing ? 'Сбросить' : 'Ответить';
-    for (const control of controls) control.disabled = reviewing;
-    if (reviewing) {
+    if (!form.classList.contains('reviewing')) {
+      form.classList.add('reviewing');
+      action.firstElementChild.textContent = 'Сбросить';
+      for (const control of controls) control.disabled = true;
       result(form, check());
       const reveal = form.nextElementSibling?.hidden;
       advance(form);
@@ -297,11 +328,6 @@ function question(form, check, reset = () => {}) {
       });
     } else {
       form.reset();
-      form.querySelector('[aria-invalid]')?.removeAttribute('aria-invalid');
-      form.querySelectorAll('.correction').forEach(mark => mark.remove());
-      status.textContent = '';
-      delete status.dataset.verdict;
-      reset();
       form.querySelector('input, button[type=button]:enabled:not(.copy)').focus();
     }
   };
