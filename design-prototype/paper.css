@@ -1,3 +1,7 @@
+@font-face{
+  font-family:Caveat;src:url("fonts/Caveat.ttf") format("truetype");
+  font-weight:400 700;font-display:swap
+}
 :root {
   color-scheme:light;
   --paper:#fffdf4; --sheet:#f5f8f7; --desk:#936443; --edge:#b6ab96;
@@ -7,7 +11,7 @@
   --line:#19394333; --grid:#366d8b24; --rule:#e3746c80; --marker:#ffe368;
   --cover:#163f3b; --accent:#2558a8; --button:#fff;
   --positive:#177046; --negative:#b62e38; --func:#835229; --digit:#8d3261;
-  --hand:"Segoe Print","Comic Sans MS","Bradley Hand",cursive;
+  --hand:Caveat,"Segoe Print","Comic Sans MS","Bradley Hand",cursive;
   --mono:Consolas,"Liberation Mono",monospace;
   --bar:66px; --tabs:222px; --gap:clamp(16px,3vh,30px); --space:clamp(26px,3vw,34px);
 }
@@ -120,8 +124,8 @@ section:focus-visible{outline-offset:-4px}
 section>*{flex:none;min-width:0}
 section,.flow,.finish{display:flex;flex-direction:column;gap:var(--space);align-items:stretch}
 section h2{
-  font:700 clamp(30px,3.1vw,42px)/1.17 Georgia,serif;
-  letter-spacing:-.028em;display:flex;gap:17px;align-items:center
+  font:700 clamp(36px,3.6vw,52px)/1.06 var(--hand);color:var(--pen);
+  display:flex;gap:17px;align-items:center
 }
 section h2 span{
   font:700 .78em/1.2 var(--hand);color:var(--pen);display:grid;place-items:center;
@@ -176,7 +180,7 @@ figcaption{font-size:15px;line-height:1.5;color:var(--quiet);margin-top:11px;tex
   clip-path:polygon(1% 5%,99% 0,97% 22%,100% 47%,98% 98%,0 100%,3% 65%,0 38%)
 }
 .note h3 code{font-weight:600}
-.note h3:after{content:"";flex:1;height:1px;background:linear-gradient(to right,var(--tint),transparent)}
+.question h3:after{content:"";flex:1;height:1px;background:linear-gradient(to right,var(--tint),transparent)}
 .primary,.secondary{
   display:inline-flex;align-items:center;justify-content:center;gap:13px;
   padding:12px 21px;border-radius:5px;align-self:flex-start;
@@ -281,7 +285,7 @@ button[draggable=true]{cursor:grab}
   .notebook:before{left:-10px;right:calc(var(--tabs) - 5px)}
   main:before{left:-14px;transform:scaleX(.56);transform-origin:left}
   section{--gutter:25px;padding:24px 12px 32px var(--gutter);background:none;scrollbar-gutter:auto}
-  section h2{gap:9px;font-size:26px;align-items:flex-start;padding-right:4px}
+  section h2{gap:9px;font-size:32px;align-items:flex-start;padding-right:4px}
   .note{padding:17px 15px;font-size:16px}
   .note h3{gap:8px}
   .sketch{background-size:14px 14px}
@@ -306,6 +310,8 @@ button[draggable=true]{cursor:grab}
   .controls button{font-size:13px}
   .controls svg{display:none}
   .entry>*{flex-grow:1}
+  section h2{display:block;font-size:28px;text-wrap:pretty}
+  section h2 span{float:left;margin:0 9px 2px 0}
   h1{font-size:17px}
 }
 @media(prefers-reduced-motion:reduce){
