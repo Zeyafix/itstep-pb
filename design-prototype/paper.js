@@ -346,22 +346,34 @@ function placements(form, source, target, move) {
   return () => select(null);
 }
 
+function gradeItems(items, matches, markTarget = item => item) {
+  let correct = 0;
+  items.forEach((item, index) => {
+    const match = matches(item, index);
+    showMark(markTarget(item), match);
+    if (match) correct++;
+  });
+  return points(correct, items.length);
+}
+
 const groups = $('#groups');
 const groupItems = all('[data-group]');
 const clearGroup = placements(groups, '[data-group]', '[data-bin]', (item, bin) => bin.append(item));
 question(groups, () => {
   clearGroup();
-  let correct = 0;
-  for (const item of groupItems) {
-    const matches = item.dataset.group === item.parentElement.dataset.bin;
-    showMark(item, matches);
-    if (matches) correct++;
-  }
-  return points(correct, groupItems.length);
+  return gradeItems(groupItems, item => item.dataset.group === item.parentElement.dataset.bin);
 }, () => groups.querySelector('.pool').append(...groupItems));
 
 const pairs = $('#pairs');
+const matches = pairs.querySelector('.matches');
+const rows = [...matches.children];
 const colors = all('[data-color]');
+function shufflePairs() {
+  matches.append(...shuffled(rows));
+  const slips = shuffled(colors);
+  [...matches.children].forEach((row, i) => row.append(slips[i]));
+}
+shufflePairs();
 const clearPair = placements(pairs, '[data-color]', '[data-pair]', (item, row) => {
   const original = item.parentElement;
   if (row === original) return;
@@ -370,9 +382,10 @@ const clearPair = placements(pairs, '[data-color]', '[data-pair]', (item, row) =
 });
 question(pairs, () => {
   clearPair();
-  const correct = colors.filter(item => item.dataset.color === item.parentElement.dataset.pair);
-  return points(correct.length, colors.length);
-}, () => all('[data-pair]').forEach((row, i) => row.append(colors[i])));
+  return gradeItems(rows,
+    row => row.dataset.pair === row.querySelector('[data-color]').dataset.color,
+    row => row.firstElementChild);
+}, shufflePairs);
 
 const order = $('#order');
 const sequence = order.querySelector('ol');
