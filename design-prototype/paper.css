@@ -344,7 +344,11 @@ section>:is(figure,.note)::before,section>:is(figure,.note)::after{
   background:linear-gradient(105deg,#fff3,transparent 32%,#fff2 49%,transparent 65%),
     repeating-linear-gradient(89deg,#ffffff12 0 1px,#6657290d 1px 3px),var(--tape);
   box-shadow:inset 0 1px #fff5,inset 0 -1px #6c512128;
-  clip-path:polygon(1% 0,99% 0,97% 21%,100% 45%,98% 74%,100% 100%,0 100%,2% 74%,0 55%,3% 31%)
+  /* Match the vertices of the lifted strip so both edges can flatten smoothly. */
+  clip-path:polygon(1% 0,17% 0,33% 0,50% 0,67% 0,83% 0,99% 0,
+    97% 21%,100% 45%,98% 74%,
+    100% 100%,83% 100%,67% 100%,50% 100%,33% 100%,17% 100%,0 100%,
+    2% 74%,0 55%,3% 31%)
 }
 section>:is(figure,.note)::before{content:"";top:0;left:46%;rotate:-3deg}
 section>:is(figure,.note):nth-child(6n+2)::before{left:21%;rotate:-6deg;width:var(--corner)}
@@ -575,18 +579,20 @@ figure.passed .next:disabled:after{content:"✓"}
 .waiting{opacity:0;pointer-events:none}
 .bending{filter:url(#paper-bend)}
 .placing{
-  --drift:9px;--rise:-12px;--tilt:-.8deg;--duration:.88s;
+  --drift:9px;--rise:-12px;--tilt:-.8deg;--duration:1s;
   animation:place-sheet var(--duration) both
 }
-.placing:nth-child(4n+1){--drift:-11px;--rise:-6px;--tilt:1deg;--duration:.95s}
-.placing:nth-child(4n+2){--drift:4px;--rise:-18px;--tilt:.4deg;--duration:.9s}
-.placing:nth-child(4n+3){--drift:-6px;--tilt:-1.1deg;--duration:.83s}
+.placing:nth-child(4n+1){--drift:-11px;--rise:-6px;--tilt:1deg;--duration:1.07s}
+.placing:nth-child(4n+2){--drift:4px;--rise:-18px;--tilt:.4deg;--duration:1.02s}
+.placing:nth-child(4n+3){--drift:-6px;--tilt:-1.1deg;--duration:.95s}
 section>.placing::before,section>.placing::after{
-  animation:press-tape .24s .44s ease-out both;transform-origin:left center
+  --tape-tilt:calc(var(--tilt) * 5);
+  animation:press-tape .36s .44s cubic-bezier(.32,0,.3,1) backwards
 }
-section>.placing::after{animation-delay:calc(var(--duration) - .25s);transform-origin:right center}
-section>.placing:nth-child(odd)::before{transform-origin:right center}
-section>.placing:nth-child(odd)::after{transform-origin:left center}
+section>.placing::after{
+  --tape-tilt:calc(var(--tilt) * -5);
+  animation-delay:calc(var(--duration) - .38s)
+}
 @keyframes place-sheet{
   0%{
     transform:translate(var(--drift),var(--rise)) rotate(var(--tilt));
@@ -596,10 +602,14 @@ section>.placing:nth-child(odd)::after{transform-origin:left center}
   44%{transform:none}
 }
 @keyframes press-tape{
-  0%{transform:translateY(-5px) scaleX(.12) skewY(-6deg);opacity:0}
-  30%{opacity:1}
-  75%{transform:scaleX(.94) skewY(-1deg)}
-  100%{transform:none}
+  0%{
+    opacity:0;transform:translateY(-12px) rotate(var(--tape-tilt)) scaleY(1.5);
+    clip-path:polygon(1% 0,17% 17%,33% 28%,50% 32%,67% 30%,83% 22%,99% 8%,
+      97% 22%,100% 39%,98% 58%,
+      100% 76%,83% 90%,67% 98%,50% 100%,33% 96%,17% 85%,0 68%,
+      2% 50%,0 37%,3% 21%)
+  }
+  24%{opacity:1}
 }
 @media(max-width:1020px){
   :root{--tabs:52px}
