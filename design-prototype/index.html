@@ -22,8 +22,8 @@
     <defs>
       <symbol id="moon" viewBox="0 0 24 24"><path d="M10 2a10 10 0 1 0 12 12A9.5 9.5 0 0 1 10 2Z"/></symbol>
       <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></symbol>
-      <symbol id="arrow" viewBox="0 0 24 24"><path d="M2 12h19m-7-7 7 7-7 7"/></symbol>
-      <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="14" rx="2"/><path d="M5 16H3V2h12v3"/></symbol>
+      <symbol id="arrow" viewBox="0 0 24 24"><path d="M2 13Q10 11 21 12M14 5Q17 9 22 12L14 19"/></symbol>
+      <symbol id="copy" viewBox="0 0 24 24"><path d="M5 17 2 16 4 2 16 3 16 5M8 8 20 7 21 21 9 22 8 8ZM11 12 17 11.5M12 16 17 15.5"/></symbol>
       <filter id="paper-bend" x="-15%" y="-25%" width="130%" height="150%" color-interpolation-filters="sRGB">
         <feImage id="bend-map" preserveAspectRatio="none" result="curve"/>
         <feDisplacementMap id="bend-depth" in="SourceGraphic" in2="curve" scale="0"
@@ -101,7 +101,10 @@
       <p>Издалека лучше всего виден <strong>крупный квадрат</strong>. Вблизи заметен даже <strong>самый тонкий штрих</strong> у его края.</p>
       <p>Внизу оставили две строки для подписи. На одной указали <u>номер тиража</u>, на другой — <u>дату печати</u>.</p>
       <p>На обороте листа стоит короткая метка <code>S</code>. Такой же знак есть в имени файла <code>stamp_S.svg</code> и в строке <code>size = "S"</code>.</p>
-      <button class="complete primary" data-checkpoint id="text-done">Завершить раздел <svg><use href="#arrow"/></svg></button>
+      <div class="checkpoint-note">
+        <span class="stamp" aria-hidden="true">Пройдено!</span>
+        <button class="complete" data-checkpoint id="text-done"><span>Завершить раздел <svg><use href="#arrow"/></svg></span></button>
+      </div>
     </section>
 
     <section id="lists">
@@ -149,7 +152,10 @@
           </tbody>
         </table>
       </div>
-      <button class="complete primary" data-checkpoint id="lists-done">Завершить раздел <svg><use href="#arrow"/></svg></button>
+      <div class="checkpoint-note">
+        <span class="stamp" aria-hidden="true">Пройдено!</span>
+        <button class="complete" data-checkpoint id="lists-done"><span>Завершить раздел <svg><use href="#arrow"/></svg></span></button>
+      </div>
     </section>
 
     <section id="diagrams">
@@ -176,7 +182,7 @@
         <pre><code>sizes = [<i>2</i>, <i>3</i>, <i>4</i>]
 <b>for</b> size <b>in</b> sizes:
     <em>print</em>(size, <i>"см"</i>)</code></pre>
-        <div class="terminal"><strong>Терминал</strong><pre>2 см
+        <div class="terminal" role="group" aria-label="Результат выполнения"><pre>2 см
 3 см
 4 см</pre></div>
       </div>
@@ -185,7 +191,7 @@
           <pre><code><span data-output="S 20 мм"><em>print</em>(<i>"S"</i>, <i>2</i> * <i>10</i>, <i>"мм"</i>)</span>
 <span data-output="M 30 мм"><em>print</em>(<i>"M"</i>, <i>3</i> * <i>10</i>, <i>"мм"</i>)</span>
 <span data-output="L 40 мм"><em>print</em>(<i>"L"</i>, <i>4</i> * <i>10</i>, <i>"мм"</i>)</span></code></pre>
-          <div class="terminal"><strong>Терминал</strong><pre></pre></div>
+          <div class="terminal" role="group" aria-label="Результат выполнения"><pre></pre></div>
         </div>
       </div>
     </section>
@@ -232,7 +238,7 @@ stamps = [<i>"S"</i>, <i>"M"</i>, <i>"L"</i>]</code></pre>
             <pre><code><span data-output="M"><em>print</em>(<i>"M"</i>)</span>
 <span data-output="Зелёный"><em>print</em>(<i>"Зелёный"</i>)</span>
 <span data-output="3 см"><em>print</em>(<i>3</i>, <i>"см"</i>)</span></code></pre>
-            <div class="terminal"><strong>Терминал</strong><pre></pre></div>
+            <div class="terminal" role="group" aria-label="Результат выполнения"><pre></pre></div>
           </div>
         </div>
       </aside>
@@ -241,16 +247,19 @@ stamps = [<i>"S"</i>, <i>"M"</i>, <i>"L"</i>]</code></pre>
         <p>На этикетке большого штампа остался размер маленького.</p>
         <div class="editor">
           <pre><code><em>print</em>(<i>"L"</i>, <i>2</i>, <i>"см"</i>)</code></pre>
-          <div class="terminal"><strong>Терминал</strong><pre>L 2 см</pre></div>
+          <div class="terminal" role="group" aria-label="Результат выполнения"><pre>L 2 см</pre></div>
         </div>
       </aside>
-      <button class="complete primary" data-checkpoint id="notes-done">Завершить раздел <svg><use href="#arrow"/></svg></button>
+      <div class="checkpoint-note">
+        <span class="stamp" aria-hidden="true">Пройдено!</span>
+        <button class="complete" data-checkpoint id="notes-done"><span>Завершить раздел <svg><use href="#arrow"/></svg></span></button>
+      </div>
     </section>
 
     <section id="questions" data-sequential>
       <h2>Вопросы</h2>
       <form data-checkpoint class="note question" id="single">
-        <h3><span>Вопрос</span> <b>Штамп <code>M</code></b></h3>
+        <h3><span>Вопрос</span></h3>
         <figure data-diagram="static"><figcaption>Три оттиска в порядке увеличения размера.</figcaption></figure>
         <fieldset>
           <legend>Какого цвета средний квадрат?</legend>
@@ -262,12 +271,12 @@ stamps = [<i>"S"</i>, <i>"M"</i>, <i>"L"</i>]</code></pre>
           </div>
         </fieldset>
         <div class="answer">
-          <button type="submit"><span>Ответить</span></button>
+          <button class="primary" type="submit"><span>Ответить</span></button>
           <p class="feedback" role="status"></p>
         </div>
       </form>
       <form data-checkpoint class="note question" id="multiple">
-        <h3><span>Вопрос</span> <b>Набор <code>AZ-026</code></b></h3>
+        <h3><span>Вопрос</span></h3>
         <p>Для пробной печати подготовили три штампа.</p>
         <ul>
           <li>Маленький — <code>S</code>.</li>
@@ -288,24 +297,24 @@ stamps = [<i>"S"</i>, <i>"M"</i>, <i>"L"</i>]</code></pre>
           </div>
         </fieldset>
         <div class="answer">
-          <button type="submit"><span>Ответить</span></button>
+          <button class="primary" type="submit"><span>Ответить</span></button>
           <p class="feedback" role="status"></p>
         </div>
       </form>
       <form data-checkpoint class="note question" id="entry">
-        <h3><span>Вопрос</span> <b>Вывод <code>print()</code></b></h3>
+        <h3><span>Вопрос</span></h3>
         <div class="editor">
           <pre><code><em>print</em>(<i>"AZ-026"</i>)</code></pre>
         </div>
         <label for="mark">Какая метка появится в терминале?</label>
         <input id="mark" type="text" autocapitalize="off" spellcheck="false" autocomplete="off" placeholder="Метка без кавычек" data-answer="AZ-026" aria-describedby="result">
         <div class="answer">
-          <button type="submit"><span>Ответить</span></button>
+          <button class="primary" type="submit"><span>Ответить</span></button>
           <p class="feedback" role="status" id="result"></p>
         </div>
       </form>
       <form data-checkpoint class="note question" id="groups">
-        <h3><span>Вопрос</span> <b>Размеры <code>S</code>, <code>M</code>, <code>L</code></b></h3>
+        <h3><span>Вопрос</span></h3>
         <p class="prompt">Разложите карточки по размерам штампов.</p>
         <div class="table-wrap">
           <table aria-label="Размеры штампов">
@@ -328,12 +337,12 @@ stamps = [<i>"S"</i>, <i>"M"</i>, <i>"L"</i>]</code></pre>
           <div data-bin="L"><span>L</span></div>
         </div>
         <div class="answer">
-          <button type="submit"><span>Ответить</span></button>
+          <button class="primary" type="submit"><span>Ответить</span></button>
           <p class="feedback" role="status"></p>
         </div>
       </form>
       <form data-checkpoint class="note question" id="pairs">
-        <h3><span>Вопрос</span> <b>Цвета серии <code>AZ-026</code></b></h3>
+        <h3><span>Вопрос</span></h3>
         <p class="prompt">Сопоставьте каждый штамп с его цветом.</p>
         <p>Перетащите цвет в нужную строку. Две карточки поменяются местами.</p>
         <div class="matches">
@@ -342,12 +351,12 @@ stamps = [<i>"S"</i>, <i>"M"</i>, <i>"L"</i>]</code></pre>
           <div data-pair="L"><span>L · 4 см</span><button type="button" data-color="S">Синий</button></div>
         </div>
         <div class="answer">
-          <button type="submit"><span>Ответить</span></button>
+          <button class="primary" type="submit"><span>Ответить</span></button>
           <p class="feedback" role="status"></p>
         </div>
       </form>
       <form data-checkpoint class="note question" id="order">
-        <h3><span>Вопрос</span> <b>Тираж <code>01–04</code></b></h3>
+        <h3><span>Вопрос</span></h3>
         <p class="prompt">Расставьте листы по возрастанию номера.</p>
         <p>Перетащите каждый лист на нужное место.</p>
         <ol class="sequence">
@@ -357,7 +366,7 @@ stamps = [<i>"S"</i>, <i>"M"</i>, <i>"L"</i>]</code></pre>
           <li data-position="2"><button type="button">Лист 02</button></li>
         </ol>
         <div class="answer">
-          <button type="submit"><span>Ответить</span></button>
+          <button class="primary" type="submit"><span>Ответить</span></button>
           <p class="feedback" role="status"></p>
         </div>
       </form>
@@ -367,7 +376,10 @@ stamps = [<i>"S"</i>, <i>"M"</i>, <i>"L"</i>]</code></pre>
       <h2>Контрольные точки</h2>
       <div class="flow" id="start-demo" data-checkpoint>
         <h3>1. Кнопка</h3>
-        <button type="button" class="primary" id="open-diagram" aria-controls="last-diagram" aria-expanded="false"><span>Открыть схему</span><svg class="down"><use href="#arrow"/></svg></button>
+        <div class="checkpoint-note">
+          <span class="stamp" aria-hidden="true">Пройдено!</span>
+          <button type="button" class="complete" id="open-diagram" aria-controls="last-diagram" aria-expanded="false"><span>Открыть схему <svg class="down"><use href="#arrow"/></svg></span></button>
+        </div>
       </div>
       <div class="flow" id="last-diagram" data-checkpoint hidden>
         <h3>2. Последний оттиск</h3>
@@ -382,7 +394,7 @@ stamps = [<i>"S"</i>, <i>"M"</i>, <i>"L"</i>]</code></pre>
             <pre><code><span data-output="Лист 01"><em>print</em>(<i>"Лист 01"</i>)</span>
 <span data-output="Лист 02"><em>print</em>(<i>"Лист 02"</i>)</span>
 <span data-output="Готово"><em>print</em>(<i>"Готово"</i>)</span></code></pre>
-            <div class="terminal"><strong>Терминал</strong><pre></pre></div>
+            <div class="terminal" role="group" aria-label="Результат выполнения"><pre></pre></div>
           </div>
         </div>
       </div>

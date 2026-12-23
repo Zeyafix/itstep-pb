@@ -80,7 +80,7 @@ function settle(sheet) {
 function placeNext() {
   if (placing || reduce.matches) return;
   // Intersection records can arrive in any order. Read the page top to bottom.
-  const sheet = sheets.find(item => visibleSheets.has(item) && !item.closest('[hidden]'));
+  const sheet = sheets.find(item => visibleSheets.has(item) && !item.closest('[hidden], .reserved'));
   if (!sheet) return;
   placing = sheet;
   $('#bend-map').setAttribute('href', bends[sheets.indexOf(sheet) % bends.length]);
@@ -151,6 +151,7 @@ reduce.addEventListener('change', () => {
 const progressKey = 'paper-checkpoints-v2:' + location.pathname;
 const sequential = all('section[data-sequential]');
 const demo = all('#checkpoints .flow');
+const stickers = all('.complete');
 const resetSteps = [];
 const completed = new Set();
 let saved = [];
@@ -191,8 +192,28 @@ const links = sections.map((section, index) => {
   return {link, circle, points};
 });
 
-function openSection(index, focus = true) {
+let pageFade;
+let pendingReveal;
+async function openSection(index, focus = true) {
   if (links[index].circle.disabled) return;
+  const previous = sections.find(section => !section.hidden);
+  const next = sections[index];
+  const fade = focus && !reduce.matches && previous !== next;
+  const opacity = getComputedStyle(previous).opacity;
+  pageFade?.cancel();
+  pageFade = null;
+  previous.inert = false;
+  finishReveal();
+  showTitles(false);
+  if (fade) {
+    previous.inert = true;
+    const exit = previous.animate({opacity:[opacity, 0]}, {duration:180, easing:'ease-in', fill:'forwards'});
+    pageFade = exit;
+    await exit.finished.catch(() => {});
+    if (pageFade !== exit) return;
+    exit.cancel();
+    previous.inert = false;
+  }
   sections.forEach((section, i) => {
     section.hidden = i !== index;
     for (const button of [links[i].link, links[i].circle]) {
@@ -200,16 +221,16 @@ function openSection(index, focus = true) {
       else button.removeAttribute('aria-current');
     }
   });
-  showTitles(false);
   // Hidden sections only accept a scroll position once they have a layout.
-  if (sections[index].hasAttribute('data-restart')) {
-    sections[index].scrollTop = 0;
-    sections[index].removeAttribute('data-restart');
+  if (next.hasAttribute('data-restart')) {
+    next.scrollTop = 0;
+    next.removeAttribute('data-restart');
   }
   links[index].link.classList.remove('unlock');
-  for (const block of sections[index].querySelectorAll('.table-wrap, pre')) updateTabStop(block);
+  for (const block of next.querySelectorAll('.table-wrap, pre')) updateTabStop(block);
   links[index].link.scrollIntoView({block:'nearest'});
-  if (focus) sections[index].focus({preventScroll:true});
+  if (focus) next.focus({preventScroll:true});
+  if (fade && !reduce.matches) pageFade = next.animate({opacity:[0, 1]}, {duration:320, easing:'ease-out'});
 }
 
 $('.skip').onclick = event => {
@@ -229,16 +250,12 @@ function updateProgress(animate = false) {
       $('#announcement').textContent = 'Открыт раздел ' + circle.title;
     }
     const count = points.filter(point => completed.has(point.id)).length;
-    const next = links[index + 1];
-    if (!next) return;
     for (const point of points) {
       const done = completed.has(point.id);
       point.classList.toggle('passed', done);
-      if (point.matches('.complete')) {
-        point.firstChild.textContent = done ? 'Раздел пройден ✓' : 'Завершить раздел';
-        point.disabled = done;
-      }
     }
+    const next = links[index + 1];
+    if (!next) return;
     available = available && count === points.length;
     next.circle.previousElementSibling.style.setProperty('--progress', (100 * count / points.length) + '%');
     next.circle.setAttribute('aria-label', available ? next.circle.title :
@@ -250,13 +267,18 @@ function updateProgress(animate = false) {
     let blocked = false;
     for (const block of section.children) {
       block.hidden = blocked;
+      if (blocked) block.style.removeProperty('margin-bottom');
       if (block.hasAttribute('data-checkpoint') && !completed.has(block.id)) blocked = true;
     }
   }
-  const started = completed.has(demo[0].id);
-  $('#open-diagram').disabled = started;
-  $('#open-diagram span').textContent = started ? 'Схема открыта' : 'Открыть схему';
-  $('#open-diagram').setAttribute('aria-expanded', String(started));
+  for (const button of stickers) {
+    const done = completed.has(button.closest('[data-checkpoint]').id);
+    if (!done) button.removeAttribute('aria-disabled');
+    // Keep the imprint under the lifted corner, but announce it only after completion.
+    button.parentElement.querySelector('.stamp').setAttribute('aria-hidden', String(!done));
+    button.hidden = done && !button.hasAttribute('aria-disabled');
+  }
+  $('#open-diagram').setAttribute('aria-expanded', String(completed.has(demo[0].id)));
 }
 updateProgress();
 openSection(0, false);
@@ -265,31 +287,98 @@ function saveProgress() {
   try { localStorage.setItem(progressKey, JSON.stringify([...completed])) } catch {}
 }
 
-function advance(point) {
-  if (!point || completed.has(point.id) || point.closest('[hidden]')) return;
+function finishReveal(animate = false) {
+  if (!pendingReveal) return;
+  const {target, frame} = pendingReveal;
+  pendingReveal = null;
+  cancelAnimationFrame(frame);
+  target.classList.remove('reserved');
+  if (animate && !reduce.matches && !target.classList.contains('waiting')) {
+    target.animate({opacity:[0, 1]}, {duration:360, easing:'ease-out'});
+  }
+  placeNext();
+  if (target.matches('form')) $('#announcement').textContent = 'Открыт следующий вопрос';
+  else if (animate) {
+    target.tabIndex = -1;
+    target.focus({preventScroll:true});
+  }
+}
+
+// Let a manual scroll or a new action take over without leaving an invisible block.
+for (const type of ['wheel', 'pointerdown', 'keydown']) {
+  document.addEventListener(type, () => finishReveal(), {capture:true, passive:true});
+}
+reduce.addEventListener('change', () => {
+  if (reduce.matches) {
+    finishReveal();
+    pageFade?.finish();
+  }
+});
+
+async function revealAfter(point, lift) {
+  const section = point.parentElement;
+  const target = point.nextElementSibling;
+  if (!target || target.hidden) return;
+  point.style.removeProperty('margin-bottom');
+  if (section.hidden || section.inert) return;
+  finishReveal();
+  target.classList.add('reserved');
+  // Leave enough scroll range even for the short confirmation at the end.
+  target.style.marginBottom = 'max(0px, calc(var(--page-height) * .8 - ' + target.offsetHeight + 'px))';
+  pendingReveal = {target};
+  if (lift) {
+    await lift.finished.catch(() => {});
+    if (pendingReveal?.target !== target) return;
+  }
+  const start = section.scrollTop;
+  const distance = target.getBoundingClientRect().top - section.getBoundingClientRect().top - section.clientHeight * .2;
+  if (reduce.matches) {
+    section.scrollTop = start + distance;
+    finishReveal(true);
+    return;
+  }
+  const started = performance.now();
+  const duration = Math.min(650, 280 + Math.abs(distance) * .5);
+  function scroll(now) {
+    const t = Math.max(0, Math.min(1, (now - started) / duration));
+    section.scrollTop = start + distance * t * t * (3 - 2 * t);
+    if (now < started + duration + 90) pendingReveal.frame = requestAnimationFrame(scroll);
+    else finishReveal(true);
+  }
+  pendingReveal.frame = requestAnimationFrame(scroll);
+}
+
+function advance(point, lift) {
+  if (!point || completed.has(point.id)) return;
+  // Submissions are validated before grading and may finish on another page.
+  if (!point.matches('form') && point.closest('[hidden]')) return;
   completed.add(point.id);
   saveProgress();
   updateProgress(true);
-  if (!point.parentElement.hasAttribute('data-sequential')) return;
-  const target = point.nextElementSibling;
-  if (!target) return;
-  if (point.matches('form')) {
-    $('#announcement').textContent = 'Открыт следующий вопрос';
-    return;
-  }
-  target.tabIndex = -1;
-  target.focus({preventScroll:true});
-  target.scrollIntoView({block:'nearest', behavior:reduce.matches ? 'instant' : 'smooth'});
+  if (point.parentElement.hasAttribute('data-sequential')) revealAfter(point, lift);
 }
-for (const button of all('.complete')) {
-  button.onclick = () => {
-    advance(button);
-    const index = sections.indexOf(button.closest('section'));
-    links[index + 1].circle.focus({preventScroll:true});
+for (const button of stickers) {
+  button.onclick = async () => {
+    if (button.closest('[hidden]') || button.hasAttribute('aria-disabled')) return;
+    const point = button.closest('[data-checkpoint]');
+    const section = button.closest('section');
+    const next = sections.indexOf(section) + 1;
+    // Save immediately, keeping the note on the page until it lifts away.
+    button.setAttribute('aria-disabled', 'true');
+    const lift = button.getAnimations().find(animation => animation.animationName === 'lift-note');
+    advance(point, lift);
+    // A manual page change or lesson reset cancels the pending jump.
+    const finished = !lift || await lift.finished.then(() => true, () => false);
+    const atEnd = section.lastElementChild === button.parentElement;
+    if (finished && completed.has(point.id) && !section.hidden && !section.inert && atEnd && sections[next]) {
+      await openSection(next);
+    }
+    button.removeAttribute('aria-disabled');
+    button.hidden = completed.has(point.id);
   };
 }
-$('#open-diagram').onclick = () => advance(demo[0]);
 $('#reset').onclick = () => {
+  finishReveal();
   for (const point of demo) completed.delete(point.id);
   saveProgress();
   updateProgress();
@@ -302,6 +391,7 @@ const resetDialog = $('#reset-dialog');
 $('#reset-progress').onclick = () => resetDialog.showModal();
 $('#cancel-reset').onclick = () => resetDialog.close();
 $('#confirm-reset').onclick = () => {
+  finishReveal();
   resetDialog.close();
   completed.clear();
   try { localStorage.removeItem(progressKey) } catch { saveProgress() }
@@ -408,12 +498,38 @@ function result(form, grade) {
 
 function question(form, check, reset = () => {}) {
   const action = form.querySelector('.answer button');
+  const label = action.firstElementChild;
   const status = form.querySelector('.feedback');
   const controls = form.querySelectorAll('input, button[type=button]');
+  const answers = () => [...form.querySelectorAll(
+    '.options label, [data-answer], [data-group], [data-bin] > span, [data-pair], .sequence li'
+  )];
+  let animations = [];
+
+  // Use the current reading order, including shuffled answers and moved slips.
+  async function stagger(items, frames, duration, interval) {
+    const batch = items.map((item, index) => item.animate(frames, {
+      duration, delay:index * interval, easing:'ease-out', fill:'both'
+    }));
+    animations = batch;
+    action.setAttribute('aria-disabled', 'true');
+    await Promise.allSettled(batch.map(animation => animation.finished));
+    if (animations !== batch) return false; // The whole lesson was reset.
+    stopAnimations();
+    return true;
+  }
+
+  function stopAnimations() {
+    for (const animation of animations) animation.cancel();
+    animations = [];
+    action.removeAttribute('aria-disabled');
+  }
+
   form.autocomplete = 'off';
   form.onreset = () => {
+    stopAnimations();
     form.classList.remove('reviewing');
-    action.firstElementChild.textContent = 'Ответить';
+    label.textContent = 'Ответить';
     for (const control of controls) control.disabled = false;
     form.querySelector('[aria-invalid]')?.removeAttribute('aria-invalid');
     form.querySelectorAll('.correction').forEach(mark => mark.remove());
@@ -421,24 +537,45 @@ function question(form, check, reset = () => {}) {
     delete status.dataset.verdict;
     reset();
   };
-  form.onsubmit = event => {
+  form.onsubmit = async event => {
     event.preventDefault();
-    if (form.closest('[hidden]')) return;
-    action.dataset.previous = action.textContent;
+    if (form.closest('[hidden]') || animations.length) return;
+    action.focus({preventScroll:true});
     if (!form.classList.contains('reviewing')) {
       form.classList.add('reviewing');
-      action.firstElementChild.textContent = 'Сбросить';
+      action.dataset.previous = label.textContent;
+      label.textContent = 'Сбросить';
       for (const control of controls) control.disabled = true;
-      result(form, check());
+      const grade = check();
+      const marks = [...form.querySelectorAll('.correction')];
+      if (!reduce.matches && marks.length) {
+        const written = await stagger(marks, {clipPath:['inset(0 100% 0 0)', 'inset(0)']}, 200, 135);
+        if (!written) return;
+      }
+      result(form, grade);
       const reveal = form.nextElementSibling?.hidden;
       advance(form);
-      action.focus({preventScroll:true});
-      action.parentElement.scrollIntoView({
-        block:'nearest', behavior:reveal && !reduce.matches ? 'smooth' : 'instant'
-      });
+      if (!reveal && document.activeElement === action) action.parentElement.scrollIntoView({block:'nearest'});
     } else {
+      if (!reduce.matches) {
+        const erased = await stagger([status, ...answers(), action], {
+          opacity:[1, 0], translate:['0', '0 -4px']
+        }, 160, 65);
+        if (!erased) return;
+      }
       form.reset();
-      form.querySelector('input, button[type=button]:enabled:not(.copy)').focus();
+      if (!reduce.matches) {
+        for (const control of controls) control.disabled = true;
+        const restored = await stagger([...answers(), action], {
+          opacity:[0, 1], translate:['0 4px', '0']
+        }, 180, 65);
+        if (!restored) return;
+        for (const control of controls) control.disabled = false;
+      }
+      if (document.activeElement !== action) return;
+      const first = form.querySelector('input, button[type=button]:enabled:not(.copy)');
+      first.focus({preventScroll:true});
+      first.scrollIntoView({block:'nearest', behavior:reduce.matches ? 'instant' : 'smooth'});
     }
   };
 }
@@ -724,7 +861,7 @@ let timer;
 for (const editor of all('.editor')) {
   const button = document.createElement('button');
   button.type = 'button';
-  button.className = 'icon copy';
+  button.className = 'copy';
   button.title = 'Скопировать код';
   button.setAttribute('aria-label',button.title);
   button.innerHTML = '<svg><use href="#copy"/></svg>';
