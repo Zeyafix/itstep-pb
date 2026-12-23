@@ -566,10 +566,10 @@ fieldset p{margin-top:8px}
 #mark::placeholder{font-size:21px;letter-spacing:normal;color:var(--quiet)}
 #mark::selection{color:var(--paper);background:var(--pen)}
 .answer{
-  display:flex;flex-wrap:wrap;gap:6px 20px;align-items:center;
+  display:grid;grid-template-columns:1fr auto;column-gap:20px;align-items:center;min-height:52px;
   font:700 28px/1.18 var(--hand);color:var(--pencil)
 }
-.answer button{display:grid;min-width:126px}
+.answer button{grid-area:1/2;align-self:center;display:grid;min-width:128px}
 .answer button span,.answer button:before{grid-area:1/1}
 .answer button:before{content:attr(data-previous) / "";visibility:hidden}
 .answer button[aria-disabled]{cursor:wait}
@@ -577,7 +577,13 @@ fieldset p{margin-top:8px}
 .reviewing .answer button span{animation:write .3s .18s backwards}
 @keyframes erase{from{visibility:visible;clip-path:inset(0)}to{visibility:visible;clip-path:inset(0 100% 0 0)}}
 .reviewing button:disabled{opacity:1}
-.feedback:empty{position:absolute}
+/* Keyboard instructions for moving cards need the full row. */
+.feedback:not(:empty):not([data-verdict]){grid-column:1/-1}
+.feedback[data-verdict]{line-height:1}
+.feedback small{
+  display:block;margin-top:3px;color:var(--pencil);
+  font:500 15px/1.3 "Segoe UI",Arial,sans-serif
+}
 .feedback[data-verdict=right]{color:var(--positive)}
 .feedback[data-verdict=wrong]{color:var(--negative)}
 .feedback[data-verdict=partial]{color:var(--func)}
@@ -617,26 +623,51 @@ fieldset p{margin-top:8px}
   font:700 28px/1.2 var(--hand);color:var(--pencil);min-height:44px;
   border-bottom:2px solid currentColor;border-radius:0 0 52% 18% / 4px
 }
-[data-group],[data-color],.sequence button,.floating,.ghost{
+.slip{
+  --raised:drop-shadow(3px 8px 4px var(--shadow));
   position:relative;min-height:46px;padding:6px 22px;
   font:650 25px/1.15 var(--hand);color:var(--pencil);
-  border:1px solid var(--line);background:linear-gradient(130deg,#ffffff0f,transparent 75%,var(--falloff)),var(--slip);
-  box-shadow:1px 1px var(--line),2px 3px 4px -2px var(--shadow)
+  border:1px solid transparent;isolation:isolate;
+  filter:drop-shadow(1px 2px 1px var(--shadow))
 }
-:is([data-group],[data-color],.sequence button):enabled{
-  cursor:grab;touch-action:none;user-select:none;-webkit-touch-callout:none
+.slip:before{
+  content:"";position:absolute;z-index:-1;inset:-1px;
+  background:linear-gradient(130deg,#ffffff0f,transparent 75%,var(--falloff)),var(--slip);
+  box-shadow:inset 0 0 0 1px var(--line)
 }
-:is([data-group],[data-color],.sequence button):enabled:hover{border-color:var(--pen)}
+.slip:enabled{
+  cursor:grab;touch-action:none;user-select:none;-webkit-touch-callout:none;
+  -webkit-tap-highlight-color:transparent;transition:filter .18s,translate .18s ease-out
+}
+@media(hover:hover){
+  .slip:enabled:not(.lifted,.held):hover{z-index:1;filter:var(--raised)}
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+  .slip:enabled:not(.lifted,.held):hover{translate:0 -4px}
+  /* Keep the original bottom edge reachable as the paper rises. */
+  .slip:enabled:hover:after{content:"";position:absolute;inset:100% -1px auto;height:5px}
+}
 .ghost,.floating{display:grid;place-items:center;pointer-events:none;text-align:center}
-.ghost{opacity:.7;outline:2px dashed var(--pen);outline-offset:-2px;color:var(--pen);background:var(--sheet)}
+.slot{
+  color:transparent;border:1px dashed var(--pencil);filter:none;
+  background:color-mix(in srgb,var(--pencil) 8%,transparent)
+}
+.slot:before{content:none}
+.slip.lifted{opacity:0;cursor:grabbing}
+.slip.held,.floating{
+  z-index:2;filter:drop-shadow(6px 15px 9px var(--cast));
+  animation:pick-up .18s ease-out
+}
+@media(prefers-reduced-motion:no-preference){
+  .slip.held,.floating{scale:1.04}
+}
+.held{outline:2px solid var(--pen);outline-offset:2px;rotate:-1deg}
 .floating{
-  position:fixed;z-index:20;transform:translate(-50%,-110%) rotate(-4deg);
-  box-shadow:4px 8px 12px var(--shadow);padding-inline:3px
+  position:fixed;left:0;top:0;z-index:20;transition:rotate .16s ease-out
 }
-.floating.sheet{
-  width:min(138px,40vw);transform:translate(-50%,-160%) rotate(-4deg)
+@keyframes pick-up{
+  from{filter:var(--raised);rotate:0deg;scale:1}
 }
-.lifted{opacity:.22;cursor:grabbing}
 .receiving>span:first-child{color:var(--pen)}
 [data-group] .correction{left:4px}
 [data-pair]{display:grid;align-items:center;grid-template-columns:28% 1fr 40%}
@@ -739,10 +770,12 @@ section>.placing::after{
   [data-group] .correction{font-size:15px;left:1px}
   .sequence :is(button,.ghost){font-size:21px}
   .sequence .correction{left:3px;font-size:17px}
-  .matches :is(button,.ghost),.floating{padding:6px 2px;font-size:21px}
+  .matches :is(button,.ghost){padding:6px 2px;font-size:21px}
   [data-pair]>span:first-child{font-size:21px;margin-left:18px}
   [data-pair] .correction{left:-19px;font-size:17px}
-  .answer{font-size:24px;gap:6px 10px}
+  .answer{font-size:24px;column-gap:10px;min-height:46px}
+  .answer button{min-width:114px;padding-inline:10px;font-size:23px}
+  .feedback small{font-size:14px}
   [data-pair]{grid-template-columns:1fr 18px 1fr}
   .controls{gap:8px;display:grid;grid-template-columns:1fr 1fr}
   .step{grid-row:1;grid-column:1/-1;text-align:center}
@@ -767,7 +800,8 @@ section>.placing::after{
   #pairs{padding-inline:8px}
   .matches :is(button,.ghost),[data-pair]>span:first-child{font-size:18px}
   .bins{gap:4px}
-  .answer{font-size:22px}
+  .answer{font-size:22px;column-gap:8px}
+  .answer button{min-width:96px;font-size:21px;padding-inline:7px}
   #groups{padding-inline:8px}
   [data-group],.bins .ghost{font-size:18px;padding-inline:3px;white-space:nowrap}
   .reviewing [data-group]{padding-inline:12px 0}
@@ -775,6 +809,10 @@ section>.placing::after{
   section h2{display:block;font-size:28px;text-wrap:pretty}
   section h2 span{float:left;margin:0 9px 2px 0}
   #route button{width:25px}
+}
+@media(max-width:359px){
+  .answer{font-size:20px;min-height:60px}
+  .answer button{min-width:92px;padding-inline:6px}
 }
 @media(prefers-reduced-motion:reduce){
   *,*:before,*:after{animation:none!important;transition:none!important}

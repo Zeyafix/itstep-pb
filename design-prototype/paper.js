@@ -493,7 +493,13 @@ function result(form, grade) {
     : (grade ? 'right' : 'wrong');
   const labels = {right:'Верно', partial:'Почти', wrong:'Неверно'};
   status.dataset.verdict = verdict;
-  status.textContent = labels[verdict] + (scored ? ' · ' + grade + '/12 баллов' : '');
+  if (scored) {
+    const score = document.createElement('small');
+    score.textContent = grade + ' из 12 баллов';
+    status.replaceChildren(labels[verdict] + ' ', score);
+  } else {
+    status.textContent = labels[verdict];
+  }
 }
 
 function question(form, check, reset = () => {}) {
@@ -628,6 +634,7 @@ question($('#entry'), () => {
 
 // Preview the drop without moving the actual answers until release.
 function placements(form, source, target, move) {
+  const items = [...form.querySelectorAll(source)];
   const destinations = () => [...form.querySelectorAll(target)];
   const sequence = form.querySelector('.sequence');
   const status = form.querySelector('.feedback');
@@ -636,10 +643,54 @@ function placements(form, source, target, move) {
 
   function copy(item, name) {
     const slip = document.createElement('span');
-    slip.className = name;
+    slip.className = 'slip ' + name;
     slip.setAttribute('aria-hidden', 'true');
     slip.textContent = item.textContent;
     return slip;
+  }
+
+  // Track the visible piece of paper even when a preview stands in for its button.
+  function visible(item) {
+    if (item === drag?.item) return drag.floating || drag.preview || item;
+    if (item === drag?.partner) return drag.swap;
+    return item;
+  }
+
+  function positions() {
+    if (reduce.matches) return;
+    return items.map(item => {
+      const paper = visible(item);
+      const rect = paper.getBoundingClientRect();
+      const start = {x:rect.x + rect.width / 2, y:rect.y + rect.height / 2, width:paper.offsetWidth};
+      if (paper.matches('.floating,.held')) {
+        const {rotate, scale, filter} = getComputedStyle(paper);
+        start.lift = {rotate, scale, filter};
+      }
+      return start;
+    });
+  }
+
+  function settlePapers(before) {
+    if (!before) return;
+    const timing = {id:'slide-paper', duration:200, easing:'cubic-bezier(.2,.75,.35,1)'};
+    items.forEach((item, index) => {
+      const paper = visible(item);
+      if (paper === drag?.floating) return;
+      for (const motion of paper.getAnimations({subtree:true})) if (motion.id === timing.id) motion.cancel();
+      const rect = paper.getBoundingClientRect();
+      const from = before[index];
+      const dx = from.x - rect.x - rect.width / 2;
+      const dy = from.y - rect.y - rect.height / 2;
+      if (!paper.offsetWidth) return;
+      // Only the paper changes width when it fills a column. Keep the lettering intact.
+      if (from.width !== paper.offsetWidth) {
+        paper.animate([{scale:`${from.width / paper.offsetWidth} 1`}, {scale:'1'}],
+          {...timing, pseudoElement:'::before'});
+      }
+      if (from.lift || Math.abs(dx) + Math.abs(dy) >= 1) {
+        paper.animate([{transform:`translate(${dx}px,${dy}px)`, ...from.lift}, {transform:'none'}], timing);
+      }
+    });
   }
 
   function clearPreview() {
@@ -647,24 +698,33 @@ function placements(form, source, target, move) {
     if (sequence) drag.item.parentElement.style.removeProperty('grid-row');
     drag.destination?.classList.remove('receiving');
     drag.destination = null;
+    drag.preview = drag.partner = drag.swap = null;
   }
 
   function preview(destination) {
     const {item} = drag;
     if (destination === item.parentElement) destination = null;
     if (destination === drag.destination) return;
+    const before = positions();
     clearPreview();
+    if (drag.keyboard) {
+      item.classList.toggle('held', !destination);
+      item.classList.toggle('lifted', !!destination);
+    }
     if (!destination) {
       if (drag.keyboard) status.textContent = 'Исходная позиция';
+      settlePapers(before);
       return;
     }
     drag.destination = destination;
+    drag.preview = copy(item, drag.keyboard ? 'ghost held' : 'ghost slot');
     if (sequence) {
       // Let grid flow the other rows around the preview. DOM order stays stable until drop.
       const row = item.parentElement;
       const position = destinations().indexOf(destination) + 1;
       row.style.gridRow = position;
-      row.append(copy(item, 'ghost'));
+      row.append(drag.preview);
+      settlePapers(before);
       if (drag.keyboard) {
         status.textContent = 'Позиция ' + position;
         row.scrollIntoView({block:'nearest'});
@@ -672,9 +732,13 @@ function placements(form, source, target, move) {
       return;
     }
     destination.classList.add('receiving');
-    const swap = destination.querySelector('[data-color]');
-    if (swap) item.parentElement.append(copy(swap, 'ghost'));
-    destination.append(copy(item, 'ghost'));
+    drag.partner = destination.querySelector('[data-color]');
+    if (drag.partner) {
+      drag.swap = copy(drag.partner, 'ghost');
+      item.parentElement.append(drag.swap);
+    }
+    destination.append(drag.preview);
+    settlePapers(before);
     if (drag.keyboard) {
       status.textContent = 'Переместить к ' + destination.firstElementChild.textContent;
       destination.scrollIntoView({block:'nearest'});
@@ -684,10 +748,11 @@ function placements(form, source, target, move) {
   function finish(drop) {
     if (!drag) return;
     const {item, destination, floating, frame, keyboard} = drag;
+    const before = positions();
     cancelAnimationFrame(frame);
     clearPreview();
     floating?.remove();
-    item.classList.remove('lifted');
+    item.classList.remove('lifted', 'held');
     drag = null;
     status.textContent = '';
     if (drop && destination) {
@@ -697,6 +762,7 @@ function placements(form, source, target, move) {
         : 'Карточка перемещена к ' + destination.firstElementChild.textContent;
     }
     if (drop) item.focus({preventScroll:!keyboard});
+    settlePapers(before);
   }
 
   function locate() {
@@ -723,40 +789,53 @@ function placements(form, source, target, move) {
     drag.frame = requestAnimationFrame(scroll);
   }
 
-  for (const item of form.querySelectorAll(source)) {
+  for (const item of items) {
+    item.classList.add('slip');
     item.setAttribute('aria-describedby', 'drag-help');
     item.onpointerdown = event => {
       if (!event.isPrimary || event.button !== 0 || drag || item.disabled) return;
       item.focus({preventScroll:true});
       item.setPointerCapture(event.pointerId);
-      drag = {item, id:event.pointerId, x:event.clientX, y:event.clientY};
+      const {left, top, width, height} = item.getBoundingClientRect();
+      const x = event.clientX, y = event.clientY;
+      const grabX = x - left, grabY = y - top;
+      const floating = copy(item, 'floating');
+      const {fontSize, padding} = getComputedStyle(item);
+      // Pivot at the actual grab point, keeping even a long sheet at its full size.
+      const tilt = (0.5 - grabX / width) * 6;
+      Object.assign(floating.style, {
+        width:width + 'px', height:height + 'px', fontSize, padding,
+        translate:`${left}px ${top}px`, transformOrigin:`${grabX}px ${grabY}px`,
+        rotate:reduce.matches ? 'none' : tilt + 'deg'
+      });
+      document.body.append(floating);
+      item.classList.add('lifted');
+      drag = {item, floating, grabX, grabY, tilt, id:event.pointerId, x, y, destination:null};
     };
     item.onpointermove = event => {
       if (drag?.id !== event.pointerId) return;
       const {clientX:x, clientY:y} = event;
-      if (!drag.floating) {
+      if (!drag.moved) {
         if (Math.hypot(x - drag.x, y - drag.y) < 5) return;
-        drag.floating = copy(item, sequence ? 'floating sheet' : 'floating');
-        if (!sequence) drag.floating.style.width = item.offsetWidth + 'px';
-        document.body.append(drag.floating);
-        item.classList.add('lifted');
+        drag.moved = true;
       }
+      const style = drag.floating.style;
+      style.translate = `${x - drag.grabX}px ${y - drag.grabY}px`;
+      if (!reduce.matches) style.rotate = drag.tilt + Math.max(-3, Math.min(3, (x - drag.x) / 4)) + 'deg';
       drag.x = x;
       drag.y = y;
-      drag.floating.style.left = x + 'px';
-      drag.floating.style.top = y + 'px';
       locate();
       cancelAnimationFrame(drag.frame);
       scroll();
     };
     item.onpointerup = event => {
       if (drag?.id !== event.pointerId) return;
-      if (drag.floating) {
+      if (drag.moved) {
         drag.x = event.clientX;
         drag.y = event.clientY;
         locate();
       }
-      finish(Boolean(drag.floating));
+      finish(drag.moved);
     };
     item.onpointercancel = item.onlostpointercapture = event => {
       if (drag?.id === event.pointerId) finish(false);
@@ -769,7 +848,7 @@ function placements(form, source, target, move) {
         if (event.repeat) return;
         if (drag) return finish(true);
         drag = {item, keyboard:true, index:destinations().indexOf(item.parentElement)};
-        item.classList.add('lifted');
+        item.classList.add('held');
         status.textContent = 'Выберите место стрелками. Пробел — отпустить.';
       } else if (drag && event.key.startsWith('Arrow')) {
         event.preventDefault();
