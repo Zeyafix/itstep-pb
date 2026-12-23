@@ -319,12 +319,14 @@ async function revealAfter(point, lift) {
   const section = point.parentElement;
   const target = point.nextElementSibling;
   if (!target || target.hidden) return;
+  // Measure before removing the old spacing so layout can't clamp scrollTop mid-transition.
+  const targetHeight = target.offsetHeight;
   point.style.removeProperty('margin-bottom');
   if (section.hidden || section.inert) return;
   finishReveal();
   target.classList.add('reserved');
   // Leave enough scroll range even for the short confirmation at the end.
-  target.style.marginBottom = 'max(0px, calc(var(--page-height) * .8 - ' + target.offsetHeight + 'px))';
+  target.style.marginBottom = 'max(0px, calc(var(--page-height) * .8 - ' + targetHeight + 'px))';
   pendingReveal = {target};
   if (lift) {
     await lift.finished.catch(() => {});
