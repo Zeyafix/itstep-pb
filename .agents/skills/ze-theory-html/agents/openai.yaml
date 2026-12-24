@@ -1,0 +1,4 @@
+interface:
+  display_name: "Теория в HTML"
+  short_description: "Сборка тетради Python Bootcamp по меткам в Markdown"
+  default_prompt: "Используй $ze-theory-html, чтобы собрать HTML рядом с переданным Markdown и проверить прохождение урока."

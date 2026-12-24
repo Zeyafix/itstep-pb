@@ -1,4 +1,5 @@
 'use strict';
+(() => {
 const $ = selector => document.querySelector(selector);
 const all = selector => [...document.querySelectorAll(selector)];
 const sections = all('main > section');
@@ -191,7 +192,15 @@ reduce.addEventListener('change', () => {
 
 const progressKey = 'paper-checkpoints-v2:' + location.pathname;
 const sequential = all('section[data-sequential]');
-const stickers = all('.complete');
+const stickers = all('.checkpoint-note > .complete');
+for (const button of stickers) {
+  const point = button.closest('[data-checkpoint]');
+  if (point !== button.closest('section').lastElementChild) continue;
+  const stamp = document.createElement('span');
+  stamp.className = 'stamp';
+  stamp.textContent = 'Пройдено!';
+  button.before(stamp);
+}
 const resetSteps = [];
 const completed = new Set();
 let saved = [];
@@ -294,7 +303,7 @@ function updateProgress(animate = false) {
     const next = links[index + 1];
     if (!next) return;
     available = available && count === points.length;
-    next.circle.previousElementSibling.style.setProperty('--progress', (100 * count / points.length) + '%');
+    next.circle.previousElementSibling.style.setProperty('--progress', (points.length ? 100 * count / points.length : 100) + '%');
     next.circle.setAttribute('aria-label', available ? next.circle.title :
       next.circle.title + '. Закрыто. Пройдено точек ' + count + ' из ' + points.length);
   });
@@ -312,10 +321,10 @@ function updateProgress(animate = false) {
     const done = completed.has(button.closest('[data-checkpoint]').id);
     if (!done) button.removeAttribute('aria-disabled');
     // Keep the imprint under the lifted corner, but announce it only after completion.
-    button.parentElement.querySelector('.stamp').setAttribute('aria-hidden', String(!done));
+    button.parentElement.querySelector('.stamp')?.setAttribute('aria-hidden', String(!done));
     button.hidden = done && !button.hasAttribute('aria-disabled');
+    if (button.hasAttribute('aria-controls')) button.setAttribute('aria-expanded', String(done));
   }
-  $('#open-diagram').setAttribute('aria-expanded', String(!$('#last-diagram').hidden));
 }
 updateProgress();
 openSection(0, false);
@@ -388,13 +397,18 @@ async function revealAfter(point, lift) {
 }
 
 function advance(point, lift) {
-  if (!point || completed.has(point.id)) return;
+  if (!point?.hasAttribute('data-checkpoint') || completed.has(point.id)) return;
   // Submissions are validated before grading and may finish on another page.
   if (!point.matches('form') && point.closest('[hidden]')) return;
   completed.add(point.id);
   saveProgress();
   updateProgress(true);
   if (point.parentElement.hasAttribute('data-sequential')) revealAfter(point, lift);
+}
+// A lesson-specific demonstration signals only its own explicit checkpoint.
+for (const point of all('[data-checkpoint="custom"]')) {
+  point.addEventListener('lesson-complete', () => advance(point));
+  resetSteps.push(() => point.dispatchEvent(new Event('lesson-reset')));
 }
 for (const button of stickers) {
   button.onclick = async () => {
@@ -408,7 +422,7 @@ for (const button of stickers) {
     advance(point, lift);
     // A manual page change or lesson reset cancels the pending jump.
     const finished = !lift || await lift.finished.then(() => true, () => false);
-    const atEnd = section.lastElementChild === button.parentElement;
+    const atEnd = section.lastElementChild === point;
     if (finished && completed.has(point.id) && !section.hidden && !section.inert && atEnd && sections[next]) {
       await openSection(next);
     }
@@ -434,7 +448,7 @@ $('#confirm-reset').onclick = () => {
 };
 
 function addSteps(block, template, first, last, render) {
-  const point = block.closest('[data-checkpoint]');
+  const point = block.closest('[data-checkpoint=""]');
   const controls = $(template).content.firstElementChild.cloneNode(true);
   block.append(controls);
   const back = controls.querySelector('.back');
@@ -464,20 +478,20 @@ function addSteps(block, template, first, last, render) {
 }
 
 for (const figure of all('[data-diagram]')) {
-  figure.prepend($('#stamps').content.cloneNode(true));
+  if (figure.dataset.template) {
+    figure.prepend(document.getElementById(figure.dataset.template).content.cloneNode(true));
+  }
   const mode = figure.dataset.diagram;
   if (mode === 'static') continue;
-  const squares = [...figure.querySelectorAll('.squares > g')];
-  const labels = [...figure.querySelectorAll('.pen[text-anchor] text')];
+  const steps = [...figure.querySelectorAll('[data-step]')];
+  const labels = [...figure.querySelectorAll('[data-step-label]')];
   function highlight(step) {
-    squares.forEach((square, index) => {
-      square.classList.toggle('active', index === step - 1);
-      labels[index].classList.toggle('active', index === step - 1);
-    });
-    return labels[step - 1].textContent;
+    steps.forEach((item, i) => item.classList.toggle('active', i === step - 1));
+    labels.forEach(item => item.classList.toggle('active', Number(item.dataset.stepLabel) === step));
+    return labels.find(item => Number(item.dataset.stepLabel) === step)?.textContent;
   }
   if (mode === 'manual') {
-    addSteps(figure, '#steps', 1, squares.length, highlight);
+    addSteps(figure, '#steps', 1, steps.length, highlight);
     continue;
   }
   let current = 1;
@@ -487,7 +501,7 @@ for (const figure of all('[data-diagram]')) {
     clearInterval(interval);
     if (reduce.matches) return;
     interval = setInterval(() => {
-      current = current % squares.length + 1;
+      current = current % steps.length + 1;
       highlight(current);
     }, 1500);
   }
@@ -588,7 +602,8 @@ function question(form, check, reset = () => {}) {
       }
       result(form, grade);
       const reveal = form.nextElementSibling?.hidden;
-      advance(form);
+      if (form.dataset.checkpoint === '' ||
+          (form.dataset.checkpoint === 'correct' && (grade === true || grade === 12))) advance(form);
       if (!reveal && document.activeElement === action) action.parentElement.scrollIntoView({block:'nearest'});
     } else {
       if (!reduce.matches) {
@@ -633,7 +648,7 @@ function showMark(item, correct, selected = true) {
   item.prepend(sign);
 }
 
-for (const form of [$('#single'), $('#multiple')]) {
+for (const form of all('form.question:has(.options)')) {
   const list = form.querySelector('.options');
   const options = [...list.querySelectorAll('input')];
   for (const label of list.children) label.append($('#oval').content.cloneNode(true));
@@ -647,18 +662,20 @@ for (const form of [$('#single'), $('#multiple')]) {
       showMark(input.parentElement, correct.includes(input), input.checked);
     }
     const hits = correct.filter(input => input.checked).length;
-    if (form.id === 'single') return hits === 1;
+    if (options[0].type === 'radio') return hits === 1;
     const mistakes = options.filter(input => input.checked).length - hits;
     return points(hits, correct.length, mistakes, options.length - correct.length);
   }, shuffleOptions);
 }
 
-const mark = $('#mark');
-question($('#entry'), () => {
-  const correct = mark.value.trim() === mark.dataset.answer;
-  if (!correct) mark.setAttribute('aria-invalid', 'true');
-  return correct;
-});
+for (const form of all('form.question:has([data-answer])')) {
+  const mark = form.querySelector('[data-answer]');
+  question(form, () => {
+    const correct = mark.value.trim() === mark.dataset.answer;
+    if (!correct) mark.setAttribute('aria-invalid', 'true');
+    return correct;
+  });
+}
 
 // Preview the drop without moving the actual answers until release.
 function placements(form, source, target, move) {
@@ -905,54 +922,57 @@ function gradeItems(items, matches, markTarget = item => item) {
   return points(correct, items.length);
 }
 
-const groups = $('#groups');
-const groupItems = all('[data-group]');
-const clearGroup = placements(groups, '[data-group]', '[data-bin]', (item, bin) => bin.append(item));
-question(groups, () => {
-  clearGroup();
-  return gradeItems(groupItems, item => item.dataset.group === item.parentElement.dataset.bin);
-}, () => groups.querySelector('.pool').append(...groupItems));
-
-const pairs = $('#pairs');
-const matches = pairs.querySelector('.matches');
-const rows = [...matches.children];
-const colors = all('[data-color]');
-function shufflePairs() {
-  matches.append(...shuffled(rows));
-  const slips = shuffled(colors);
-  [...matches.children].forEach((row, i) => row.append(slips[i]));
+for (const groups of all('form.question:has(.bins)')) {
+  const groupItems = [...groups.querySelectorAll('[data-group]')];
+  const clearGroup = placements(groups, '[data-group]', '[data-bin]', (item, bin) => bin.append(item));
+  question(groups, () => {
+    clearGroup();
+    return gradeItems(groupItems, item => item.dataset.group === item.parentElement.dataset.bin);
+  }, () => groups.querySelector('.pool').append(...groupItems));
 }
-shufflePairs();
-const clearPair = placements(pairs, '[data-color]', '[data-pair]', (item, row) => {
-  const original = item.parentElement;
-  if (row === original) return;
-  original.append(row.querySelector('[data-color]'));
-  row.append(item);
-});
-question(pairs, () => {
-  clearPair();
-  return gradeItems(rows,
-    row => row.dataset.pair === row.querySelector('[data-color]').dataset.color,
-    row => row.firstElementChild);
-}, shufflePairs);
 
-const order = $('#order');
-const sequence = order.querySelector('ol');
-const clearOrder = placements(order, '.sequence button', '.sequence li', (item, destination) => {
-  const row = item.parentElement;
-  if (row.compareDocumentPosition(destination) & Node.DOCUMENT_POSITION_FOLLOWING) destination.after(row);
-  else destination.before(row);
-});
-function shuffleSequence() {
-  clearOrder();
-  sequence.append(...shuffled(sequence.children));
+for (const pairs of all('form.question:has(.matches)')) {
+  const matches = pairs.querySelector('.matches');
+  const rows = [...matches.children];
+  const colors = [...pairs.querySelectorAll('[data-color]')];
+  function shufflePairs() {
+    matches.append(...shuffled(rows));
+    const slips = shuffled(colors);
+    [...matches.children].forEach((row, i) => row.append(slips[i]));
+  }
+  shufflePairs();
+  const clearPair = placements(pairs, '[data-color]', '[data-pair]', (item, row) => {
+    const original = item.parentElement;
+    if (row === original) return;
+    original.append(row.querySelector('[data-color]'));
+    row.append(item);
+  });
+  question(pairs, () => {
+    clearPair();
+    return gradeItems(rows,
+      row => row.dataset.pair === row.querySelector('[data-color]').dataset.color,
+      row => row.firstElementChild);
+  }, shufflePairs);
 }
-shuffleSequence();
-question(order, () => {
-  clearOrder();
-  return gradeItems([...sequence.children],
-    (row, index) => Number(row.dataset.position) === index + 1, row => row.firstElementChild);
-}, shuffleSequence);
+
+for (const order of all('form.question:has(.sequence)')) {
+  const sequence = order.querySelector('.sequence');
+  const clearOrder = placements(order, '.sequence button', '.sequence li', (item, destination) => {
+    const row = item.parentElement;
+    if (row.compareDocumentPosition(destination) & Node.DOCUMENT_POSITION_FOLLOWING) destination.after(row);
+    else destination.before(row);
+  });
+  function shuffleSequence() {
+    clearOrder();
+    sequence.append(...shuffled(sequence.children));
+  }
+  shuffleSequence();
+  question(order, () => {
+    clearOrder();
+    return gradeItems([...sequence.children],
+      (row, index) => Number(row.dataset.position) === index + 1, row => row.firstElementChild);
+  }, shuffleSequence);
+}
 
 // Only add a tab stop when a table or code block actually scrolls sideways.
 function updateTabStop(block) {
@@ -985,9 +1005,12 @@ for (const editor of all('.editor')) {
       success = document.execCommand('copy');
       if (success) selection.removeAllRanges();
     }
-    $('.toast').textContent = success ? 'Код скопирован' : 'Скопируйте выделенный код вручную';
+    const toast = $('.toast');
+    toast.classList.add('visible');
+    toast.textContent = success ? 'Код скопирован' : 'Скопируйте выделенный код вручную';
     clearTimeout(timer);
-    timer = setTimeout(() => $('.toast').textContent = '', 2100);
+    timer = setTimeout(() => toast.classList.remove('visible'), 2100);
   };
   (editor.querySelector('.editor-actions') || editor).append(button);
 }
+})();

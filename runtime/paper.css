@@ -390,7 +390,10 @@ section:nth-child(5n) h2 span:before{border-radius:64% 49% 57% 44%;transform:rot
 section h2+p{margin-top:-10px}
 section h2{text-wrap:balance}
 p{max-width:78ch}
-#text p{max-width:none}
+section>h3,section>h4,.flow>h3,.flow>h4{margin:0;color:var(--pen);font:700 32px/1.15 var(--hand)}
+section>h4,.flow>h4{font-size:26px}
+section>hr,.flow>hr{width:100%;margin:0;border:0;border-top:1px dashed var(--pencil)}
+figure img,.options img{display:block;max-width:100%;height:auto;margin-inline:auto}
 figcaption{font-size:15px;line-height:1.5;color:var(--quiet);margin-top:11px;text-align:center}
 .sketch{
   background:
@@ -431,7 +434,7 @@ section>:is(figure,.note):nth-child(6n+2)::before{left:21%;rotate:-6deg;width:va
 section>:is(figure,.note):nth-child(6n+2)::after{content:"";top:0;left:81%;rotate:4deg;width:min(22%,78px)}
 section>:is(figure,.note):nth-child(6n+3){--tape:#9bbfb990}
 section>:is(figure,.note):nth-child(6n+3)::before{
-  left:calc(100% - 15px);top:5px;width:var(--corner);rotate:33deg
+  left:calc(100% - var(--corner) / 2);top:5px;width:var(--corner);rotate:33deg
 }
 section>:is(figure,.note):nth-child(6n+3)::after{
   content:"";left:14px;top:calc(100% - 5px);width:var(--corner);rotate:29deg
@@ -441,7 +444,7 @@ section>:is(figure,.note):nth-child(6n+5)::before{
   left:15px;top:5px;width:var(--corner);rotate:-32deg
 }
 section>:is(figure,.note):nth-child(6n+5)::after{
-  content:"";left:calc(100% - 14px);top:calc(100% - 6px);width:var(--corner);rotate:-27deg
+  content:"";left:calc(100% - var(--corner) / 2);top:calc(100% - 6px);width:var(--corner);rotate:-27deg
 }
 section>:is(figure,.note):nth-child(6n)::before{left:31%;rotate:2deg;--tape:#a6bade94}
 section>:is(figure,.note):nth-child(6n)::after{
@@ -489,10 +492,11 @@ section>:is(figure,.note):nth-child(6n)::after{
 :is(.primary,.secondary):is(:disabled,[aria-disabled=true]){opacity:.56}
 :is(.primary,.secondary):is(:disabled,[aria-disabled=true]):after{rotate:0deg;box-shadow:0 1px var(--line)}
 .checkpoint-note{
-  --height:48px;display:grid;align-self:flex-start;width:min(246px,100%);height:var(--height);
+  --height:48px;display:grid;align-self:flex-start;width:min(246px,100%);min-height:var(--height);
   container-type:inline-size
 }
 /* The seal and its imprint occupy the same rectangle throughout the peel. */
+.checkpoint-note:has(>.complete[hidden]:only-child){display:none}
 .checkpoint-note>*{
   grid-area:1/1;
   --distance:calc(var(--note-corner) + 100cqi * var(--peel));
@@ -519,8 +523,8 @@ section>:is(figure,.note):nth-child(6n)::after{
 }
 .checkpoint-note:has(.complete:is(:hover,:focus-visible,[aria-disabled]))>*{--note-corner:25px}
 .complete span{
-  position:absolute;inset:0;border-radius:2px;
-  display:flex;align-items:center;justify-content:center;gap:10px;padding-right:14px;
+  position:relative;min-height:var(--height);padding:6px 22px 6px 10px;border-radius:2px;
+  display:flex;align-items:center;justify-content:center;gap:10px;
   clip-path:polygon(0 0,var(--upper) 0,var(--lower) 100%,0 100%);
   background:linear-gradient(105deg,#ffffff24,transparent 44%,var(--falloff)),var(--sticky);
   box-shadow:inset 0 0 0 1px var(--line)
@@ -542,15 +546,15 @@ section>:is(figure,.note):nth-child(6n)::after{
   --lift:1.1s ease-in-out both;animation:peel var(--lift);z-index:1
 }
 .complete[aria-disabled]{pointer-events:none;animation:lift-note var(--lift)}
-/* Section endings use a larger sticker than the inline checkpoint demo. */
-section>.checkpoint-note{--height:64px;align-self:flex-end;width:min(312px,100%)}
-section>.checkpoint-note>*{--note-corner:clamp(15px,6cqi,19px)}
-section>.checkpoint-note:has(.complete:is(:hover,:focus-visible,[aria-disabled]))>*{
+/* Section endings use a larger sticker. */
+section>.checkpoint-note:last-child{--height:64px;align-self:flex-end;width:min(312px,100%)}
+section>.checkpoint-note:last-child>*{--note-corner:clamp(15px,6cqi,19px)}
+section>.checkpoint-note:last-child:has(.complete:is(:hover,:focus-visible,[aria-disabled]))>*{
   --note-corner:clamp(25px,10cqi,31px)
 }
-section>.checkpoint-note .complete{font-size:clamp(21px,10.4cqi,32px)}
-section>.checkpoint-note .complete svg{width:.8em;height:.8em}
-section>.checkpoint-note .stamp{font-size:clamp(32px,14cqi,40px)}
+section>.checkpoint-note:last-child .complete{font-size:clamp(21px,10.4cqi,32px)}
+section>.checkpoint-note:last-child .complete svg{width:.8em;height:.8em}
+section>.checkpoint-note:last-child .stamp{font-size:clamp(32px,14cqi,40px)}
 @keyframes peel{
   0%{--peel:0;--turn:40deg}
   28%{--turn:17deg}
@@ -619,34 +623,34 @@ fieldset p{margin-top:8px}
 .options input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0}
 .options input:enabled{cursor:pointer}
 .options label:has(:focus-visible){text-decoration:underline;text-underline-offset:4px;color:var(--pen)}
-.options svg{
+.options label>svg:last-child{
   position:absolute;inset:0;width:100%;height:100%;pointer-events:none;
   fill:none;stroke:var(--pen);stroke-linecap:round;stroke-width:2;
   opacity:0;transition:opacity .2s
 }
-.options path{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .3s ease-out}
+.options label>svg:last-child path{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .3s ease-out}
 .options label:has(input:enabled:not(:checked)):is(:hover,:focus-within):before{
   content:"";position:absolute;inset:3px;border:2px solid var(--pen);opacity:.3;
   border-radius:55% 50% 60% 52%;transform:rotate(-3deg);pointer-events:none
 }
-.options label:has(input:checked) svg{opacity:1}
-.options label:has(input:checked) path{stroke-dashoffset:0}
+.options label:has(input:checked)>svg:last-child{opacity:1}
+.options label:has(input:checked)>svg:last-child path{stroke-dashoffset:0}
 .correction{
   position:absolute;left:0;top:50%;transform:translateY(-50%);color:var(--negative);
   font:700 21px/1 "Segoe UI Symbol",sans-serif;pointer-events:none
 }
 .options .correction{left:-23px}
 .correction[data-correct=true]{color:var(--positive)}
-#mark{
+.question [data-answer]{
   width:14em;max-width:100%;min-width:0;min-height:50px;padding:4px 6px;
   color:var(--pencil);font:650 29px/1.2 var(--hand);letter-spacing:.04em;
   background:none;border:0;border-bottom:2px solid currentColor;border-radius:0 0 45% 3% / 3px;
   caret-color:var(--pen)
 }
-#mark:focus{outline:none;border-bottom-color:var(--pen);box-shadow:0 2px var(--pen)}
-#mark:disabled{opacity:1;-webkit-text-fill-color:currentColor}
-#mark::placeholder{font-size:21px;letter-spacing:normal;color:var(--quiet)}
-#mark::selection{color:var(--paper);background:var(--pen)}
+.question [data-answer]:focus{outline:none;border-bottom-color:var(--pen);box-shadow:0 2px var(--pen)}
+.question [data-answer]:disabled{opacity:1;-webkit-text-fill-color:currentColor}
+.question [data-answer]::placeholder{font-size:21px;letter-spacing:normal;color:var(--quiet)}
+.question [data-answer]::selection{color:var(--paper);background:var(--pen)}
 .answer{
   display:grid;grid-template-columns:1fr auto;column-gap:20px;align-items:center;min-height:52px;
   font:700 28px/1.18 var(--hand);color:var(--pencil)
@@ -670,9 +674,9 @@ fieldset p{margin-top:8px}
 .feedback[data-verdict=wrong]{color:var(--negative)}
 .feedback[data-verdict=partial]{color:var(--func)}
 .feedback:not(:empty){animation:write .35s ease-out}
-[data-diagram]:not([data-diagram=static]) .squares>g{opacity:.2;transition:opacity .45s}
-[data-diagram] .squares>g.active{opacity:1}
-[data-diagram] text.active{text-decoration:underline}
+[data-diagram]:not([data-diagram=static]) [data-step]{opacity:.2;transition:opacity .45s}
+[data-diagram] [data-step].active{opacity:1}
+[data-diagram] [data-step-label].active{text-decoration:underline}
 .walk{container-type:inline-size}
 .walk [data-output]{position:relative;display:inline-block;isolation:isolate}
 .walk [data-output].active:before{
@@ -771,7 +775,8 @@ button.slip:disabled{filter:drop-shadow(0 1px 0 var(--line))}
 .sequence :is(button,.ghost){grid-area:1/1}
 .sequence li:has(.ghost) button{opacity:0}
 .sequence .correction{left:8px}
-.toast:not(:empty){position:fixed;bottom:24px;left:50%;transform:translateX(-50%);padding:10px 18px;color:var(--paper);background:var(--ink);border-radius:4px}
+.toast.visible{opacity:1}
+.toast{opacity:0;pointer-events:none;transition:opacity var(--button-fade);position:fixed;bottom:24px;left:50%;transform:translateX(-50%);padding:10px 18px;color:var(--paper);background:var(--ink);border-radius:4px}
 .waiting{opacity:0;pointer-events:none}
 .bending{filter:url(#paper-bend)}
 .placing{
@@ -890,10 +895,10 @@ section>.placing::after{
   }
   /* Let the last sticker sit alongside the menu, even before scrolling. */
   section:has(> .checkpoint-note:last-child){padding-bottom:var(--menu-bottom)}
-  section>.checkpoint-note{
+  section>.checkpoint-note:last-child{
     --height:48px;align-self:flex-start;width:min(208px,100% - var(--menu-width))
   }
-  section>.checkpoint-note .stamp{font-size:26px}
+  section>.checkpoint-note:last-child .stamp{font-size:26px}
 }
 @media(max-width:700px){
   :root{--space:25px}
@@ -937,7 +942,7 @@ section>.placing::after{
   .walk .editor:after{content:none}
 }
 @media(max-width:410px){
-  #code{padding-inline:7px}
+  section:has(.editor){padding-inline:7px}
   .editor{--inset:6px}
   .editor>pre{grid-row:2;grid-column:1/-1}
   .editor>.copy{margin:0 4px 0 0}
@@ -950,12 +955,12 @@ section>.placing::after{
   .complete svg{width:16px}
   #reset-dialog button{padding-inline:12px}
   .controls svg{display:none}
-  #pairs{padding-inline:8px}
+  .question:has(.matches){padding-inline:8px}
   .matches :is(button,.ghost),[data-pair]>span:first-child{font-size:18px}
   .bins{gap:4px}
   .answer{font-size:22px;column-gap:8px}
   .answer button{min-width:96px;font-size:21px;padding-inline:7px}
-  #groups{padding-inline:8px}
+  .question:has(.bins){padding-inline:8px}
   [data-group],.bins .ghost{font-size:18px;padding-inline:3px;white-space:nowrap}
   .reviewing [data-group]{padding-inline:12px 0}
   [data-group] .correction{font-size:13px}
