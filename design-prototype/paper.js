@@ -250,10 +250,6 @@ function updateProgress(animate = false) {
       $('#announcement').textContent = 'Открыт раздел ' + circle.title;
     }
     const count = points.filter(point => completed.has(point.id)).length;
-    for (const point of points) {
-      const done = completed.has(point.id);
-      point.classList.toggle('passed', done);
-    }
     const next = links[index + 1];
     if (!next) return;
     available = available && count === points.length;
@@ -406,14 +402,13 @@ $('#confirm-reset').onclick = () => {
   $('#announcement').textContent = 'Прогресс урока сброшен';
 };
 
-function addSteps(block, first, last, render) {
+function addSteps(block, template, first, last, render) {
   const point = block.closest('[data-checkpoint]');
-  const controls = $('#steps').content.firstElementChild.cloneNode(true);
+  const controls = $(template).content.firstElementChild.cloneNode(true);
   block.append(controls);
   const back = controls.querySelector('.back');
   const next = controls.querySelector('.next');
-  const status = controls.querySelector('.step');
-  if (block.hasAttribute('data-diagram')) status.className = 'sr';
+  const status = controls.querySelector('[role=status]');
   let step;
   function show(value) {
     step = value;
@@ -434,7 +429,7 @@ function addSteps(block, first, last, render) {
     }
   };
   resetSteps.push({point, reset:() => show(first)});
-  show(point?.classList.contains('passed') ? last : first);
+  show(completed.has(point?.id) ? last : first);
 }
 
 for (const figure of all('[data-diagram]')) {
@@ -451,7 +446,7 @@ for (const figure of all('[data-diagram]')) {
     return labels[step - 1].textContent;
   }
   if (mode === 'manual') {
-    addSteps(figure, 1, squares.length, highlight);
+    addSteps(figure, '#steps', 1, squares.length, highlight);
     continue;
   }
   let current = 1;
@@ -473,7 +468,7 @@ for (const walk of all('.walk')) {
   const lines = [...walk.querySelectorAll('[data-output]')];
   const output = walk.querySelector('.terminal pre');
   output.style.minHeight = lines.length + 'lh';
-  addSteps(walk, 0, lines.length, step => {
+  addSteps(walk.querySelector('.editor'), '#code-steps', 0, lines.length, step => {
     lines.forEach((line, index) => line.classList.toggle('active', index === step - 1));
     output.textContent = lines.slice(0, step).map(line => line.dataset.output).join('\n');
     return lines[step - 1]?.dataset.output;
@@ -942,7 +937,7 @@ let timer;
 for (const editor of all('.editor')) {
   const button = document.createElement('button');
   button.type = 'button';
-  button.className = 'copy';
+  button.className = 'primary copy';
   button.title = 'Скопировать код';
   button.setAttribute('aria-label',button.title);
   button.innerHTML = '<svg><use href="#copy"/></svg>';
@@ -963,5 +958,5 @@ for (const editor of all('.editor')) {
     clearTimeout(timer);
     timer = setTimeout(() => $('.toast').textContent = '', 2100);
   };
-  editor.append(button);
+  (editor.querySelector('.editor-actions') || editor).append(button);
 }

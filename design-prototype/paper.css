@@ -20,6 +20,7 @@
   --positive:#177046; --negative:#b62e38; --func:#835229; --digit:#8d3261;
   --hand:Caveat,"Segoe Print","Comic Sans MS","Bradley Hand",cursive;
   --mono:Consolas,"Liberation Mono",monospace;
+  --button-fade:.24s ease-in-out;
   --bar:66px; --tabs:clamp(164px,15vw,216px); --gap:clamp(34px,4.8vh,48px); --space:clamp(26px,3vw,34px);
 }
 :root[data-theme=dark] {
@@ -96,11 +97,14 @@ header{
 #route button{
   position:relative;display:grid;place-items:center;flex:none;
   width:clamp(28px,4.5vw,38px);aspect-ratio:1;border-radius:50%;
-  border:2px solid var(--pen);color:var(--pen);font:700 17px/1 "Segoe UI",sans-serif
+  border:2px solid var(--pen);color:var(--pen);font:700 17px/1 "Segoe UI",sans-serif;
+  transition:color var(--button-fade),border-color var(--button-fade),
+    background-color var(--button-fade),box-shadow var(--button-fade)
 }
 #route button:enabled:hover{background:var(--grid)}
 #route button[aria-current]{background:var(--pen);color:var(--paper);box-shadow:0 0 0 4px var(--grid)}
 #route button:disabled{border-color:var(--quiet);color:var(--quiet)}
+#route button:disabled :is(span,svg){transition:opacity var(--button-fade)}
 #route button:disabled span,#route button:enabled svg{opacity:0}
 #route svg{position:absolute;width:64%;height:64%}
 #route .unlock svg{animation:unlock .72s ease-in both}
@@ -392,12 +396,12 @@ section>:is(figure,.note):nth-child(6n)::after{
 }
 .question h3:after{content:"";flex:1;height:1px;background:linear-gradient(to right,var(--tint),transparent)}
 /* Tilt the paper independently so the writing and focus ring stay level. */
-:is(.primary,.secondary,.copy){
+:is(.primary,.secondary){
   position:relative;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;
   gap:10px;padding:5px 18px;min-height:46px;color:var(--pen);font:700 25px/1.15 var(--hand);
-  transition:translate .16s
+  transition:translate .16s,opacity var(--button-fade)
 }
-:is(.primary,.secondary,.copy):after{
+:is(.primary,.secondary):after{
   content:"";position:absolute;inset:1px;z-index:-1;rotate:-1deg;
   background:linear-gradient(105deg,#ffffff1f,transparent 42%,var(--falloff)),var(--sticky);
   border:1px solid var(--line);border-radius:2px 1px 5px 1px;
@@ -407,13 +411,13 @@ section>:is(figure,.note):nth-child(6n)::after{
 .primary,.secondary{align-self:flex-start}
 .secondary,.reviewing .answer button{--sticky:var(--slip)}
 .secondary:after{rotate:1deg}
-:is(.primary,.secondary,.copy):enabled:not([aria-disabled]):hover{translate:0 -2px}
-:is(.primary,.secondary,.copy):enabled:not([aria-disabled]):hover:after{
+:is(.primary,.secondary):enabled:not([aria-disabled]):hover{translate:0 -2px}
+:is(.primary,.secondary):enabled:not([aria-disabled]):hover:after{
   rotate:-2deg;box-shadow:inset 0 1px #fff3,1px 1px var(--line),3px 6px 6px -2px var(--shadow)
 }
-:is(.primary,.secondary,.copy):enabled:not([aria-disabled]):active{translate:0 1px}
-:is(.primary,.secondary):disabled{opacity:.56}
-:is(.primary,.secondary):disabled:after{rotate:0deg;box-shadow:0 1px var(--line)}
+:is(.primary,.secondary):enabled:not([aria-disabled]):active{translate:0 1px}
+:is(.primary,.secondary):is(:disabled,[aria-disabled=true]){opacity:.56}
+:is(.primary,.secondary):is(:disabled,[aria-disabled=true]):after{rotate:0deg;box-shadow:0 1px var(--line)}
 .checkpoint-note{
   --height:48px;display:grid;align-self:flex-start;width:min(246px,100%);height:var(--height);
   container-type:inline-size
@@ -491,7 +495,8 @@ code,pre{font: .95em/1.5 var(--mono)}
 /* Continuous stationery with a punched feed strip and a tear-off result. */
 pre{overflow-x:auto}
 .editor{
-  --feed:25px;--inset:18px;--toolbar:44px;
+  --feed:25px;--inset:18px;
+  display:grid;grid-template-columns:minmax(0,1fr) auto;
   padding-left:var(--feed);
   background:linear-gradient(110deg,#fff1,transparent 50%,#1523390a),var(--listing)
 }
@@ -501,17 +506,24 @@ pre{overflow-x:auto}
     center top/100% 22px repeat-y;
   border-right:1px dashed var(--line)
 }
+.editor:after{
+  grid-area:1/1;align-self:center;padding-left:var(--inset);
+  color:var(--pen);font:650 21px/1.2 var(--hand)
+}
 .editor>pre{
-  padding:var(--inset);margin-right:var(--toolbar);
+  padding:var(--inset);
   background:linear-gradient(transparent calc(100% - 1px),var(--grid) calc(100% - 1px)) 0 var(--inset)/100% 1lh
 }
 :is(.table-wrap,pre):focus-visible{outline-offset:-3px}
 pre code{font-size:inherit}
 pre b{color:var(--pen)}pre em{color:var(--func);font-style:normal}pre i{color:var(--digit);font-style:normal}
-.editor .copy{position:absolute;top:5px;right:4px;width:38px;height:38px;min-height:0;padding:0}
-.copy:after{inset:2px;rotate:3deg}
-.copy svg{width:22px;height:22px;stroke-width:1.7}
+.editor-actions{display:flex;gap:4px}
+.editor>.copy,.editor-actions{grid-area:1/2;align-self:start;margin:5px 4px 0 0}
+.editor button{width:38px;height:38px;min-height:0;padding:0}
+.editor button:after{inset:2px;rotate:3deg}
+.editor button svg{width:22px;height:22px;stroke-width:1.7}
 .terminal{
+  grid-column:1/-1;min-width:0;
   padding:14px var(--inset);
   background:linear-gradient(180deg,#241a0c0d,transparent 6px),var(--receipt);
   border-top:1px dashed color-mix(in srgb,var(--quiet) 52%,transparent)
@@ -591,6 +603,7 @@ fieldset p{margin-top:8px}
 [data-diagram]:not([data-diagram=static]) .squares>g{opacity:.2;transition:opacity .45s}
 [data-diagram] .squares>g.active{opacity:1}
 [data-diagram] text.active{text-decoration:underline}
+.walk{container-type:inline-size}
 .walk [data-output]{position:relative;display:inline-block;isolation:isolate}
 .walk [data-output].active:before{
   content:"";position:absolute;inset:.12em -.32em .08em;z-index:-1;pointer-events:none;
@@ -607,9 +620,7 @@ fieldset p{margin-top:8px}
 }
 @keyframes highlight-step{from{scale:0 1}}
 .controls{justify-content:space-between}
-.step{font-size:15px;color:var(--quiet)}
 .flow{gap:16px}
-.flow.passed:not(#start-demo) h3:after{content:" ✓";color:var(--positive)}
 .finish h3{font:700 25px/1.35 var(--hand);color:var(--positive)}
 .bins,.matches,.sequence{display:grid;gap:10px}
 .pool{display:flex;flex-wrap:wrap;gap:10px}
@@ -635,9 +646,11 @@ fieldset p{margin-top:8px}
   background:linear-gradient(130deg,#ffffff0f,transparent 75%,var(--falloff)),var(--slip);
   box-shadow:inset 0 0 0 1px var(--line)
 }
+button.slip{transition:filter .18s,translate .18s ease-out}
+button.slip:disabled{filter:drop-shadow(0 1px 0 var(--line))}
 .slip:enabled{
   cursor:grab;touch-action:none;user-select:none;-webkit-touch-callout:none;
-  -webkit-tap-highlight-color:transparent;transition:filter .18s,translate .18s ease-out
+  -webkit-tap-highlight-color:transparent
 }
 @media(hover:hover){
   .slip:enabled:not(.lifted,.held):hover{z-index:1;filter:var(--raised)}
@@ -758,9 +771,10 @@ section>.placing::after{
   figure{padding:6px}
   .sketch{background-size:14px 14px}
   figcaption{font-size:13px}
-  .editor{--feed:15px;--inset:10px;--toolbar:34px}
+  .editor{--feed:15px;--inset:10px}
   pre{font-size:14px}
-  .editor .copy{width:32px;height:36px;right:2px}
+  .editor button{width:32px;height:36px}
+  .editor>.copy,.editor-actions{margin-right:2px}
   th,td{padding:8px 5px;font-size:15px}
   legend,.question>label,.prompt{font-size:18px}
   .terminal{padding:var(--inset)}
@@ -778,18 +792,24 @@ section>.placing::after{
   .feedback small{font-size:14px}
   [data-pair]{grid-template-columns:1fr 18px 1fr}
   .controls{gap:8px;display:grid;grid-template-columns:1fr 1fr}
-  .step{grid-row:1;grid-column:1/-1;text-align:center}
   .controls button{font-size:22px;gap:5px;padding:5px}
   .controls svg{width:16px}
 }
+@container (max-width:370px){
+  .walk .editor>pre{grid-row:2;grid-column:1/-1}
+  .editor-actions{margin:0 4px 0 0}
+  .walk .editor:after{content:"Python"}
+}
+@container (max-width:210px){
+  .walk .editor:after{content:none}
+}
 @media(max-width:410px){
   #code{padding-inline:7px}
-  .editor{--toolbar:0px;--inset:6px;padding-top:36px}
-  .editor:after{
-    content:"Python";position:absolute;top:5px;left:calc(var(--feed) + var(--inset));
-    color:var(--pen);font:650 21px/1.2 var(--hand)
-  }
-  .editor .copy{top:0;right:4px;width:36px}
+  .editor{--inset:6px}
+  .editor>pre{grid-row:2;grid-column:1/-1}
+  .editor>.copy{margin:0 4px 0 0}
+  .editor:after{content:"Python"}
+  .editor button{width:36px}
 }
 @media(max-width:380px){
   .complete{font-size:21px}

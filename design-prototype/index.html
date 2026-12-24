@@ -461,8 +461,15 @@ stamps = [<i>"S"</i>, <i>"M"</i>, <i>"L"</i>]</code></pre>
   <template id="steps">
     <div class="controls">
       <button type="button" class="secondary back"><svg class="prev"><use href="#arrow"/></svg>Назад</button>
-      <span class="step" role="status"></span>
+      <span class="sr" role="status"></span>
       <button type="button" class="primary next">Далее<svg><use href="#arrow"/></svg></button>
+    </div>
+  </template>
+  <template id="code-steps">
+    <div class="editor-actions">
+      <button type="button" class="primary back" aria-label="Назад" title="Назад"><svg class="prev"><use href="#arrow"/></svg></button>
+      <span class="sr" role="status"></span>
+      <button type="button" class="primary next" aria-label="Далее" title="Далее"><svg><use href="#arrow"/></svg></button>
     </div>
   </template>
   <div class="toast" role="status"></div>
