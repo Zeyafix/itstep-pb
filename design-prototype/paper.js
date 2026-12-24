@@ -38,6 +38,47 @@ tabs.onfocusout = event => {
   if (!tabs.contains(event.relatedTarget)) showTitles(false);
 };
 
+// Keep the same section buttons and settings when the phone rotates.
+const mobile = matchMedia('(max-width:700px), (max-width:1020px) and (max-height:500px)');
+const menu = $('#lesson-menu');
+const openMenu = $('#open-menu');
+const credit = $('.credit');
+function layoutNavigation() {
+  showTitles(false);
+  openMenu.hidden = !mobile.matches;
+  if (mobile.matches) {
+    const actions = $('.menu-actions');
+    actions.before(tabs);
+    actions.append($('#theme'), $('#reset-progress'), credit);
+  } else {
+    menu.close();
+    $('#lesson').before(tabs);
+    $('header').append($('#reset-progress'), $('#theme'));
+    $('.notebook').after(credit);
+  }
+}
+mobile.addEventListener('change', layoutNavigation);
+if (mobile.matches) layoutNavigation();
+openMenu.onclick = () => {
+  menu.showModal();
+  $('#titles [aria-current]').scrollIntoView({block:'nearest'});
+};
+async function closeMenu() {
+  // Keep the modal and its backdrop visible until the slide finishes.
+  menu.inert = true;
+  await Promise.allSettled(menu.getAnimations().map(animation => animation.finished));
+  menu.close();
+  menu.inert = false;
+}
+$('#close-menu').onclick = closeMenu;
+menu.oncancel = event => {
+  event.preventDefault();
+  closeMenu();
+};
+menu.onclick = event => {
+  if (event.target === menu && event.clientX < menu.getBoundingClientRect().left) closeMenu();
+};
+
 // Bend the printed content and the paper together. The map includes the SVG
 // filter margins. Red shortens the raised edge, green lifts it off the page.
 function bendMap(profile) {
@@ -150,7 +191,6 @@ reduce.addEventListener('change', () => {
 
 const progressKey = 'paper-checkpoints-v2:' + location.pathname;
 const sequential = all('section[data-sequential]');
-const demo = all('#checkpoints .flow');
 const stickers = all('.complete');
 const resetSteps = [];
 const completed = new Set();
@@ -196,6 +236,7 @@ let pageFade;
 let pendingReveal;
 async function openSection(index, focus = true) {
   if (links[index].circle.disabled) return;
+  if (menu.open) await closeMenu();
   const previous = sections.find(section => !section.hidden);
   const next = sections[index];
   const fade = focus && !reduce.matches && previous !== next;
@@ -274,7 +315,7 @@ function updateProgress(animate = false) {
     button.parentElement.querySelector('.stamp').setAttribute('aria-hidden', String(!done));
     button.hidden = done && !button.hasAttribute('aria-disabled');
   }
-  $('#open-diagram').setAttribute('aria-expanded', String(completed.has(demo[0].id)));
+  $('#open-diagram').setAttribute('aria-expanded', String(!$('#last-diagram').hidden));
 }
 updateProgress();
 openSection(0, false);
@@ -321,7 +362,7 @@ async function revealAfter(point, lift) {
   if (section.hidden || section.inert) return;
   finishReveal();
   target.classList.add('reserved');
-  // Leave enough scroll range even for the short confirmation at the end.
+  // Leave enough scroll range to bring a short final block into view.
   target.style.marginBottom = 'max(0px, calc(var(--page-height) * .8 - ' + targetHeight + 'px))';
   pendingReveal = {target};
   if (lift) {
@@ -375,16 +416,6 @@ for (const button of stickers) {
     button.hidden = completed.has(point.id);
   };
 }
-$('#reset').onclick = () => {
-  finishReveal();
-  for (const point of demo) completed.delete(point.id);
-  saveProgress();
-  updateProgress();
-  for (const {point, reset} of resetSteps) if (demo.includes(point)) reset();
-  prepareSheets(sheets.filter(sheet => sheet.closest('#checkpoints')));
-  $('#open-diagram').focus();
-};
-
 const resetDialog = $('#reset-dialog');
 $('#reset-progress').onclick = () => resetDialog.showModal();
 $('#cancel-reset').onclick = () => resetDialog.close();
@@ -394,7 +425,7 @@ $('#confirm-reset').onclick = () => {
   completed.clear();
   try { localStorage.removeItem(progressKey) } catch { saveProgress() }
   for (const form of all('form.question')) form.reset();
-  for (const {reset} of resetSteps) reset();
+  for (const reset of resetSteps) reset();
   prepareSheets(sheets);
   for (const section of sections) section.setAttribute('data-restart', '');
   updateProgress();
@@ -428,7 +459,7 @@ function addSteps(block, template, first, last, render) {
       advance(point);
     }
   };
-  resetSteps.push({point, reset:() => show(first)});
+  resetSteps.push(() => show(first));
   show(completed.has(point?.id) ? last : first);
 }
 
