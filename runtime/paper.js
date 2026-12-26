@@ -665,7 +665,6 @@ function setupImageViewer(viewer) {
       // Reserve the original space while moving the actual image into the dialog.
       button.style.aspectRatio = bounds.width / bounds.height;
       detail.style.setProperty('--ratio', bounds.width / bounds.height);
-      detail.setAttribute('aria-pressed', 'false');
       viewer.setAttribute('aria-label', label);
       detail.replaceChildren(image);
       viewer.showModal();
@@ -676,25 +675,11 @@ function setupImageViewer(viewer) {
     };
   }
 
-  // A second tap magnifies the selected area. The stage scrolls at full zoom.
-  detail.onclick = event => {
-    if (closing) return;
-    const before = detail.getBoundingClientRect();
-    const zoom = detail.getAttribute('aria-pressed') !== 'true';
-    detail.setAttribute('aria-pressed', String(zoom));
-    const x = event.detail ? (event.clientX - before.left) / before.width : .5;
-    const y = event.detail ? (event.clientY - before.top) / before.height : .5;
-    stage.scrollLeft = x * detail.offsetWidth - stage.clientWidth / 2;
-    stage.scrollTop = y * detail.offsetHeight - stage.clientHeight / 2;
-    if (!reduce.matches) move(before);
-  };
-
   async function dismiss() {
     if (closing) return;
     closing = true;
     if (!reduce.matches) {
       const current = detail.getBoundingClientRect();
-      detail.setAttribute('aria-pressed', 'false');
       transition(false);
       await move(current, trigger.getBoundingClientRect()).finished.catch(() => {});
     }
@@ -708,6 +693,7 @@ function setupImageViewer(viewer) {
     closing = false;
   }
   viewer.oncancel = event => { event.preventDefault(); dismiss(); };
+  detail.onclick = dismiss;
   close.onclick = dismiss;
   viewer.onclick = event => {
     if (event.target === viewer || event.target === stage) dismiss();

@@ -415,16 +415,11 @@ figure[data-viewer]>.image-open{display:block;width:100%;max-width:var(--image-w
 .image-close:hover{background:#4c5566}
 .image-viewer button:focus-visible{outline:2px solid white;outline-offset:-3px}
 .image-stage{
-  position:absolute;inset:var(--viewer-inset) 0;display:flex;overflow:visible;
-  overscroll-behavior:contain;scrollbar-width:thin
+  position:absolute;inset:var(--viewer-inset) 0;display:flex
 }
-.image-stage:has(.image-detail[aria-pressed=true]){overflow:auto}
 .image-detail{
-  flex:none;margin:auto;cursor:zoom-in;background:var(--sheet);
+  flex:none;margin:auto;cursor:zoom-out;background:var(--sheet);
   width:min(96vw,calc((100dvh - 2 * var(--viewer-inset)) * var(--ratio)));
-}
-.image-detail[aria-pressed=true]{
-  cursor:zoom-out;width:min(240vw,calc((100dvh - 2 * var(--viewer-inset)) * var(--ratio) * 2.5))
 }
 figure[data-viewer]>.image-open>:is(img,svg),#image-viewer .image-detail>:is(img,svg){
   display:block;width:100%;height:auto;max-width:none
