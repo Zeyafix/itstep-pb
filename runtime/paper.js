@@ -109,10 +109,22 @@ const bends = [
   bendMap((x, y) => (x - .58) ** 2 * (1.5 + 1.8 * y))
 ];
 const sheets = all('section > .note, section > figure, .flow > figure, .flow .editor');
+const sheetKey = 'paper-sheets:' + location.pathname;
+const sheetIds = new Map(sheets.map((sheet, i) =>
+  [sheet, sheet.id || sheet.closest('section').id + ':' + i]));
+const landed = new Set();
+try {
+  const saved = JSON.parse(sessionStorage.getItem(sheetKey));
+  if (Array.isArray(saved)) saved.forEach(id => landed.add(id));
+} catch {}
 const visibleSheets = new Set();
 let placing = null;
 
-function settle(sheet) {
+function settle(sheet, remember = true) {
+  if (remember && (sheet === placing || sheet.matches('.waiting:focus-within'))) {
+    landed.add(sheetIds.get(sheet));
+    try { sessionStorage.setItem(sheetKey, JSON.stringify([...landed])) } catch {}
+  }
   arrivals.unobserve(sheet);
   visibleSheets.delete(sheet);
   sheet.classList.remove('waiting', 'placing', 'bending');
@@ -179,8 +191,8 @@ document.addEventListener('focusin', event => {
 });
 function prepareSheets(items) {
   for (const sheet of items) {
-    settle(sheet);
-    if (reduce.matches) continue;
+    settle(sheet, false);
+    if (reduce.matches || landed.has(sheetIds.get(sheet))) continue;
     sheet.classList.add('waiting');
     arrivals.observe(sheet);
   }
@@ -502,6 +514,8 @@ $('#confirm-reset').onclick = () => {
   try { localStorage.removeItem(progressKey) } catch { saveProgress() }
   for (const form of all('form.question')) form.reset();
   for (const reset of resetSteps) reset();
+  landed.clear();
+  try { sessionStorage.removeItem(sheetKey) } catch {}
   prepareSheets(sheets);
   for (const section of sections) section.setAttribute('data-restart', '');
   updateProgress();
@@ -557,16 +571,26 @@ for (const figure of all('[data-diagram]')) {
     continue;
   }
   let current = 1;
-  let interval;
+  let interval, delay, visible = false;
   highlight(current);
   function syncAnimation() {
     clearInterval(interval);
-    if (reduce.matches) return;
-    interval = setInterval(() => {
-      current = current % steps.length + 1;
-      highlight(current);
-    }, 1500);
+    clearTimeout(delay);
+    if (!visible || document.hidden || reduce.matches || sheet.matches('.waiting,.placing')) return;
+    delay = setTimeout(() => {
+      interval = setInterval(() => {
+        current = current % steps.length + 1;
+        highlight(current);
+      }, 1500);
+    }, 300);
   }
+  const sheet = figure.closest('.note') || figure;
+  new MutationObserver(syncAnimation).observe(sheet, {attributes:true, attributeFilter:['class']});
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    syncAnimation();
+  }).observe(figure);
+  document.addEventListener('visibilitychange', syncAnimation);
   reduce.addEventListener('change', syncAnimation);
   syncAnimation();
 }
