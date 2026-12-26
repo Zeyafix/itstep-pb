@@ -556,18 +556,19 @@ for (const figure of all('[data-diagram]')) {
     addSteps(figure, '#steps', 1, steps.length, highlight);
     continue;
   }
-  const stepMs = 1500;
-  let current;
-  const player = createPaperPlayback(figure, {
-    duration:steps.length * stepMs,
-    loop:true,
-    render(ms) {
-      const step = Math.floor(ms / stepMs) % steps.length + 1;
-      if (step !== current) highlight(step);
-      current = step;
-    }
-  });
-  resetSteps.push(player.reset);
+  let current = 1;
+  let interval;
+  highlight(current);
+  function syncAnimation() {
+    clearInterval(interval);
+    if (reduce.matches) return;
+    interval = setInterval(() => {
+      current = current % steps.length + 1;
+      highlight(current);
+    }, 1500);
+  }
+  reduce.addEventListener('change', syncAnimation);
+  syncAnimation();
 }
 
 // Set up after diagram templates have supplied their static artwork.
