@@ -172,7 +172,7 @@ for (const type of ['animationend', 'animationcancel']) {
 // Keyboard navigation should never have to wait for a visual effect.
 document.addEventListener('focusin', event => {
   const sheet = event.target.closest('.waiting, .placing');
-  if (sheet) {
+  if (sheet && event.target !== sheet) {
     settle(sheet);
     placeNext();
   }
@@ -193,7 +193,30 @@ reduce.addEventListener('change', () => {
 const progressKey = 'paper-checkpoints-v2:' + location.pathname;
 const sequential = all('section[data-sequential]');
 const stickers = all('.checkpoint-note > .complete');
+// The fold and stamp use the same fixed box. Only the lettering may shrink.
+function fitSticker(button) {
+  if (!button.offsetWidth) return;
+  const face = button.firstElementChild;
+  const text = face.querySelector('.sticker-text');
+  text.style.removeProperty('font-size');
+  const style = getComputedStyle(face);
+  const available = face.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
+  let size = parseFloat(getComputedStyle(text).fontSize);
+  while (text.offsetHeight > available && size > 12) {
+    text.style.fontSize = --size + 'px';
+  }
+}
+const stickerSize = new ResizeObserver(entries => {
+  for (const entry of entries) fitSticker(entry.target);
+});
+document.fonts.ready.then(() => stickers.forEach(fitSticker));
 for (const button of stickers) {
+  const face = button.firstElementChild;
+  const text = document.createElement('span');
+  text.className = 'sticker-text';
+  while (face.firstChild && !face.firstChild.matches?.('svg')) text.append(face.firstChild);
+  face.prepend(text);
+  stickerSize.observe(button);
   const point = button.closest('[data-checkpoint]');
   if (point !== button.closest('section').lastElementChild) continue;
   const stamp = document.createElement('span');
@@ -313,7 +336,6 @@ function updateProgress(animate = false) {
     let blocked = false;
     for (const block of section.children) {
       block.hidden = blocked;
-      if (blocked) block.style.removeProperty('margin-bottom');
       if (block.hasAttribute('data-checkpoint') && !completed.has(block.id)) blocked = true;
     }
   }
@@ -333,26 +355,28 @@ function saveProgress() {
   try { localStorage.setItem(progressKey, JSON.stringify([...completed])) } catch {}
 }
 
-function finishReveal(animate = false) {
-  if (!pendingReveal) return;
-  const {target, frame} = pendingReveal;
-  pendingReveal = null;
-  cancelAnimationFrame(frame);
-  target.classList.remove('reserved');
-  if (animate && !reduce.matches && !target.classList.contains('waiting')) {
-    target.animate({opacity:[0, 1]}, {duration:360, easing:'ease-out'});
+function showBlocks(blocks) {
+  for (const block of blocks) {
+    block.classList.remove('reserved');
+    // Paper inserts have their own placement animation.
+    if (!reduce.matches && !block.matches('.waiting,.placing')) {
+      block.animate({opacity:[0, 1]}, {duration:360, easing:'ease-out'});
+    }
   }
   placeNext();
-  if (target.matches('form')) $('#announcement').textContent = 'Открыт следующий вопрос';
-  else if (animate) {
-    target.tabIndex = -1;
-    target.focus({preventScroll:true});
-  }
 }
 
-// Let a manual scroll or a new action take over without leaving an invisible block.
+function finishReveal() {
+  if (!pendingReveal) return;
+  const {blocks, frame} = pendingReveal;
+  pendingReveal = null;
+  cancelAnimationFrame(frame);
+  if (blocks) showBlocks(blocks);
+}
+
+// Manual interaction takes over scrolling without stranding invisible content.
 for (const type of ['wheel', 'pointerdown', 'keydown']) {
-  document.addEventListener(type, () => finishReveal(), {capture:true, passive:true});
+  document.addEventListener(type, finishReveal, {capture:true, passive:true});
 }
 reduce.addEventListener('change', () => {
   if (reduce.matches) {
@@ -364,36 +388,45 @@ reduce.addEventListener('change', () => {
 async function revealAfter(point, lift) {
   const section = point.parentElement;
   const target = point.nextElementSibling;
-  if (!target || target.hidden) return;
-  // Measure before removing the old spacing so layout can't clamp scrollTop mid-transition.
-  const targetHeight = target.offsetHeight;
-  point.style.removeProperty('margin-bottom');
-  if (section.hidden || section.inert) return;
+  if (!target || target.hidden || section.hidden || section.inert) return;
   finishReveal();
-  target.classList.add('reserved');
-  // Leave enough scroll range to bring a short final block into view.
-  target.style.marginBottom = 'max(0px, calc(var(--page-height) * .8 - ' + targetHeight + 'px))';
-  pendingReveal = {target};
+  const blocks = [];
+  for (let block = target; block && !block.hidden; block = block.nextElementSibling) {
+    blocks.push(block);
+    block.classList.add('reserved');
+  }
+  const reveal = pendingReveal = {blocks};
   if (lift) {
     await lift.finished.catch(() => {});
-    if (pendingReveal?.target !== target) return;
+    if (pendingReveal !== reveal) return;
+    // Measure the final layout after the intermediate sticker leaves the flow.
+    point.querySelector('.complete').hidden = true;
   }
   const start = section.scrollTop;
-  const distance = target.getBoundingClientRect().top - section.getBoundingClientRect().top - section.clientHeight * .2;
-  if (reduce.matches) {
-    section.scrollTop = start + distance;
-    finishReveal(true);
+  const offset = target.getBoundingClientRect().top - section.getBoundingClientRect().top;
+  const end = Math.min(section.scrollHeight - section.clientHeight,
+    Math.max(start, start + offset - section.clientHeight * .2));
+  reveal.blocks = null;
+  showBlocks(blocks);
+  if (target.matches('form')) $('#announcement').textContent = 'Открыт следующий вопрос';
+  else {
+    target.tabIndex = -1;
+    target.focus({preventScroll:true});
+  }
+  if (reduce.matches || end === start) {
+    section.scrollTop = end;
+    finishReveal();
     return;
   }
   const started = performance.now();
-  const duration = Math.min(650, 280 + Math.abs(distance) * .5);
+  const duration = Math.min(650, 280 + (end - start) * .5);
   function scroll(now) {
     const t = Math.max(0, Math.min(1, (now - started) / duration));
-    section.scrollTop = start + distance * t * t * (3 - 2 * t);
-    if (now < started + duration + 90) pendingReveal.frame = requestAnimationFrame(scroll);
-    else finishReveal(true);
+    section.scrollTop = start + (end - start) * t * t * (3 - 2 * t);
+    if (t < 1) reveal.frame = requestAnimationFrame(scroll);
+    else finishReveal();
   }
-  pendingReveal.frame = requestAnimationFrame(scroll);
+  reveal.frame = requestAnimationFrame(scroll);
 }
 
 function advance(point, lift) {
@@ -509,6 +542,124 @@ for (const figure of all('[data-diagram]')) {
   syncAnimation();
 }
 
+// Set up after diagram templates have supplied their static artwork.
+function setupImageViewer(viewer) {
+  if (!viewer) return;
+  const stage = viewer.querySelector('.image-stage');
+  const detail = viewer.querySelector('.image-detail');
+  const shade = viewer.querySelector('.image-shade');
+  const close = viewer.querySelector('.image-close');
+  const timing = {duration:240, easing:'cubic-bezier(.22,.7,.25,1)'};
+  let trigger, closing = false;
+
+  // Only the backdrop and close control fade. Keep the picture fully opaque.
+  function transition(opening) {
+    for (const layer of [shade, close]) {
+      const from = opening ? 0 : Number(getComputedStyle(layer).opacity);
+      layer.getAnimations().forEach(animation => animation.cancel());
+      layer.animate({opacity:[from, opening ? 1 : 0]}, {...timing, fill:'forwards'});
+    }
+
+    // Preserve the notebook's clipping when only part of the picture is visible.
+    const page = trigger.closest('section').getBoundingClientRect();
+    const area = stage.getBoundingClientRect();
+    const edges = [page.top - area.top, area.right - page.right,
+                   area.bottom - page.bottom, page.left - area.left];
+    const sheet = 'inset(' + edges.map(edge => edge + 'px').join(' ') + ')';
+    const screen = `inset(-${area.top}px 0px)`;
+    const current = getComputedStyle(stage).clipPath;
+    stage.getAnimations().forEach(animation => animation.cancel());
+    const start = opening ? sheet : current === 'none' ? screen : current;
+    stage.animate({clipPath:[start, opening ? screen : sheet]}, {...timing, fill:opening ? 'none' : 'forwards'});
+  }
+
+  function move(from, destination) {
+    detail.getAnimations().forEach(animation => animation.cancel());
+    const base = detail.getBoundingClientRect();
+    function transform(rect) {
+      const x = rect.left + rect.width / 2 - base.left - base.width / 2;
+      const y = rect.top + rect.height / 2 - base.top - base.height / 2;
+      return `translate(${x}px,${y}px) scale(${rect.width / base.width})`;
+    }
+    return detail.animate([
+      {transform:transform(from)},
+      {transform:transform(destination || base)}
+    ], {...timing, fill:destination ? 'forwards' : 'none'});
+  }
+
+  for (const figure of all('#lesson figure[data-viewer]')) {
+    if (figure.dataset.diagram && figure.dataset.diagram !== 'static') continue;
+    const image = figure.querySelector(':scope > :is(img, svg, .sketch)');
+    if (!image || figure.closest('button, a, label, .options') ||
+        image.querySelector('a, button, input, [tabindex]')) continue;
+    const visual = image.querySelector('svg') || image;
+    const label = visual.alt || visual.getAttribute('aria-label') ||
+      figure.querySelector('figcaption')?.textContent || 'Изображение';
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'image-open';
+    button.setAttribute('aria-haspopup', 'dialog');
+    button.setAttribute('aria-label', 'Рассмотреть — ' + label);
+    image.replaceWith(button);
+    button.append(image);
+
+    button.onclick = () => {
+      const bounds = image.getBoundingClientRect();
+      if (!bounds.width || !bounds.height) return;
+      trigger = button;
+      // Reserve the original space while moving the actual image into the dialog.
+      button.style.aspectRatio = bounds.width / bounds.height;
+      detail.style.setProperty('--ratio', bounds.width / bounds.height);
+      detail.setAttribute('aria-pressed', 'false');
+      viewer.setAttribute('aria-label', label);
+      detail.replaceChildren(image);
+      viewer.showModal();
+      if (!reduce.matches) {
+        transition(true);
+        move(bounds);
+      }
+    };
+  }
+
+  // A second tap magnifies the selected area. The stage scrolls at full zoom.
+  detail.onclick = event => {
+    if (closing) return;
+    const before = detail.getBoundingClientRect();
+    const zoom = detail.getAttribute('aria-pressed') !== 'true';
+    detail.setAttribute('aria-pressed', String(zoom));
+    const x = event.detail ? (event.clientX - before.left) / before.width : .5;
+    const y = event.detail ? (event.clientY - before.top) / before.height : .5;
+    stage.scrollLeft = x * detail.offsetWidth - stage.clientWidth / 2;
+    stage.scrollTop = y * detail.offsetHeight - stage.clientHeight / 2;
+    if (!reduce.matches) move(before);
+  };
+
+  async function dismiss() {
+    if (closing) return;
+    closing = true;
+    if (!reduce.matches) {
+      const current = detail.getBoundingClientRect();
+      detail.setAttribute('aria-pressed', 'false');
+      transition(false);
+      await move(current, trigger.getBoundingClientRect()).finished.catch(() => {});
+    }
+    trigger.append(detail.firstElementChild);
+    trigger.style.removeProperty('aspect-ratio');
+    viewer.close();
+    for (const layer of [shade, close, stage, detail]) {
+      layer.getAnimations().forEach(animation => animation.cancel());
+    }
+    trigger.focus({preventScroll:true});
+    closing = false;
+  }
+  viewer.oncancel = event => { event.preventDefault(); dismiss(); };
+  close.onclick = dismiss;
+  viewer.onclick = event => {
+    if (event.target === viewer || event.target === stage) dismiss();
+  };
+}
+setupImageViewer($('#image-viewer'));
+
 for (const walk of all('.walk')) {
   const lines = [...walk.querySelectorAll('[data-output]')];
   const output = walk.querySelector('.terminal pre');
@@ -548,7 +699,7 @@ function question(form, check, reset = () => {}) {
   const action = form.querySelector('.answer button');
   const label = action.firstElementChild;
   const status = form.querySelector('.feedback');
-  const controls = form.querySelectorAll('input, button[type=button]');
+  const controls = form.querySelectorAll('input, button[type=button]:not(.image-open)');
   const answers = () => [...form.querySelectorAll(
     '.options label, [data-answer], [data-group], [data-bin] > span, [data-pair], .sequence li'
   )];
@@ -622,7 +773,7 @@ function question(form, check, reset = () => {}) {
         for (const control of controls) control.disabled = false;
       }
       if (document.activeElement !== action) return;
-      const first = form.querySelector('input, button[type=button]:enabled:not(.copy)');
+      const first = form.querySelector('input, button[type=button]:enabled:not(.copy,.image-open)');
       first.focus({preventScroll:true});
       first.scrollIntoView({block:'nearest', behavior:reduce.matches ? 'instant' : 'smooth'});
     }
@@ -651,15 +802,42 @@ function showMark(item, correct, selected = true) {
 for (const form of all('form.question:has(.options)')) {
   const list = form.querySelector('.options');
   const options = [...list.querySelectorAll('input')];
-  for (const label of list.children) label.append($('#oval').content.cloneNode(true));
+  // Older lessons nest the illustration and caption in one span.
+  const illustrated = !!list.querySelector('img,svg');
+  list.classList.remove('pictures');
+  list.classList.toggle('illustrated', illustrated);
+  for (const label of list.children) {
+    const ring = document.createElement('span');
+    ring.className = 'choice-ring';
+    const value = document.createElement('span');
+    value.className = 'choice-value';
+    const input = label.querySelector('input');
+    const picture = label.querySelector('img,svg');
+    if (picture) label.insertBefore(picture, input);
+    const caption = illustrated ? value : document.createElement('span');
+    while (input.nextSibling) caption.append(input.nextSibling);
+    if (illustrated) label.classList.add('slip');
+    else label.append(caption);
+    ring.append(value, $('#oval').content.cloneNode(true));
+    input.after(ring);
+  }
   function shuffleOptions() {
     list.append(...shuffled(list.children));
+    if (illustrated) return;
+    // Letters belong to display positions, even after retrying a question.
+    [...list.children].forEach((label, index) => {
+      let letter = '';
+      for (let n = index + 1; n; n = Math.floor((n - 1) / 26)) {
+        letter = String.fromCharCode(65 + (n - 1) % 26) + letter;
+      }
+      label.querySelector('.choice-value').textContent = letter;
+    });
   }
   shuffleOptions();
   const correct = options.filter(input => input.hasAttribute('data-correct'));
   question(form, () => {
     for (const input of options) {
-      showMark(input.parentElement, correct.includes(input), input.checked);
+      showMark(input.nextElementSibling, correct.includes(input), input.checked);
     }
     const hits = correct.filter(input => input.checked).length;
     if (options[0].type === 'radio') return hits === 1;

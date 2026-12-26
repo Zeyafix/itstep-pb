@@ -110,7 +110,7 @@
     </nav>
     <main id="lesson" tabindex="-1">
     <template id="stamps">
-      <div class="sketch">
+      <span class="sketch">
         <svg viewBox="0 0 720 205" role="img" aria-label="Три квадратных оттиска. Синий S — 2 см, зелёный M — 3 см, красный L — 4 см.">
           <g class="pen" transform="rotate(-5 106 100)">
             <path d="M30 120Q82 117 172 122L169 97 29 101 26 119" class="marker" filter="url(#pencil)"/>
@@ -139,7 +139,7 @@
             <text data-step-label="1" x="280" y="187">S · 2 см</text><text data-step-label="2" x="429" y="189">M · 3 см</text><text data-step-label="3" x="610" y="187">L · 4 см</text>
           </g>
         </svg>
-      </div>
+      </span>
     </template>
     <section id="text">
       <h2>Текст</h2>
@@ -205,8 +205,8 @@
 
     <section id="diagrams">
       <h2>Статичная схема, цикличная анимация и пошаговое управление с помощью кнопок</h2>
-      <figure data-template="stamps" data-diagram="static">
-        <figcaption>Рис. 1. Все три оттиска на одном листе.</figcaption>
+      <figure data-template="stamps" data-diagram="static" data-viewer>
+        <figcaption>Рис. 1. Все три оттиска на одном листе. Нажмите на рисунок, чтобы рассмотреть его.</figcaption>
       </figure>
       <figure data-template="stamps" data-diagram="loop">
         <figcaption>Рис. 2. Подсветка переходит от маленького оттиска к большому и возвращается в начало.</figcaption>
@@ -251,7 +251,7 @@
           <pre><code>series = <i>"AZ-026"</i>
 stamps = [<i>"S"</i>, <i>"M"</i>, <i>"L"</i>]</code></pre>
         </div>
-        <figure data-template="stamps" data-diagram="static"><figcaption>Образец серии для каталога.</figcaption></figure>
+        <figure data-template="stamps" data-diagram="static" data-viewer><figcaption>Образец серии для каталога.</figcaption></figure>
       </aside>
       <aside class="note important">
         <h3><span>Важно</span></h3>
@@ -304,14 +304,26 @@ stamps = [<i>"S"</i>, <i>"M"</i>, <i>"L"</i>]</code></pre>
       <h2>Вопросы</h2>
       <form class="note question" id="single">
         <h3><span>Вопрос</span></h3>
-        <figure data-template="stamps" data-diagram="static"><figcaption>Три оттиска в порядке увеличения размера.</figcaption></figure>
+        <figure data-template="stamps" data-diagram="static" data-viewer><figcaption>Три оттиска в порядке увеличения размера.</figcaption></figure>
         <fieldset>
           <legend>Какого цвета средний квадрат?</legend>
           <div class="options">
-            <label><input type="radio" name="color">Синий</label>
-            <label><input type="radio" name="color" data-correct>Зелёный</label>
-            <label><input type="radio" name="color">Красный</label>
-            <label><input type="radio" name="color">Жёлтый</label>
+            <label><input type="radio" name="color">
+              <svg viewBox="0 0 136 92" aria-hidden="true"><path d="M32 11 103 9 105 81 31 83Z" fill="#4987df"/></svg>
+              Синий
+            </label>
+            <label><input type="radio" name="color" data-correct>
+              <svg viewBox="0 0 136 92" aria-hidden="true"><path d="M32 11 103 9 105 81 31 83Z" fill="#2aa781"/></svg>
+              Зелёный
+            </label>
+            <label><input type="radio" name="color">
+              <svg viewBox="0 0 136 92" aria-hidden="true"><path d="M32 11 103 9 105 81 31 83Z" fill="#e76a49"/></svg>
+              Красный
+            </label>
+            <label><input type="radio" name="color">
+              <svg viewBox="0 0 136 92" aria-hidden="true"><path d="M32 11 103 9 105 81 31 83Z" fill="#e8b421"/></svg>
+              Жёлтый
+            </label>
           </div>
         </fieldset>
         <div class="answer">
@@ -446,13 +458,22 @@ stamps = [<i>"S"</i>, <i>"M"</i>, <i>"L"</i>]</code></pre>
     <section id="summary">
       <h2>Итоги</h2>
       <p>Пробный тираж готов. На каждом листе — три оттиска в порядке увеличения размера.</p>
-      <figure data-template="stamps" data-diagram="static"><figcaption>Серия <code>AZ-026</code></figcaption></figure>
+      <figure data-template="stamps" data-diagram="static" data-viewer><figcaption>Серия <code>AZ-026</code></figcaption></figure>
       <hr>
       <h3>Самопроверка</h3>
       <p>Попробуйте объяснить, как по метке штампа определить его цвет и размер. Сверьте ответ с таблицей во втором разделе.</p>
     </section>
     </main>
   </div>
+  <dialog id="image-viewer" class="image-viewer" aria-label="Просмотр изображения">
+    <div class="image-shade" aria-hidden="true"></div>
+    <button class="image-close" type="button" aria-label="Закрыть просмотр" autofocus>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5 19 19M19 5 5 19"/></svg>
+    </button>
+    <div class="image-stage">
+      <button class="image-detail" type="button" aria-pressed="false" aria-label="Увеличить изображение"></button>
+    </div>
+  </dialog>
   <footer class="credit">
     <span aria-hidden="true">©</span> <span class="sr">Автор материала — </span>Zeyafix
     <span class="sr">Год ревизии — </span><time>2026</time>

@@ -64,7 +64,7 @@ button:disabled{cursor:default}
 .skip{position:fixed;z-index:20;left:8px;top:-80px;background:var(--paper);padding:12px}
 .skip:focus{top:8px}
 .defs,.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-button svg{
+button:where(:not(.image-open,.image-detail)) svg{
   width:20px;height:20px;flex:none;stroke:currentColor;stroke-width:2;fill:none;
   stroke-linejoin:round;stroke-linecap:round
 }
@@ -395,7 +395,41 @@ section>h4,.flow>h4{font-size:26px}
 section>hr,.flow>hr{width:100%;margin:0;border:0;border-top:1px dashed var(--pencil)}
 figure img,.options img{display:block;max-width:100%;height:auto;margin-inline:auto}
 figcaption{font-size:15px;line-height:1.5;color:var(--quiet);margin-top:11px;text-align:center}
+figure[data-viewer]>.image-open{display:block;width:100%;max-width:var(--image-width,100%);margin:auto;cursor:zoom-in}
+.image-viewer{
+  --viewer-inset:56px;
+  position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;
+  border:0;margin:0;padding:0;background:transparent;color:white;
+  overscroll-behavior:contain;overflow:hidden
+}
+.image-viewer::backdrop{background:transparent}
+.image-shade{
+  position:absolute;inset:0;pointer-events:none;
+  background:rgb(9 13 21 / 82%);backdrop-filter:blur(4px)
+}
+.image-close{
+  position:absolute;top:6px;right:10px;display:grid;place-items:center;
+  width:44px;height:44px;border-radius:50%;background:#313743;transition:background-color .18s
+}
+.image-close:hover{background:#4c5566}
+.image-viewer button:focus-visible{outline:2px solid white;outline-offset:-3px}
+.image-stage{
+  position:absolute;inset:var(--viewer-inset) 0;display:flex;overflow:visible;
+  overscroll-behavior:contain;scrollbar-width:thin
+}
+.image-stage:has(.image-detail[aria-pressed=true]){overflow:auto}
+.image-detail{
+  flex:none;margin:auto;cursor:zoom-in;background:var(--sheet);
+  width:min(96vw,calc((100dvh - 2 * var(--viewer-inset)) * var(--ratio)));
+}
+.image-detail[aria-pressed=true]{
+  cursor:zoom-out;width:min(240vw,calc((100dvh - 2 * var(--viewer-inset)) * var(--ratio) * 2.5))
+}
+figure[data-viewer]>.image-open>:is(img,svg),#image-viewer .image-detail>:is(img,svg){
+  display:block;width:100%;height:auto;max-width:none
+}
 .sketch{
+  display:block;
   background:
     linear-gradient(var(--grid) 1px,transparent 1px) center/22px 22px,
     linear-gradient(90deg,var(--grid) 1px,transparent 1px) center/22px 22px,var(--sheet)
@@ -492,13 +526,14 @@ section>:is(figure,.note):nth-child(6n)::after{
 :is(.primary,.secondary):is(:disabled,[aria-disabled=true]){opacity:.56}
 :is(.primary,.secondary):is(:disabled,[aria-disabled=true]):after{rotate:0deg;box-shadow:0 1px var(--line)}
 .checkpoint-note{
-  --height:48px;display:grid;align-self:flex-start;width:min(246px,100%);min-height:var(--height);
+  --height:76px;display:grid;grid-template:100% / 100%;align-self:flex-start;
+  width:min(320px,100%);height:var(--height);
   container-type:inline-size
 }
 /* The seal and its imprint occupy the same rectangle throughout the peel. */
 .checkpoint-note:has(>.complete[hidden]:only-child){display:none}
 .checkpoint-note>*{
-  grid-area:1/1;
+  grid-area:1/1;min-height:0;
   --distance:calc(var(--note-corner) + 100cqi * var(--peel));
   --lower:calc(100% - var(--distance));
   --upper:calc(var(--lower) + var(--height) * tan(var(--turn)));
@@ -522,8 +557,9 @@ section>:is(figure,.note):nth-child(6n)::after{
   filter:drop-shadow(1px 2px 1px var(--line)) drop-shadow(2px 3px 2px var(--shadow))
 }
 .checkpoint-note:has(.complete:is(:hover,:focus-visible,[aria-disabled]))>*{--note-corner:25px}
-.complete span{
-  position:relative;min-height:var(--height);padding:6px 22px 6px 10px;border-radius:2px;
+.sticker-text{min-width:0;text-wrap:balance;line-height:1.08}
+.complete>span{
+  position:relative;height:100%;padding:5px 26px 5px 10px;border-radius:2px;
   display:flex;align-items:center;justify-content:center;gap:10px;
   clip-path:polygon(0 0,var(--upper) 0,var(--lower) 100%,0 100%);
   background:linear-gradient(105deg,#ffffff24,transparent 44%,var(--falloff)),var(--sticky);
@@ -615,31 +651,69 @@ legend,.question>label,.prompt{font-weight:650;padding:0;line-height:1.4;font-si
 fieldset p{margin-top:8px}
 .options,.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .options,.controls{margin-top:18px}
-.options{flex-direction:column;align-items:flex-start;gap:4px}
+.options{flex-direction:column;align-items:stretch;gap:5px}
 .options label{
-  position:relative;display:grid;place-items:center;min-width:52px;min-height:48px;
-  padding:3px 15px;margin-left:24px;color:var(--pencil);font:650 27px/1.2 var(--hand)
+  position:relative;min-width:0;min-height:48px;cursor:pointer;
+  color:var(--pencil);font:650 25px/1.18 var(--hand)
 }
-.options input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0}
+.options:not(.illustrated) label{
+  display:grid;grid-template-columns:46px minmax(0,1fr);align-items:center;
+  padding-left:24px;column-gap:10px
+}
+.options input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;z-index:1}
 .options input:enabled{cursor:pointer}
-.options label:has(:focus-visible){text-decoration:underline;text-underline-offset:4px;color:var(--pen)}
-.options label>svg:last-child{
+.options label:has(input:disabled){cursor:default}
+.options label:has(:focus-visible){outline:2px dashed var(--pen);outline-offset:1px}
+.choice-ring{
+  position:relative;display:grid;place-items:center;min-height:42px;
+  font-weight:700;line-height:1.08;color:var(--pen)
+}
+.choice-ring>svg{
   position:absolute;inset:0;width:100%;height:100%;pointer-events:none;
   fill:none;stroke:var(--pen);stroke-linecap:round;stroke-width:2;
   opacity:0;transition:opacity .2s
 }
-.options label>svg:last-child path{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .3s ease-out}
-.options label:has(input:enabled:not(:checked)):is(:hover,:focus-within):before{
+.choice-ring>svg path{
+  stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .3s ease-out
+}
+.options:not(.illustrated) .choice-ring>svg path{vector-effect:non-scaling-stroke}
+.options label:has(input:enabled:not(:checked)):is(:hover,:focus-within) .choice-ring:before{
   content:"";position:absolute;inset:3px;border:2px solid var(--pen);opacity:.3;
   border-radius:55% 50% 60% 52%;transform:rotate(-3deg);pointer-events:none
 }
-.options label:has(input:checked)>svg:last-child{opacity:1}
-.options label:has(input:checked)>svg:last-child path{stroke-dashoffset:0}
+.options input:checked+.choice-ring>svg{opacity:1}
+.options input:checked+.choice-ring>svg path{stroke-dashoffset:0}
+.options.illustrated{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,164px),1fr));
+  gap:14px 12px;text-align:center
+}
+.options.illustrated label{
+  display:flex;flex-direction:column;align-items:center;justify-content:space-between;
+  gap:4px;padding:12px 5px 5px;container-type:inline-size;
+  transition:filter .2s
+}
+.illustrated label:nth-child(odd):before{rotate:-.7deg}
+.illustrated label:nth-child(even):before{rotate:.6deg}
+.illustrated label:has(input:enabled):hover{filter:var(--raised)}
+.illustrated label>:is(svg,img){display:block;width:100%;max-width:136px;height:92px;object-fit:contain}
+.illustrated .choice-ring{
+  max-width:calc(100% - 17px);margin-left:16px;padding:8px 10px;
+  font-size:clamp(15px,calc((100cqi - 40px) / 6.4),24px);text-wrap:balance;color:var(--pencil)
+}
+.illustrated .choice-ring>svg path{
+  d:path("M88 5 C48 0 3 2 2 26 S48 50 86 47 C116 45 116 2 76 7")
+}
+@media(max-width:520px){
+  .options:not(.illustrated) label{font-size:21px;column-gap:6px;padding-left:19px}
+  .options.illustrated{grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:12px 8px}
+  .illustrated label>:is(svg,img){height:72px}
+}
 .correction{
   position:absolute;left:0;top:50%;transform:translateY(-50%);color:var(--negative);
   font:700 21px/1 "Segoe UI Symbol",sans-serif;pointer-events:none
 }
-.options .correction{left:-23px}
+.options .correction{left:-23px;width:22px;text-align:center}
+.illustrated .correction{left:-20px;font-size:18px}
 .correction[data-correct=true]{color:var(--positive)}
 .question [data-answer]{
   width:14em;max-width:100%;min-width:0;min-height:50px;padding:4px 6px;
@@ -896,7 +970,7 @@ section>.placing::after{
   /* Let the last sticker sit alongside the menu, even before scrolling. */
   section:has(> .checkpoint-note:last-child){padding-bottom:var(--menu-bottom)}
   section>.checkpoint-note:last-child{
-    --height:48px;align-self:flex-start;width:min(208px,100% - var(--menu-width))
+    --height:60px;align-self:flex-start;width:min(232px,100% - var(--menu-width))
   }
   section>.checkpoint-note:last-child .stamp{font-size:26px}
 }
@@ -951,7 +1025,7 @@ section>.placing::after{
 }
 @media(max-width:380px){
   .complete{font-size:21px}
-  .complete span{gap:5px;padding-right:22px}
+  .complete>span{gap:5px;padding-right:22px}
   .complete svg{width:16px}
   #reset-dialog button{padding-inline:12px}
   .controls svg{display:none}
