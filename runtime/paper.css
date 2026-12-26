@@ -320,6 +320,7 @@ body>.credit{
 }
 [data-theme=dark] body>.credit{--cut:#030410;--wood:#746d72;--lip:#d5d2e1}
 section{
+  scrollbar-gutter:stable;
   height:100%;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scroll-padding:16px;
   padding:38px calc(var(--fold) + 28px - var(--trim-right)) 46px calc(38px - var(--trim-left))
 }

@@ -336,7 +336,8 @@ function updateProgress(animate = false) {
     let blocked = false;
     for (const block of section.children) {
       block.hidden = blocked;
-      if (block.hasAttribute('data-checkpoint') && !completed.has(block.id)) blocked = true;
+      if (block.hasAttribute('data-checkpoint') && (!completed.has(block.id) ||
+          block.matches('.checkpoint-note:has(> .complete[aria-disabled]:not([hidden]))'))) blocked = true;
     }
   }
   for (const button of stickers) {
@@ -356,26 +357,35 @@ function saveProgress() {
 }
 
 function showBlocks(blocks) {
+  let fade;
   for (const block of blocks) {
     block.classList.remove('reserved');
     // Paper inserts have their own placement animation.
     if (!reduce.matches && !block.matches('.waiting,.placing')) {
-      block.animate({opacity:[0, 1]}, {duration:360, easing:'ease-out'});
+      fade = block.animate({opacity:[0, 1]}, {duration:300, easing:'ease-out'});
     }
   }
   placeNext();
+  return fade;
 }
 
 function finishReveal() {
   if (!pendingReveal) return;
-  const {blocks, frame} = pendingReveal;
+  const {blocks, frame, step} = pendingReveal;
   pendingReveal = null;
   cancelAnimationFrame(frame);
-  if (blocks) showBlocks(blocks);
+  cancelAnimationFrame(step);
+  showBlocks(blocks);
 }
 
-// Manual interaction takes over scrolling without stranding invisible content.
-for (const type of ['wheel', 'pointerdown', 'keydown']) {
+// Wheel input takes over the scroll, but leaves the reveal in reading order.
+document.addEventListener('wheel', () => {
+  if (!pendingReveal?.frame) return;
+  cancelAnimationFrame(pendingReveal.frame);
+  pendingReveal.frame = null;
+  if (!pendingReveal.blocks.length) pendingReveal = null;
+}, {capture:true, passive:true});
+for (const type of ['pointerdown', 'keydown']) {
   document.addEventListener(type, finishReveal, {capture:true, passive:true});
 }
 reduce.addEventListener('change', () => {
@@ -385,7 +395,7 @@ reduce.addEventListener('change', () => {
   }
 });
 
-async function revealAfter(point, lift) {
+function revealAfter(point) {
   const section = point.parentElement;
   const target = point.nextElementSibling;
   if (!target || target.hidden || section.hidden || section.inert) return;
@@ -396,47 +406,62 @@ async function revealAfter(point, lift) {
     block.classList.add('reserved');
   }
   const reveal = pendingReveal = {blocks};
-  if (lift) {
-    await lift.finished.catch(() => {});
-    if (pendingReveal !== reveal) return;
-    // Measure the final layout after the intermediate sticker leaves the flow.
-    point.querySelector('.complete').hidden = true;
-  }
   const start = section.scrollTop;
   const offset = target.getBoundingClientRect().top - section.getBoundingClientRect().top;
   const end = Math.min(section.scrollHeight - section.clientHeight,
     Math.max(start, start + offset - section.clientHeight * .2));
-  reveal.blocks = null;
-  showBlocks(blocks);
-  if (target.matches('form')) $('#announcement').textContent = 'Открыт следующий вопрос';
-  else {
-    target.tabIndex = -1;
-    target.focus({preventScroll:true});
-  }
-  if (reduce.matches || end === start) {
-    section.scrollTop = end;
-    finishReveal();
-    return;
-  }
   const started = performance.now();
   const duration = Math.min(650, 280 + (end - start) * .5);
+  // Keep the separator in the reveal, but send keyboard focus to its heading.
+  const focus = target.matches('hr') && blocks[1]?.matches('h3,h4') ? blocks[1] : target;
+  function nextBlock() {
+    if (pendingReveal !== reveal) return;
+    const block = blocks.shift();
+    const group = [block];
+    if (block.matches('hr') && blocks[0]?.matches('h3,h4')) group.push(blocks.shift());
+    const fade = showBlocks(group);
+    if (blocks.length) {
+      // Wait for the actual paper landing, whose duration depends on the sheet.
+      // Offscreen sheets will land when they enter the viewport.
+      function waitForLanding() {
+        const landing = block.getAnimations().find(a => a.animationName === 'place-sheet');
+        if (landing) landing.finished.then(nextBlock, nextBlock);
+        else if (block.matches('.waiting') && (visibleSheets.has(block) || reveal.frame)) {
+          reveal.step = requestAnimationFrame(waitForLanding);
+        } else nextBlock();
+      }
+      if (fade) fade.finished.then(nextBlock, nextBlock);
+      else reveal.step = requestAnimationFrame(waitForLanding);
+    } else if (!reveal.frame) pendingReveal = null;
+  }
+  if (!reduce.matches && end !== start) reveal.frame = requestAnimationFrame(scroll);
+  if (reduce.matches) finishReveal();
+  else nextBlock();
+  if (focus.matches('form')) $('#announcement').textContent = 'Открыт следующий вопрос';
+  else {
+    focus.tabIndex = -1;
+    focus.focus({preventScroll:true});
+  }
+  if (reduce.matches) section.scrollTop = end;
   function scroll(now) {
     const t = Math.max(0, Math.min(1, (now - started) / duration));
     section.scrollTop = start + (end - start) * t * t * (3 - 2 * t);
     if (t < 1) reveal.frame = requestAnimationFrame(scroll);
-    else finishReveal();
+    else {
+      reveal.frame = null;
+      if (!blocks.length) pendingReveal = null;
+    }
   }
-  reveal.frame = requestAnimationFrame(scroll);
 }
 
-function advance(point, lift) {
+function advance(point) {
   if (!point?.hasAttribute('data-checkpoint') || completed.has(point.id)) return;
   // Submissions are validated before grading and may finish on another page.
   if (!point.matches('form') && point.closest('[hidden]')) return;
   completed.add(point.id);
   saveProgress();
   updateProgress(true);
-  if (point.parentElement.hasAttribute('data-sequential')) revealAfter(point, lift);
+  if (!point.matches('.checkpoint-note') && point.parentElement.hasAttribute('data-sequential')) revealAfter(point);
 }
 // A lesson-specific demonstration signals only its own explicit checkpoint.
 for (const point of all('[data-checkpoint="custom"]')) {
@@ -452,7 +477,7 @@ for (const button of stickers) {
     // Save immediately, keeping the note on the page until it lifts away.
     button.setAttribute('aria-disabled', 'true');
     const lift = button.getAnimations().find(animation => animation.animationName === 'lift-note');
-    advance(point, lift);
+    advance(point);
     // A manual page change or lesson reset cancels the pending jump.
     const finished = !lift || await lift.finished.then(() => true, () => false);
     const atEnd = section.lastElementChild === point;
@@ -461,6 +486,10 @@ for (const button of stickers) {
     }
     button.removeAttribute('aria-disabled');
     button.hidden = completed.has(point.id);
+    if (!atEnd && button.hidden && section.hasAttribute('data-sequential')) {
+      updateProgress();
+      revealAfter(point);
+    }
   };
 }
 const resetDialog = $('#reset-dialog');
@@ -527,19 +556,18 @@ for (const figure of all('[data-diagram]')) {
     addSteps(figure, '#steps', 1, steps.length, highlight);
     continue;
   }
-  let current = 1;
-  let interval;
-  highlight(current);
-  function syncAnimation() {
-    clearInterval(interval);
-    if (reduce.matches) return;
-    interval = setInterval(() => {
-      current = current % steps.length + 1;
-      highlight(current);
-    }, 1500);
-  }
-  reduce.addEventListener('change', syncAnimation);
-  syncAnimation();
+  const stepMs = 1500;
+  let current;
+  const player = createPaperPlayback(figure, {
+    duration:steps.length * stepMs,
+    loop:true,
+    render(ms) {
+      const step = Math.floor(ms / stepMs) % steps.length + 1;
+      if (step !== current) highlight(step);
+      current = step;
+    }
+  });
+  resetSteps.push(player.reset);
 }
 
 // Set up after diagram templates have supplied their static artwork.

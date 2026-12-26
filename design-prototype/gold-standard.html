@@ -16,6 +16,7 @@
     history.scrollRestoration = 'manual';
   </script>
   <link rel="stylesheet" href="../runtime/paper.css">
+  <script defer src="../runtime/playback.js"></script>
   <script defer src="../runtime/paper.js"></script>
 </head>
 <body>
@@ -431,17 +432,20 @@ stamps = [<i>"S"</i>, <i>"M"</i>, <i>"L"</i>]</code></pre>
     <section id="checkpoints" data-sequential>
       <h2>Контрольные точки</h2>
       <div class="flow" id="start-demo" data-checkpoint>
+        <hr>
         <h3>1. Кнопка</h3>
         <div class="checkpoint-note">
           <button type="button" class="complete" id="open-diagram" aria-controls="last-diagram" aria-expanded="false"><span>Открыть схему <svg class="down"><use href="#arrow"/></svg></span></button>
         </div>
       </div>
       <div class="flow" id="last-diagram" data-checkpoint hidden>
+        <hr>
         <h3>2. Последний оттиск</h3>
         <p>Перейдите к оттиску <code>L</code>, чтобы открыть терминал.</p>
         <figure data-template="stamps" data-diagram="manual"><figcaption>Пробный лист перед печатью.</figcaption></figure>
       </div>
       <div class="flow" id="last-code" data-checkpoint hidden>
+        <hr>
         <h3>3. Последняя строка кода</h3>
         <p>Выполните все три строки, чтобы завершить печать.</p>
         <div class="walk">
