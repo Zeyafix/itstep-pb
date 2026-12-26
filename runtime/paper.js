@@ -114,7 +114,7 @@ const sheetIds = new Map(sheets.map((sheet, i) =>
   [sheet, sheet.id || sheet.closest('section').id + ':' + i]));
 const landed = new Set();
 try {
-  const saved = JSON.parse(sessionStorage.getItem(sheetKey));
+  const saved = JSON.parse(localStorage.getItem(sheetKey));
   if (Array.isArray(saved)) saved.forEach(id => landed.add(id));
 } catch {}
 const visibleSheets = new Set();
@@ -123,7 +123,7 @@ let placing = null;
 function settle(sheet, remember = true) {
   if (remember && (sheet === placing || sheet.matches('.waiting:focus-within'))) {
     landed.add(sheetIds.get(sheet));
-    try { sessionStorage.setItem(sheetKey, JSON.stringify([...landed])) } catch {}
+    try { localStorage.setItem(sheetKey, JSON.stringify([...landed])) } catch {}
   }
   arrivals.unobserve(sheet);
   visibleSheets.delete(sheet);
@@ -134,7 +134,7 @@ function settle(sheet, remember = true) {
 function placeNext() {
   if (placing || reduce.matches) return;
   // Intersection records can arrive in any order. Read the page top to bottom.
-  const sheet = sheets.find(item => visibleSheets.has(item) && !item.closest('[hidden], .reserved'));
+  const sheet = sheets.find(item => visibleSheets.has(item) && !item.closest('[hidden], [inert], .reserved'));
   if (!sheet) return;
   placing = sheet;
   $('#bend-map').setAttribute('href', bends[sheets.indexOf(sheet) % bends.length]);
@@ -316,6 +316,8 @@ async function openSection(index, focus = true) {
   links[index].link.scrollIntoView({block:'nearest'});
   if (focus) next.focus({preventScroll:true});
   if (fade && !reduce.matches) pageFade = next.animate({opacity:[0, 1]}, {duration:320, easing:'ease-out'});
+  // Returning during a fade can reactivate a sheet without a new intersection.
+  placeNext();
 }
 
 $('.skip').onclick = event => {
@@ -515,7 +517,7 @@ $('#confirm-reset').onclick = () => {
   for (const form of all('form.question')) form.reset();
   for (const reset of resetSteps) reset();
   landed.clear();
-  try { sessionStorage.removeItem(sheetKey) } catch {}
+  try { localStorage.removeItem(sheetKey) } catch {}
   prepareSheets(sheets);
   for (const section of sections) section.setAttribute('data-restart', '');
   updateProgress();
