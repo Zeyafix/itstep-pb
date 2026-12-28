@@ -499,11 +499,12 @@ for (const button of stickers) {
       await openSection(next);
     }
     button.removeAttribute('aria-disabled');
-    button.hidden = completed.has(point.id);
-    if (!atEnd && button.hidden && section.hasAttribute('data-sequential')) {
+    const done = completed.has(point.id);
+    if (!atEnd && done && section.hasAttribute('data-sequential')) {
+      // Show the next blocks before hiding the sticker to avoid clamping scrollTop.
       updateProgress();
       revealAfter(point);
-    }
+    } else button.hidden = done;
   };
 }
 const resetDialog = $('#reset-dialog');
