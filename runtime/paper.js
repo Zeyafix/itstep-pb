@@ -261,8 +261,16 @@ const links = sections.map((section, index) => {
   }
   section.tabIndex = 0;
   // Scroll keys can activate :focus-visible without moving focus after a click.
-  section.onfocus = () => section.classList.toggle('pointer-focus', !section.matches(':focus-visible'));
-  section.onpointerdown = () => section.classList.add('pointer-focus');
+  section.onfocus = () => {
+    if (!section.matches(':focus-visible')) section.classList.add('pointer-focus');
+  };
+  section.onpointerdown = () => {
+    if (document.activeElement === section) section.classList.add('pointer-focus');
+  };
+  section.onblur = () => {
+    // Switching browser tabs blurs the section but leaves it active in this document.
+    if (document.activeElement !== section) section.classList.remove('pointer-focus');
+  };
   section.setAttribute('aria-label', heading.textContent);
   const link = document.createElement('button');
   link.setAttribute('aria-controls', section.id);
