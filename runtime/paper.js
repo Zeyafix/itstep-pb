@@ -214,30 +214,42 @@ let unlocked = false;
 try { unlocked = localStorage.getItem(accessKey) === 'true' } catch {}
 const sequential = all('section[data-sequential]');
 const stickers = all('.checkpoint-note > .complete');
-// The fold and stamp use the same fixed box. Only the lettering may shrink.
-function fitSticker(button) {
-  if (!button.offsetWidth) return;
-  const face = button.firstElementChild;
+// Enlarge lettering without adding lines or changing the fixed fold and stamp.
+function fitSticker(face) {
+  if (!face.offsetWidth) return;
   const text = face.querySelector('.sticker-text');
   text.style.removeProperty('font-size');
   const style = getComputedStyle(face);
   const available = face.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
-  let size = parseFloat(getComputedStyle(text).fontSize);
-  while (text.offsetHeight > available && size > 12) {
-    text.style.fontSize = --size + 'px';
+  const lettering = getComputedStyle(text);
+  const baseSize = parseFloat(lettering.fontSize);
+  if (text.offsetHeight > available) {
+    let size = baseSize;
+    while (text.offsetHeight > available && size > 12) {
+      text.style.fontSize = --size + 'px';
+    }
+    return;
   }
+  const lines = () => Math.round(text.offsetHeight / parseFloat(lettering.lineHeight));
+  const maxLines = lines();
+  for (let size = 30; size > baseSize; size--) {
+    text.style.fontSize = size + 'px';
+    if (text.offsetHeight <= available && lines() <= maxLines) return;
+  }
+  text.style.removeProperty('font-size');
 }
 const stickerSize = new ResizeObserver(entries => {
   for (const entry of entries) fitSticker(entry.target);
 });
-document.fonts.ready.then(() => stickers.forEach(fitSticker));
+document.fonts.ready.then(() => stickers.forEach(button => fitSticker(button.firstElementChild)));
 for (const button of stickers) {
   const face = button.firstElementChild;
   const text = document.createElement('span');
   text.className = 'sticker-text';
   while (face.firstChild && !face.firstChild.matches?.('svg')) text.append(face.firstChild);
   face.prepend(text);
-  stickerSize.observe(button);
+  // Responsive padding can change the usable width while the button stays fixed.
+  stickerSize.observe(face);
   const point = button.closest('[data-checkpoint]');
   if (point !== button.closest('section').lastElementChild) continue;
   const stamp = document.createElement('span');
