@@ -773,7 +773,7 @@ function result(form, grade) {
   }
 }
 
-function question(form, check, reset = () => {}) {
+function question(form, check, reset = () => {}, {reviewed, onReview} = {}) {
   const action = form.querySelector('.answer button');
   const label = action.firstElementChild;
   const status = form.querySelector('.feedback');
@@ -802,7 +802,17 @@ function question(form, check, reset = () => {}) {
     action.removeAttribute('aria-disabled');
   }
 
+  function review() {
+    form.classList.add('reviewing');
+    action.dataset.previous = label.textContent;
+    label.textContent = 'Сбросить';
+    for (const control of controls) control.disabled = true;
+    return check();
+  }
+
   form.autocomplete = 'off';
+  // Rebuild feedback without submitting, moving focus or advancing a checkpoint.
+  if (reviewed) result(form, review());
   form.onreset = () => {
     stopAnimations();
     form.classList.remove('reviewing');
@@ -819,17 +829,14 @@ function question(form, check, reset = () => {}) {
     if (form.closest('[hidden]') || animations.length) return;
     action.focus({preventScroll:true});
     if (!form.classList.contains('reviewing')) {
-      form.classList.add('reviewing');
-      action.dataset.previous = label.textContent;
-      label.textContent = 'Сбросить';
-      for (const control of controls) control.disabled = true;
-      const grade = check();
+      const grade = review();
       const marks = [...form.querySelectorAll('.correction')];
       if (!reduce.matches && marks.length) {
         const written = await stagger(marks, {clipPath:['inset(0 100% 0 0)', 'inset(0)']}, 200, 135);
         if (!written) return;
       }
       result(form, grade);
+      onReview?.();
       const reveal = form.nextElementSibling?.hidden;
       if (form.dataset.checkpoint === '' ||
           (form.dataset.checkpoint === 'correct' && (grade === true || grade === 12))) advance(form);
@@ -877,14 +884,41 @@ function showMark(item, correct, selected = true) {
   item.prepend(sign);
 }
 
+function loadChoices(key, captions) {
+  try {
+    const data = JSON.parse(localStorage.getItem(key));
+    if (!Array.isArray(data?.order) || data.order.length !== captions.length ||
+        !Array.isArray(data.checked) || typeof data.reviewed !== 'boolean') return;
+    // Ignore stale choices if the lesson author changed or reordered the options.
+    const positions = new Set(data.order);
+    if (captions.every((text, i) => positions.has(i) && data.captions?.[i] === text &&
+        typeof data.checked[i] === 'boolean')) return data;
+  } catch {}
+}
+
 for (const form of all('form.question:has(.options)')) {
   const list = form.querySelector('.options');
   const options = [...list.querySelectorAll('input')];
+  // Use source positions, since display letters change on every retry.
+  const labels = [...list.children];
+  const indices = labels.map((_, index) => index);
+  const captions = labels.map(label => label.textContent.trim());
+  const key = 'paper-choices:' + location.pathname + '#' + (form.id || sheetIds.get(form));
+  const saved = loadChoices(key, captions);
+  let order = saved?.order ?? shuffled(indices);
+  function saveChoices(reviewed) {
+    const checked = options.map(input => input.checked);
+    try {
+      localStorage.setItem(key, JSON.stringify({order, captions, checked, reviewed}));
+    } catch {}
+  }
+  list.addEventListener('change', () => saveChoices(false));
+
   // Older lessons nest the illustration and caption in one span.
   const illustrated = !!list.querySelector('img,svg');
   list.classList.remove('pictures');
   list.classList.toggle('illustrated', illustrated);
-  for (const label of list.children) {
+  for (const label of labels) {
     const ring = document.createElement('span');
     ring.className = 'choice-ring';
     const value = document.createElement('span');
@@ -899,8 +933,8 @@ for (const form of all('form.question:has(.options)')) {
     ring.append(value, $('#oval').content.cloneNode(true));
     input.after(ring);
   }
-  function shuffleOptions() {
-    list.append(...shuffled(list.children));
+  function displayOptions() {
+    list.append(...order.map(i => labels[i]));
     if (illustrated) return;
     // Letters belong to display positions, even after retrying a question.
     [...list.children].forEach((label, index) => {
@@ -911,7 +945,8 @@ for (const form of all('form.question:has(.options)')) {
       label.querySelector('.choice-value').textContent = letter;
     });
   }
-  shuffleOptions();
+  displayOptions();
+  if (saved) options.forEach((input, i) => input.checked = saved.checked[i]);
   const correct = options.filter(input => input.hasAttribute('data-correct'));
   question(form, () => {
     for (const input of options) {
@@ -921,7 +956,11 @@ for (const form of all('form.question:has(.options)')) {
     if (options[0].type === 'radio') return hits === 1;
     const mistakes = options.filter(input => input.checked).length - hits;
     return points(hits, correct.length, mistakes, options.length - correct.length);
-  }, shuffleOptions);
+  }, () => {
+    try { localStorage.removeItem(key) } catch {}
+    order = shuffled(indices);
+    displayOptions();
+  }, {reviewed:saved?.reviewed, onReview:() => saveChoices(true)});
 }
 
 for (const form of all('form.question:has([data-answer])')) {
