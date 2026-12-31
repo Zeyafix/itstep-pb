@@ -260,6 +260,9 @@ const links = sections.map((section, index) => {
     if (saved.includes(point.id)) completed.add(point.id);
   }
   section.tabIndex = 0;
+  // Scroll keys can activate :focus-visible without moving focus after a click.
+  section.onfocus = () => section.classList.toggle('pointer-focus', !section.matches(':focus-visible'));
+  section.onpointerdown = () => section.classList.add('pointer-focus');
   section.setAttribute('aria-label', heading.textContent);
   const link = document.createElement('button');
   link.setAttribute('aria-controls', section.id);

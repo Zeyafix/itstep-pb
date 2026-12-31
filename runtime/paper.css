@@ -373,6 +373,7 @@ section[data-sequential]{overflow-anchor:none}
 #expand{display:none}
 [data-theme=dark] #titles button{filter:brightness(.82) saturate(.65)}
 section:focus-visible{outline-offset:-4px}
+section.pointer-focus:focus{outline:none}
 section>*{flex:none;min-width:0}
 section,.flow{display:flex;flex-direction:column;gap:var(--space);align-items:stretch}
 section h2{
