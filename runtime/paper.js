@@ -44,17 +44,23 @@ const mobile = matchMedia('(max-width:700px), (max-width:1020px) and (max-height
 const menu = $('#lesson-menu');
 const openMenu = $('#open-menu');
 const credit = $('.credit');
+const resetProgress = $('#reset-progress');
+const unlockAll = document.createElement('button');
+unlockAll.id = 'unlock-all';
+unlockAll.className = 'icon';
+unlockAll.append($('#lock').content.cloneNode(true));
+resetProgress.before(unlockAll);
 function layoutNavigation() {
   showTitles(false);
   openMenu.hidden = !mobile.matches;
   if (mobile.matches) {
     const actions = $('.menu-actions');
     actions.before(tabs);
-    actions.append($('#theme'), $('#reset-progress'), credit);
+    actions.append($('#theme'), unlockAll, resetProgress, credit);
   } else {
     menu.close();
     $('#lesson').before(tabs);
-    $('header').append($('#reset-progress'), $('#theme'));
+    $('header').append(unlockAll, resetProgress, $('#theme'));
     $('.notebook').after(credit);
   }
 }
@@ -203,6 +209,9 @@ reduce.addEventListener('change', () => {
 });
 
 const progressKey = 'paper-checkpoints-v2:' + location.pathname;
+const accessKey = 'paper-unlocked:' + location.pathname;
+let unlocked = false;
+try { unlocked = localStorage.getItem(accessKey) === 'true' } catch {}
 const sequential = all('section[data-sequential]');
 const stickers = all('.checkpoint-note > .complete');
 // The fold and stamp use the same fixed box. Only the lettering may shrink.
@@ -326,6 +335,9 @@ $('.skip').onclick = event => {
 };
 
 function updateProgress(animate = false) {
+  unlockAll.title = unlocked ? 'Вернуть пошаговое прохождение' : 'Открыть все разделы урока';
+  unlockAll.setAttribute('aria-label', unlockAll.title);
+  unlockAll.classList.toggle('unlocked', unlocked);
   let available = true;
   links.forEach(({link, circle, points}, index) => {
     const unlock = animate && link.hidden && available;
@@ -339,7 +351,7 @@ function updateProgress(animate = false) {
     const count = points.filter(point => completed.has(point.id)).length;
     const next = links[index + 1];
     if (!next) return;
-    available = available && count === points.length;
+    available = unlocked || (available && count === points.length);
     next.circle.previousElementSibling.style.setProperty('--progress', (points.length ? 100 * count / points.length : 100) + '%');
     next.circle.setAttribute('aria-label', available ? next.circle.title :
       next.circle.title + '. Закрыто. Пройдено точек ' + count + ' из ' + points.length);
@@ -350,7 +362,7 @@ function updateProgress(animate = false) {
     let blocked = false;
     for (const block of section.children) {
       block.hidden = blocked;
-      if (block.hasAttribute('data-checkpoint') && (!completed.has(block.id) ||
+      if (!unlocked && block.hasAttribute('data-checkpoint') && (!completed.has(block.id) ||
           block.matches('.checkpoint-note:has(> .complete[aria-disabled]:not([hidden]))'))) blocked = true;
     }
   }
@@ -359,8 +371,9 @@ function updateProgress(animate = false) {
     if (!done) button.removeAttribute('aria-disabled');
     // Keep the imprint under the lifted corner, but announce it only after completion.
     button.parentElement.querySelector('.stamp')?.setAttribute('aria-hidden', String(!done));
-    button.hidden = done && !button.hasAttribute('aria-disabled');
-    if (button.hasAttribute('aria-controls')) button.setAttribute('aria-expanded', String(done));
+    const expanded = done || (unlocked && button.hasAttribute('aria-controls'));
+    button.hidden = expanded && !button.hasAttribute('aria-disabled');
+    if (button.hasAttribute('aria-controls')) button.setAttribute('aria-expanded', String(expanded));
   }
 }
 updateProgress();
@@ -410,6 +423,7 @@ reduce.addEventListener('change', () => {
 });
 
 function revealAfter(point) {
+  if (unlocked) return;
   const section = point.parentElement;
   const target = point.nextElementSibling;
   if (!target || target.hidden || section.hidden || section.inert) return;
@@ -507,12 +521,31 @@ for (const button of stickers) {
     } else button.hidden = done;
   };
 }
+function setUnlocked(value) {
+  unlocked = value;
+  try {
+    if (unlocked) localStorage.setItem(accessKey, 'true');
+    else localStorage.removeItem(accessKey);
+  } catch {}
+}
+unlockAll.onclick = () => {
+  finishReveal();
+  setUnlocked(!unlocked);
+  updateProgress();
+  if (!unlocked) {
+    const current = sections.findIndex(section => !section.hidden);
+    const last = links.findLastIndex(({circle}) => !circle.disabled);
+    if (current > last || sections[current].inert) openSection(Math.min(current, last), false);
+  }
+  $('#announcement').textContent = unlocked ? 'Все разделы урока открыты' : 'Включено пошаговое прохождение';
+};
 const resetDialog = $('#reset-dialog');
-$('#reset-progress').onclick = () => resetDialog.showModal();
+resetProgress.onclick = () => resetDialog.showModal();
 $('#cancel-reset').onclick = () => resetDialog.close();
 $('#confirm-reset').onclick = () => {
   finishReveal();
   resetDialog.close();
+  setUnlocked(false);
   completed.clear();
   try { localStorage.removeItem(progressKey) } catch { saveProgress() }
   for (const form of all('form.question')) form.reset();

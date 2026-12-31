@@ -76,6 +76,7 @@ header{
   align-items:center;height:var(--bar)
 }
 /* A strip of squared paper taped to the desk at both ends. */
+header:before,header:after,#route{translate:clamp(-50px,50vw - 555px,0px) 0}
 header:before,header:after{
   content:"";position:absolute;z-index:1;pointer-events:none;width:54px;height:19px;
   background:repeating-linear-gradient(88deg,#fff1 0 1px,#6643180d 1px 3px),#e5c487ab;
@@ -91,6 +92,10 @@ header .icon{
 header .icon:focus-visible{outline-offset:-5px}
 header #theme{right:16px;--sticky:var(--paper)}
 header #reset-progress{right:66px;color:var(--pencil)}
+header #unlock-all{right:116px}
+#unlock-all{color:var(--pen)}
+#unlock-all.unlocked{color:var(--positive)}
+#unlock-all.unlocked .shackle{transform-origin:8px 10px;transform:rotate(-48deg)}
 header #theme:after{rotate:4deg}
 header #reset-progress:after{rotate:-4deg}
 #reset-dialog{
@@ -937,7 +942,7 @@ section>.placing::after{
 }
 #lesson-menu [aria-current] span:first-child{background:#26303e;color:#fff}
 .menu-actions{
-  display:flex;align-items:center;gap:6px;
+  display:flex;flex-wrap:wrap;align-items:center;gap:6px;
   padding:6px 18px var(--menu-bottom) 10px;border-top:1px solid var(--line)
 }
 .menu-actions #theme{color:var(--pen)}
@@ -950,7 +955,7 @@ section>.placing::after{
     --menu-bottom:calc(16px + max(48px,env(safe-area-inset-bottom)))
   }
   header:before,header:after{display:none}
-  #route{width:100%;height:100%;padding:0 12px;filter:drop-shadow(0 2px 2px var(--line))}
+  #route{translate:none;width:100%;height:100%;padding:0 12px;filter:drop-shadow(0 2px 2px var(--line))}
   #route:before{clip-path:polygon(0 0,100% 0,100% 98%,83% 100%,64% 98%,39% 100%,18% 97%,0 100%)}
   #route button{width:clamp(28px,8.5vw,42px);font-size:clamp(21px,6vw,28px)}
   #route button,#open-menu{-webkit-tap-highlight-color:transparent}
